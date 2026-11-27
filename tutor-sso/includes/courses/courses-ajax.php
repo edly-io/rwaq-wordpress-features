@@ -1,9 +1,9 @@
 <?php
 /**
- * AJAX handler for the courses catalog (infinite scroll + search + sort +
+ * AJAX handler for the courses catalog (pagination + search + sort +
  * organization / category filters). Registered for logged-in and logged-out
  * visitors; verifies a nonce.
- * Returns rendered card HTML for the requested page plus a `has_more` flag.
+ * Returns rendered card HTML and the pagination bar for the requested page.
  *
  * @package tutor-sso
  */
@@ -75,19 +75,21 @@ function ajax_load_courses() {
 	$total     = $data['total'];
 	$num_pages = $data['num_pages'];
 
-	$switched = switch_to_locale( get_locale() );
-	$html     = courses_render_cards( $courses );
+	$switched   = switch_to_locale( get_locale() );
+	$html       = courses_render_cards( $courses );
+	$pagination = courses_render_pagination( $page, $num_pages );
 	if ( $switched ) {
 		restore_previous_locale();
 	}
 
 	wp_send_json_success(
 		array(
-			'html'      => $html,
-			'page'      => $page,
-			'has_more'  => $page < $num_pages,
-			'count'     => $total,
-			'num_pages' => $num_pages,
+			'html'       => $html,
+			'pagination' => $pagination,
+			'page'       => $page,
+			'has_more'   => $page < $num_pages,
+			'count'      => $total,
+			'num_pages'  => $num_pages,
 		)
 	);
 }

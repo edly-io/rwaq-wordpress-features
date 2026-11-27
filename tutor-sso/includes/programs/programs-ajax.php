@@ -1,12 +1,11 @@
 <?php
 /**
- * AJAX handler for the programs catalog (infinite scroll + search + sort).
+ * AJAX handler for the programs catalog (pagination + search + sort + filters).
  *
  * The programs endpoint is public, so this handler is registered for both
  * logged-in (wp_ajax_) and logged-out (wp_ajax_nopriv_) visitors. It still
  * verifies a nonce to keep requests same-origin. It returns the rendered card
- * HTML for the requested page plus a `has_more` flag the JS uses to decide
- * whether to keep loading.
+ * HTML and the pagination bar for the requested page.
  *
  * @package tutor-sso
  */
@@ -84,19 +83,21 @@ function ajax_load_programs() {
 	// otherwise use the admin user's locale (e.g. English) instead of the site
 	// locale used for the initial front-end render. Switch to the site locale so
 	// dates (Arabic month names) and labels match the server-rendered cards.
-	$switched = switch_to_locale( get_locale() );
-	$html     = programs_render_cards( $programs, $detail_base );
+	$switched   = switch_to_locale( get_locale() );
+	$html       = programs_render_cards( $programs, $detail_base );
+	$pagination = programs_render_pagination( $page, $num_pages );
 	if ( $switched ) {
 		restore_previous_locale();
 	}
 
 	wp_send_json_success(
 		array(
-			'html'      => $html,
-			'page'      => $page,
-			'has_more'  => $page < $num_pages,
-			'count'     => $total,
-			'num_pages' => $num_pages,
+			'html'       => $html,
+			'pagination' => $pagination,
+			'page'       => $page,
+			'has_more'   => $page < $num_pages,
+			'count'      => $total,
+			'num_pages'  => $num_pages,
 		)
 	);
 }

@@ -107,6 +107,7 @@ require_once TUTOR_SSO_PATH . 'includes/blogs/blogs-ajax.php';
 require_once TUTOR_SSO_PATH . 'includes/blogs/blogs-page-template.php';
 require_once TUTOR_SSO_PATH . 'includes/blogs/blog-detail.php';
 require_once TUTOR_SSO_PATH . 'includes/ambassadors/ambassadors-page-template.php';
+require_once TUTOR_SSO_PATH . 'includes/profile-layout.php';
 require_once TUTOR_SSO_PATH . 'includes/partners/partners-client.php';
 require_once TUTOR_SSO_PATH . 'includes/partners/partners-catalog.php';
 require_once TUTOR_SSO_PATH . 'includes/partners/partners-ajax.php';

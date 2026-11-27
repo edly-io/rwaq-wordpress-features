@@ -1,6 +1,6 @@
 /* global jQuery, tutorSsoCourses */
 /**
- * Courses catalog: infinite scroll + AJAX search, sort and sidebar filters.
+ * Courses catalog: page-number pagination + AJAX search, sort and sidebar filters.
  *
  * Each `.rwaq-courses` block is self-contained; per-instance config lives in
  * data-* attributes, shared config (ajaxurl / nonce / i18n) in tutorSsoCourses.
@@ -12,7 +12,8 @@
  * scrolling) list client-side; the category group caps its list with a
  * "show more" link. Any change re-queries page 1 via AJAX immediately; active
  * selections render as removable chips and "clear all" resets them. Catalog
- * search and sort apply instantly too; the grid paginates on scroll.
+ * search and sort apply instantly too. The pagination bar is rendered in PHP
+ * (courses_render_pagination()) and replaced from each AJAX response.
  */
 ( function ( $ ) {
 	'use strict';
@@ -31,10 +32,9 @@
 
 	function initCatalog( $root ) {
 		var $grid = $root.find( '.rwaq-courses__grid' ).first();
-		var $loader = $root.find( '.rwaq-courses__loader' ).first();
 		var $overlay = $root.find( '.rwaq-courses__overlay' ).first();
 		var $status = $root.find( '.rwaq-courses__status' ).first();
-		var $sentinel = $root.find( '.rwaq-courses__sentinel' ).first();
+		var $pagination = $root.find( '.rwaq-courses__pagination-wrap' ).first();
 		var $search = $root.find( '.rwaq-courses__search-input' ).first();
 		var $resultCount = $root.find( '[data-result-count]' ).first();
 		var $chips = $root.find( '.rwaq-courses__chips' ).first();
@@ -59,12 +59,11 @@
 			} );
 
 		var state = {
-			page: parseInt( $root.data( 'page' ), 10 ) || 1, // Last page in the grid.
+			page: parseInt( $root.data( 'page' ), 10 ) || 1, // Page shown in the grid.
 			perPage: parseInt( $root.data( 'per-page' ), 10 ) || 8,
 			search: '',
 			ordering: serverSort( $sort, String( $root.data( 'default-sort' ) || '' ) ),
 			filters: emptyFilters(),
-			hasMore: toBool( $root.data( 'has-more' ) ),
 			loading: false
 		};
 
@@ -124,6 +123,12 @@
 					$chips.append( $chip );
 				} );
 			} );
+
+			if ( $chips.children().length ) {
+				$( '<button type="button" class="rwaq-courses__clear rwaq-courses__chips-clear"></button>' )
+					.text( i18n.clearAll || '' )
+					.appendTo( $chips );
+			}
 		}
 
 		// Update the filtered "found N" line. The header badge stays at the
@@ -140,29 +145,23 @@
 		function applyFilters() {
 			state.filters = readFilters();
 			renderChips();
-			load( true );
+			load( 1 );
 		}
 
-		// ── Fetch a page. reset=true → page 1 (search / sort / filter change);
-		//    reset=false → append the next page (scroll). ──
-		function load( reset ) {
+		// ── Fetch one page and replace the grid and the pagination bar with it.
+		//    Search / sort / filter changes load page 1; the page buttons load
+		//    their own page and scroll back up to the results. ──
+		function load( page, scrollUp ) {
 			if ( state.loading ) {
-				return;
-			}
-			if ( ! reset && ! state.hasMore ) {
 				return;
 			}
 
 			state.loading = true;
 			$grid.attr( 'aria-busy', 'true' );
-			if ( reset ) {
-				$overlay.prop( 'hidden', false );
-			} else {
-				$loader.prop( 'hidden', false );
-			}
+			$overlay.prop( 'hidden', false );
 			$status.text( '' );
 
-			var nextPage = reset ? 1 : state.page + 1;
+			var nextPage = Math.max( 1, parseInt( page, 10 ) || 1 );
 
 			var data = {
 				action: 'tutor_sso_load_courses',
@@ -193,22 +192,16 @@
 
 					var data = response.data || {};
 
-					if ( reset ) {
-						$grid.empty();
-					}
-
-					if ( data.html ) {
-						$grid.append( data.html );
-					}
+					$grid.html( data.html || '' );
+					$pagination.html( data.pagination || '' );
 
 					state.page = data.page || nextPage;
-					state.hasMore = !! data.has_more;
 					updateCounts( data.count );
 
-					if ( reset && ! data.html ) {
-						$status.text( i18n.noResults || '' );
-					} else {
-						$status.text( '' );
+					$status.text( data.html ? '' : ( i18n.noResults || '' ) );
+
+					if ( scrollUp ) {
+						scrollToResults();
 					}
 				} )
 				.fail( function ( jqXHR ) {
@@ -217,23 +210,30 @@
 				.always( function () {
 					state.loading = false;
 					$grid.attr( 'aria-busy', 'false' );
-					$loader.prop( 'hidden', true );
 					$overlay.prop( 'hidden', true );
 				} );
 		}
 
-		// ── Infinite scroll ─────────────────────────────────────────────────────
-		if ( 'IntersectionObserver' in window && $sentinel.length ) {
-			var observer = new window.IntersectionObserver( function ( entries ) {
-				entries.forEach( function ( entry ) {
-					if ( entry.isIntersecting ) {
-						load( false );
-					}
-				} );
-			}, { rootMargin: '200px' } );
+		// Bring the top of the results back into view after changing page.
+		function scrollToResults() {
+			var $main = $root.find( '.rwaq-courses__main' ).first();
+			var top = $main.length ? $main.offset().top - 24 : 0;
 
-			observer.observe( $sentinel.get( 0 ) );
+			if ( window.scrollY > top ) {
+				window.scrollTo( { top: Math.max( 0, top ), behavior: 'smooth' } );
+			}
 		}
+
+		// ── Pagination ──────────────────────────────────────────────────────────
+		$pagination.on( 'click', 'button.rwaq-courses__page', function () {
+			var page = parseInt( $( this ).data( 'page' ), 10 );
+
+			if ( $( this ).prop( 'disabled' ) || ! page || page === state.page ) {
+				return;
+			}
+
+			load( page, true );
+		} );
 
 		// ── Search (debounced) ───────────────────────────────────────────────────
 		var searchTimer = null;
@@ -245,7 +245,7 @@
 					return;
 				}
 				state.search = value;
-				load( true );
+				load( 1 );
 			}, 350 );
 		} );
 
@@ -298,7 +298,7 @@
 		$sort.on( 'change', function () {
 			state.ordering = $( this ).val();
 			renderSortUI();
-			load( true );
+			load( 1 );
 		} );
 
 		renderSortUI();
@@ -340,8 +340,8 @@
 			applyFilters();
 		} );
 
-		// ── Clear all filters ────────────────────────────────────────────────────
-		$root.find( '.rwaq-courses__clear' ).on( 'click', function () {
+		// ── Clear all filters (sidebar head and the chips row) ───────────────────
+		$root.on( 'click', '.rwaq-courses__clear', function () {
 			$root.find( '.rwaq-courses__filter-input' ).prop( 'checked', false );
 			applyFilters();
 		} );
@@ -388,7 +388,7 @@
 			state.search = search;
 			renderChips();
 			renderSortUI();
-			load( true );
+			load( 1 );
 		}
 
 		syncFromControls();
@@ -407,10 +407,6 @@
 		}
 
 		return $option.length ? String( $option.val() ) : fallback;
-	}
-
-	function toBool( value ) {
-		return value === true || value === 'true' || value === 1 || value === '1';
 	}
 
 	function errorText( data ) {

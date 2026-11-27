@@ -1,5 +1,10 @@
 /**
- * Subscription plans — toggle and cards. Figma 10647:679.
+ * Subscription plans — heading, billing toggle and plan cards.
+ * Figma "Plans" (experience.edly.io 5939:4045).
+ *
+ * A light-blue section: the centred heading, a pill toggle (سنوي / شهري), and
+ * 520px white cards — name and price beside the red button, then a divider
+ * and the currency note.
  *
  * Every rule starts from .rwaq-plans (0-2-0 and up), which outranks the
  * element-qualified rules themes and Elementor kits ship for buttons, links and
@@ -8,59 +13,68 @@
  */
 
 .rwaq-plans {
-	--rwaq-plans-text: #242424;
-	--rwaq-plans-body: #424242;
-	--rwaq-plans-muted: #616161;
-	--rwaq-plans-border: #d1d1d1;
-	--rwaq-plans-divider: #e0e0e0;
-	--rwaq-plans-brand: #6c98c9;
-	--rwaq-plans-brand-hover: #5a86b8;
-	--rwaq-plans-tint: #f6fbff;
+	--rwaq-plans-text: #252525;       /* secondary/grey/l1 */
+	--rwaq-plans-muted: #666;         /* secondary/grey/l2 */
+	--rwaq-plans-border: #e7e7e7;     /* secondary/grey/border */
+	--rwaq-plans-divider: #f4f4f4;    /* secondary/grey/l6 */
+	--rwaq-plans-blue: #0258ed;       /* secondary/blue/l1 */
+	--rwaq-plans-blue-soft: #e6eefd;  /* secondary/blue/l5 */
+	--rwaq-plans-bg: #f5f8fe;         /* secondary/blue/l6 */
+	--rwaq-plans-cta: #dd1f25;        /* primary/red/l1 */
+	--rwaq-plans-cta-hover: #c41a20;
+	--rwaq-plans-shadow: 0 14.44px 32.49px rgba(37, 37, 37, 0.11);
 
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 32px;
+	gap: 40px;
 	box-sizing: border-box;
-	max-width: 1232px;
+	max-width: 1264px;
 	margin: 0 auto;
-	/* The design's section spacing: 64px above the heading, so the block
-	   stands clear of the site header, and 64px below the cards. */
-	padding: 64px 16px;
+	padding: 64px 16px 96px;
+	/* The light-blue section runs edge to edge without widening the page. */
+	background: var(--rwaq-plans-bg);
+	box-shadow: 0 0 0 100vmax var(--rwaq-plans-bg);
+	clip-path: inset(0 -100vmax);
 	font-family: 'IBM Plex Sans Arabic', sans-serif;
 	color: var(--rwaq-plans-text);
+	-webkit-font-smoothing: antialiased;
 }
 
-/* ---- Heading ----
-   560px column, 40/56 title over an 18/28 subtitle, 12px apart. The block's
-   32px gap plus this margin puts the toggle the design's 40px below it. */
-.rwaq-plans .rwaq-plans__header {
+.rwaq-plans *,
+.rwaq-plans *::before,
+.rwaq-plans *::after {
 	box-sizing: border-box;
+}
+
+/* ---- Heading ---- */
+.rwaq-plans .rwaq-plans__header {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 16px;
 	width: 100%;
-	max-width: 560px;
-	margin: 0 0 8px;
+	max-width: 760px;
+	margin: 0;
 	text-align: center;
 }
 
 .rwaq-plans .rwaq-plans__title {
-	margin: 0 0 12px;
+	margin: 0;
 	padding: 0;
-	font-family: inherit;
-	font-size: 40px;
-	font-weight: 600;
-	line-height: 56px;
 	color: var(--rwaq-plans-text);
+	font-family: inherit;
+	font-size: 32px;
+	font-weight: 600;
+	line-height: 40px;
 }
 
 .rwaq-plans .rwaq-plans__subtitle {
+	max-width: 560px;
 	margin: 0;
-	font-size: 18px;
-	line-height: 28px;
-	color: var(--rwaq-plans-body);
-}
-
-.rwaq-plans .rwaq-plans__header :last-child {
-	margin-bottom: 0;
+	color: var(--rwaq-plans-muted);
+	font-size: 14px;
+	line-height: 22px;
 }
 
 /* ---- Toggle ---- */
@@ -68,46 +82,47 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 4px;
-	padding: 3px;
+	padding: 4px;
 	border: 1px solid var(--rwaq-plans-border);
-	border-radius: 999px;
+	border-radius: 9999px;
 	background: #fff;
+	box-shadow: 0 14.44px 16.245px rgba(37, 37, 37, 0.11);
 }
 
 .rwaq-plans .rwaq-plans__tab {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	min-width: 56px;
-	height: 32px;
+	min-width: 96px;
+	height: 38px;
 	margin: 0;
-	padding: 0 14px;
+	padding: 0 16px;
 	border: 0;
-	border-radius: 999px;
-	background: #f5f5f5;
-	color: var(--rwaq-plans-body);
+	border-radius: 9999px;
+	background: transparent;
+	box-shadow: none;
+	color: var(--rwaq-plans-muted);
 	font-family: inherit;
 	font-size: 14px;
-	font-weight: 500;
-	line-height: 20px;
-	box-shadow: none;
+	font-weight: 600;
+	line-height: normal;
 	cursor: pointer;
 	transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.rwaq-plans .rwaq-plans__tab:hover {
-	background: #ebebeb;
+.rwaq-plans .rwaq-plans__tab:hover,
+.rwaq-plans .rwaq-plans__tab:focus {
+	background: var(--rwaq-plans-blue-soft);
 	color: var(--rwaq-plans-text);
 }
 
 .rwaq-plans .rwaq-plans__tab[aria-selected='true'] {
-	background: var(--rwaq-plans-brand);
+	background: var(--rwaq-plans-blue);
 	color: #fff;
-	font-weight: 600;
 }
 
 .rwaq-plans .rwaq-plans__tab:focus-visible {
-	outline: 2px solid var(--rwaq-plans-brand);
+	outline: 2px solid var(--rwaq-plans-blue);
 	outline-offset: 2px;
 }
 
@@ -127,160 +142,176 @@
 
 .rwaq-plans .rwaq-plan {
 	display: flex;
+	flex: 0 1 520px;
 	flex-direction: column;
-	box-sizing: border-box;
-	flex: 0 1 440px;
+	gap: 24px;
 	min-width: 0;
-	padding: 32px;
-	border: 1px solid var(--rwaq-plans-border);
-	border-radius: 10px;
+	padding: 40px;
+	overflow: hidden;
+	border: 1px solid var(--rwaq-plans-divider);
+	border-radius: 24px;
 	background: #fff;
+	box-shadow: var(--rwaq-plans-shadow);
 	text-align: start;
 }
 
+/* Name and price at the start (right in RTL), the button at the end, both
+   sitting on the price's baseline row. */
+.rwaq-plans .rwaq-plan__top {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 16px 24px;
+}
+
+.rwaq-plans .rwaq-plan__info {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	min-width: 0;
+}
+
 .rwaq-plans .rwaq-plan__name {
-	margin: 0 0 12px;
+	margin: 0;
 	padding: 0;
+	color: var(--rwaq-plans-text);
 	font-family: inherit;
 	font-size: 24px;
 	font-weight: 600;
 	line-height: 32px;
-	color: var(--rwaq-plans-text);
 }
 
+/* Not on the design; a plan's short description, when it has one. */
 .rwaq-plans .rwaq-plan__desc {
-	margin: 0 0 32px;
-	font-size: 16px;
-	line-height: 28px;
-	color: var(--rwaq-plans-body);
+	margin: -8px 0 0;
+	color: var(--rwaq-plans-muted);
+	font-size: 14px;
+	line-height: 22px;
 }
 
 .rwaq-plans .rwaq-plan__price {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: baseline;
+	align-items: flex-end;
 	gap: 8px;
-	margin: 0 0 24px;
+	margin: 0;
 	color: var(--rwaq-plans-text);
+	font-weight: 600;
 }
 
 .rwaq-plans .rwaq-plan__amount {
-	font-size: 64px;
-	font-weight: 600;
-	line-height: 1;
+	font-size: 35.2px;
+	line-height: 44px;
 }
 
 .rwaq-plans .rwaq-plan__currency {
-	font-size: 16px;
-	font-weight: 700;
-	line-height: 24px;
+	font-size: 22px;
+	line-height: 31px;
 }
 
-.rwaq-plans .rwaq-plan__per {
-	font-size: 14px;
-	line-height: 20px;
+.rwaq-plans .rwaq-plan__per,
+.rwaq-plans .rwaq-plan__was {
 	color: var(--rwaq-plans-muted);
+	font-size: 17.6px;
+	line-height: 29px;
 }
 
 .rwaq-plans .rwaq-plan__was {
-	font-size: 14px;
-	line-height: 20px;
-	color: var(--rwaq-plans-muted);
 	text-decoration: line-through;
 }
 
-/* The button sits at the same height in every card of a row, whatever the
-   length of each card's description. */
-.rwaq-plans .rwaq-plan__cta,
-.rwaq-plans .rwaq-plan__subscribed {
-	margin-top: auto;
-}
-
 .rwaq-plans .rwaq-plan__cta {
-	display: flex;
+	display: inline-flex;
+	flex: none;
 	align-items: center;
 	justify-content: center;
-	box-sizing: border-box;
-	width: 100%;
-	min-height: 44px;
-	padding: 8px 16px;
+	height: 44px;
+	padding: 0 20px;
 	border: 0;
-	border-radius: 8px;
-	background: var(--rwaq-plans-brand);
+	border-radius: 9999px;
+	background: var(--rwaq-plans-cta);
 	color: #fff;
 	font-size: 16px;
 	font-weight: 600;
-	line-height: 24px;
+	line-height: 26px;
 	text-align: center;
 	text-decoration: none;
+	white-space: nowrap;
 	transition: background-color 0.15s ease;
 }
 
 .rwaq-plans .rwaq-plan__cta:hover,
 .rwaq-plans .rwaq-plan__cta:focus {
-	background: var(--rwaq-plans-brand-hover);
+	background: var(--rwaq-plans-cta-hover);
 	color: #fff;
 	text-decoration: none;
 }
 
 .rwaq-plans .rwaq-plan__cta:focus-visible {
-	outline: 2px solid var(--rwaq-plans-brand);
+	outline: 2px solid var(--rwaq-plans-cta);
 	outline-offset: 2px;
 }
 
 /* Already subscribed: no buy button, just where they stand. */
 .rwaq-plans .rwaq-plan__subscribed {
 	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: 8px;
-	box-sizing: border-box;
-	min-height: 44px;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 2px;
 	padding: 10px 16px;
-	border-radius: 8px;
-	background: var(--rwaq-plans-tint);
-	color: var(--rwaq-plans-brand);
+	border-radius: 12px;
+	background: var(--rwaq-plans-blue-soft);
+	color: var(--rwaq-plans-blue);
 	font-size: 14px;
 	font-weight: 600;
 	line-height: 22px;
 }
 
 .rwaq-plans .rwaq-plan__subscribed a {
-	color: var(--rwaq-plans-brand);
+	color: var(--rwaq-plans-blue);
+	font-weight: 400;
 	text-decoration: underline;
 }
 
-.rwaq-plans .rwaq-plan__note {
-	margin: 12px 0 0;
-	font-size: 12px;
-	line-height: 18px;
-	text-align: center;
-	color: var(--rwaq-plans-muted);
-}
-
 .rwaq-plans .rwaq-plan__divider {
-	height: 0;
-	margin: 24px 0;
+	width: 100%;
+	height: 1px;
+	margin: 0;
 	border: 0;
-	border-top: 1px solid var(--rwaq-plans-divider);
-	background: none;
+	background: var(--rwaq-plans-divider);
 }
 
+.rwaq-plans .rwaq-plan__note {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	color: var(--rwaq-plans-muted);
+	font-size: 14px;
+	line-height: 22px;
+}
+
+.rwaq-plans .rwaq-plan__note img {
+	display: block;
+	flex: none;
+}
+
+/* Not on the design; a plan's feature list, when one is filled in. */
 .rwaq-plans .rwaq-plan__features-title {
-	margin: 0 0 16px;
+	margin: 0 0 -8px;
 	padding: 0;
+	color: var(--rwaq-plans-text);
 	font-family: inherit;
 	font-size: 16px;
 	font-weight: 600;
-	line-height: 24px;
-	color: var(--rwaq-plans-text);
+	line-height: 26px;
 }
 
 .rwaq-plans .rwaq-plan__features {
 	display: flex;
 	flex-direction: column;
-	gap: 16px;
+	gap: 12px;
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -292,37 +323,33 @@
 	gap: 12px;
 	margin: 0;
 	padding: 0;
-	font-size: 16px;
-	line-height: 24px;
 	color: var(--rwaq-plans-text);
+	font-size: 14px;
+	line-height: 22px;
 }
 
 .rwaq-plans .rwaq-plan__check {
 	display: inline-flex;
+	flex: 0 0 24px;
 	align-items: center;
 	justify-content: center;
-	flex: 0 0 24px;
 	width: 24px;
 	height: 24px;
 	border-radius: 50%;
-	background: var(--rwaq-plans-tint);
-	color: var(--rwaq-plans-brand);
+	background: var(--rwaq-plans-blue-soft);
+	color: var(--rwaq-plans-blue);
 }
 
 /* ---- Small screens ---- */
 @media (max-width: 600px) {
 	.rwaq-plans {
-		padding-top: 40px;
+		gap: 32px;
+		padding: 40px 16px 64px;
 	}
 
 	.rwaq-plans .rwaq-plans__title {
-		font-size: 28px;
-		line-height: 40px;
-	}
-
-	.rwaq-plans .rwaq-plans__subtitle {
-		font-size: 16px;
-		line-height: 26px;
+		font-size: 26px;
+		line-height: 34px;
 	}
 
 	.rwaq-plans .rwaq-plan {
@@ -330,7 +357,9 @@
 		padding: 24px 20px;
 	}
 
-	.rwaq-plans .rwaq-plan__amount {
-		font-size: 52px;
+	/* Button full width under the price. */
+	.rwaq-plans .rwaq-plan__top {
+		flex-direction: column;
+		align-items: stretch;
 	}
 }

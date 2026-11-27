@@ -145,11 +145,14 @@ function course_detail_data( $post_id ) {
 function course_render_breadcrumb( $title ) {
 	$archive = get_post_type_archive_link( courses_archive_post_type() );
 
-	$chevron = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M7.5 3L4.5 6L7.5 9" stroke="#616161" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+	$chevron = '<img src="' . esc_url( course_asset( 'crumb-chevron.svg' ) ) . '" width="16" height="16" alt="" />';
 
 	ob_start();
 	?>
 	<nav class="rwaq-cd__breadcrumb" aria-label="<?php echo esc_attr__( 'مسار التنقل', 'tutor-sso' ); ?>">
+		<a class="rwaq-cd__crumb" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html__( 'الرئيسية', 'tutor-sso' ); ?></a>
+		<span class="rwaq-cd__crumb-sep" aria-hidden="true"><?php echo $chevron; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+
 		<?php if ( $archive ) : ?>
 			<a class="rwaq-cd__crumb" href="<?php echo esc_url( $archive ); ?>"><?php echo esc_html__( 'الدورات', 'tutor-sso' ); ?></a>
 		<?php else : ?>
@@ -254,19 +257,20 @@ function course_render_header( $data ) {
 			</div>
 		<?php endif; ?>
 
+		<?php // RTL: the certificate leads at the right edge, as in the design. ?>
 		<div class="rwaq-cd__chips">
-			<span class="rwaq-cd__chip">
-				<img src="<?php echo esc_url( course_asset( 'ic-learners.svg' ) ); ?>" width="20" height="20" alt="" aria-hidden="true" />
-				<span class="rwaq-cd__chip-value"><?php echo esc_html( number_format_i18n( $enrolled ) ); ?></span>
-				<span class="rwaq-cd__chip-label"><?php echo esc_html__( 'المتعلّمون', 'tutor-sso' ); ?></span>
-			</span>
-
 			<?php if ( $certificate ) : ?>
 				<span class="rwaq-cd__chip">
-					<img src="<?php echo esc_url( course_asset( 'ic-certificate.svg' ) ); ?>" width="20" height="20" alt="" aria-hidden="true" />
+					<img src="<?php echo esc_url( course_asset( 'fact-certificate.svg' ) ); ?>" width="20" height="20" alt="" aria-hidden="true" />
 					<span class="rwaq-cd__chip-label"><?php echo esc_html__( 'شهادة متضمنة', 'tutor-sso' ); ?></span>
 				</span>
 			<?php endif; ?>
+
+			<span class="rwaq-cd__chip">
+				<img src="<?php echo esc_url( course_asset( 'fact-learners.svg' ) ); ?>" width="20" height="20" alt="" aria-hidden="true" />
+				<span class="rwaq-cd__chip-label"><?php echo esc_html__( 'المتعلّمون', 'tutor-sso' ); ?></span>
+				<span class="rwaq-cd__chip-value"><?php echo esc_html( number_format_i18n( $enrolled ) ); ?></span>
+			</span>
 		</div>
 	</div>
 	<?php
@@ -288,7 +292,7 @@ function course_render_overview( $data ) {
 
 	ob_start();
 	?>
-	<section class="rwaq-cd__section">
+	<section class="rwaq-cd__section rwaq-cd__panel">
 		<h2 class="rwaq-cd__section-title"><?php echo esc_html__( 'الوصف', 'tutor-sso' ); ?></h2>
 		<div class="rwaq-cd__prose"><?php echo wp_kses_post( $overview ); ?></div>
 	</section>
@@ -312,7 +316,7 @@ function course_render_related( $data ) {
 	ob_start();
 	?>
 	<section class="rwaq-cd__section rwaq-cd__section--related">
-		<h2 class="rwaq-cd__section-title"><?php echo esc_html__( 'مساقات ذات صلة', 'tutor-sso' ); ?></h2>
+		<h2 class="rwaq-cd__section-title"><?php echo esc_html__( 'الدورات ذات الصلة', 'tutor-sso' ); ?></h2>
 		<div class="rwaq-cd__related">
 			<?php echo courses_render_cards( $related ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 		</div>
@@ -816,15 +820,15 @@ function course_render_instructors( $data ) {
 
 			$rows = array(
 				array(
-					'icon'  => 'stat-courses.svg',
+					'icon'  => 'person-courses.svg',
 					'label' => sso_arabic_count( isset( $counts['courses'] ) ? (int) $counts['courses'] : 0, 'masaq' ),
 				),
 				array(
-					'icon'  => 'stat-learners.svg',
+					'icon'  => 'person-learners.svg',
 					'label' => sso_arabic_count( isset( $counts['learners'] ) ? (int) $counts['learners'] : 0, 'learner' ),
 				),
 				array(
-					'icon'  => 'stat-programs.svg',
+					'icon'  => 'person-programs.svg',
 					'label' => sso_arabic_count( isset( $counts['programs'] ) ? (int) $counts['programs'] : 0, 'program' ),
 				),
 			);

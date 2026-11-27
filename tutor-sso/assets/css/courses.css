@@ -1,27 +1,33 @@
 /**
- * Courses catalog styles.
+ * Courses catalog styles (Figma "Courses Catalog", experience.edly.io 5939:1255).
  *
- * Mirrors the programs catalog: a full-width search bar above a two-column
- * layout — filter sidebar (collapsible organization and category groups:
- * checkboxes with course counts, an in-group search box and a fixed-height
- * scrolling option list) beside the results (chips, count + sort, card grid).
- * Structural class names are the plugin's stable contract shared with
- * courses-catalog.php and courses.js.
+ * A light-blue section holding a header (title, subtitle and search) above a
+ * two-column layout — filter sidebar (collapsible organization, category and
+ * price groups: checkboxes with course counts, an in-group search box and a
+ * fixed-height scrolling option list) beside the results (chips, count + sort,
+ * card grid, page numbers). Structural class names are the plugin's stable
+ * contract shared with courses-catalog.php and courses.js.
  *
  * Targets Arabic (RTL) pages but uses logical/flex rules. IBM Plex Sans Arabic
  * is enqueued globally as 'tutor-sso-programs-font' (see tutor-sso.php).
  */
 
 .rwaq-courses {
-	--rwaq-primary: #6c98c9;
-	--rwaq-primary-soft: #f6fbff;
-	--rwaq-text: #242424;
-	--rwaq-heading: #242424;
-	--rwaq-muted: #616161;
-	--rwaq-placeholder: #9E9E9E;
-	--rwaq-icon: #616161;
-	--rwaq-border: #D1D1D1;
-	--rwaq-divider: #EDEDED;
+	--rwaq-primary: #0258ed;
+	--rwaq-primary-soft: #e6eefd;
+	--rwaq-primary-border: #b3cdfa;
+	--rwaq-page-bg: #f5f8fe;
+	--rwaq-text: #252525;
+	--rwaq-heading: #252525;
+	--rwaq-muted: #666;
+	--rwaq-placeholder: #9e9e9e;
+	--rwaq-icon: #666;
+	--rwaq-border: #e7e7e7;
+	--rwaq-divider: #f4f4f4;
+	--rwaq-surface-muted: #f4f4f4;
+	--rwaq-checkbox-border: #bebebe;
+	--rwaq-badge-border: #d3d3d3;
+	--rwaq-shadow: 0 14.44px 32.49px rgba(37, 37, 37, 0.11);
 
 	position: relative;
 	margin: 0 0 2rem;
@@ -30,21 +36,44 @@
 	-webkit-font-smoothing: antialiased;
 }
 
+/* The catalog page itself. The bare .rwaq-courses root is also put around card
+   grids on other pages (search, partner, instructor) just for the tokens above,
+   so the section band lives on this modifier and does not follow them there. */
+.rwaq-courses--catalog {
+	padding: 32px 0 48px;
+	/* The section's light-blue background runs edge to edge, past the page's
+	   content width, without widening the page (no horizontal scroll). */
+	background: var(--rwaq-page-bg);
+	box-shadow: 0 0 0 100vmax var(--rwaq-page-bg);
+	clip-path: inset(0 -100vmax);
+}
+
 .rwaq-courses *,
 .rwaq-courses *::before,
 .rwaq-courses *::after {
 	box-sizing: border-box;
 }
 
-/* Width-constrained wrapper used by the /courses/ archive template
-   (templates/archive-course.php). Matches the site's Elementor content width. */
-.rwaq-courses-archive {
-	max-width: 1280px;
-	margin-inline: auto;
-	padding: 25px 15px;
+.rwaq-courses__icon {
+	display: block;
+	flex: none;
+	max-width: none;
 }
 
-/* Overlay shown while a search / sort / filter reloads the whole list. */
+/* Width-constrained wrapper used by the /courses/ archive template
+   (templates/archive-course.php). Matches the design's 1232px content width;
+   no vertical padding, so the light-blue section meets the header and footer. */
+.rwaq-courses-archive {
+	max-width: 1264px;
+	margin-inline: auto;
+	padding: 0 16px;
+}
+
+.rwaq-courses-archive .rwaq-courses {
+	margin-bottom: 0;
+}
+
+/* Overlay shown while a search / sort / filter / page change reloads the list. */
 .rwaq-courses__overlay {
 	position: absolute;
 	inset: 0;
@@ -52,7 +81,7 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	background: rgba(255, 255, 255, 0.7);
+	background: rgba(245, 248, 254, 0.7);
 	backdrop-filter: blur(1px);
 }
 
@@ -67,12 +96,20 @@
 	height: 2rem;
 }
 
-/* ---- Optional header ---- */
+/* ---- Header: title + subtitle, search ---- */
 .rwaq-courses__header {
 	display: flex;
 	align-items: center;
-	gap: 16px;
-	margin-bottom: 22px;
+	justify-content: space-between;
+	gap: 24px;
+	margin-bottom: 64px;
+}
+
+.rwaq-courses__heading {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
 }
 
 .rwaq-courses__title {
@@ -83,24 +120,18 @@
 	color: var(--rwaq-heading);
 }
 
-.rwaq-courses__total-badge {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	background: var(--rwaq-primary-soft);
-	color: var(--rwaq-primary);
-	border-radius: 999px;
-	padding: 6px 14px;
+.rwaq-courses__subtitle {
+	margin: 0;
 	font-size: 14px;
-	line-height: 20px;
-	font-weight: 600;
-	white-space: nowrap;
+	line-height: 22px;
+	font-weight: 400;
+	color: var(--rwaq-muted);
 }
 
-/* ---- Search bar (full width, above the layout) ---- */
 .rwaq-courses__searchbar {
 	position: relative;
-	margin-bottom: 24px;
+	flex: 0 1 380px;
+	min-width: 0;
 }
 
 .rwaq-courses__search-icon {
@@ -115,17 +146,18 @@
 
 .rwaq-courses input.rwaq-courses__search-input {
 	width: 100%;
-	height: 48px;
+	height: 44px;
 	border: 1px solid var(--rwaq-border);
-	border-radius: 12px;
+	border-radius: 9999px;
 	outline: none;
 	box-shadow: none;
 	background: #fff;
 	font-family: inherit;
-	font-size: 16px;
+	font-size: 14px;
+	line-height: 22px;
 	font-weight: 400;
 	color: var(--rwaq-text);
-	padding-inline-start: 16px;
+	padding-inline-start: 20px;
 	padding-inline-end: 48px;
 	transition: border-color 0.15s;
 }
@@ -147,21 +179,28 @@
 /* ---- Layout: filter sidebar + results ---- */
 .rwaq-courses__layout {
 	display: flex;
-	gap: 24px;
+	gap: 32px;
 	align-items: flex-start;
 }
 
 .rwaq-courses__sidebar {
 	flex: 0 0 280px;
 	width: 280px;
-	border: 1px solid var(--rwaq-border);
-	border-radius: 10px;
-	padding: 22px 22px 26px;
+	display: flex;
+	flex-direction: column;
+	padding: 20px;
+	background: #fff;
+	border: 1px solid var(--rwaq-divider);
+	border-radius: 12px;
+	box-shadow: var(--rwaq-shadow);
 }
 
 .rwaq-courses__main {
 	flex: 1 1 auto;
 	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
 }
 
 /* Sidebar head */
@@ -169,20 +208,20 @@
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	margin-bottom: 24px;
 }
 
 .rwaq-courses__sidebar-title {
 	display: flex;
 	align-items: center;
-	gap: 9px;
+	gap: 8px;
 	font-size: 16px;
-	line-height: 22px;
+	line-height: 26px;
 	font-weight: 600;
 	color: var(--rwaq-text);
 }
 
-/* Stays transparent on hover / focus (override theme / Elementor button styles). */
+/* "Clear all", in the sidebar head and at the end of the chips row. Stays
+   transparent on hover / focus (override theme / Elementor button styles). */
 .rwaq-courses .rwaq-courses__clear,
 .rwaq-courses .rwaq-courses__clear:hover,
 .rwaq-courses .rwaq-courses__clear:focus {
@@ -192,7 +231,7 @@
 	color: var(--rwaq-primary) !important;
 	font-family: inherit;
 	font-size: 14px;
-	line-height: 20px;
+	line-height: 22px;
 	font-weight: 600;
 	cursor: pointer;
 	padding: 0;
@@ -200,8 +239,8 @@
 
 /* ---- Filter groups ---- */
 .rwaq-courses__filter-group {
-	margin-top: 17px;
-	padding-top: 17px;
+	margin-top: 20px;
+	padding-top: 20px;
 	border-top: 1px solid var(--rwaq-divider);
 }
 
@@ -210,9 +249,9 @@
 	align-items: center;
 	justify-content: space-between;
 	margin: 0;
-	font-size: 14px;
+	font-size: 16px;
 	font-weight: 600;
-	line-height: 20px;
+	line-height: 26px;
 	color: var(--rwaq-text);
 	cursor: pointer;
 	user-select: none;
@@ -220,7 +259,6 @@
 
 .rwaq-courses__filter-chevron {
 	display: inline-flex;
-	color: var(--rwaq-text);
 	transition: transform 0.18s ease;
 }
 
@@ -237,7 +275,7 @@
 /* In-group search for long option lists. */
 .rwaq-courses__filter-search {
 	position: relative;
-	margin-top: 14px;
+	margin-top: 16px;
 }
 
 .rwaq-courses__filter-search-icon {
@@ -250,19 +288,24 @@
 	pointer-events: none;
 }
 
+.rwaq-courses__filter-search-icon svg {
+	width: 16px;
+	height: 16px;
+}
+
 .rwaq-courses input.rwaq-courses__filter-search-input {
 	width: 100%;
-	height: 40px;
+	height: 36px;
 	border: 1px solid var(--rwaq-border);
-	border-radius: 10px;
+	border-radius: 9999px;
 	outline: none;
 	box-shadow: none;
 	background: #fff;
 	font-family: inherit;
 	font-size: 14px;
 	color: var(--rwaq-text);
-	padding-inline-start: 12px;
-	padding-inline-end: 40px;
+	padding-inline-start: 14px;
+	padding-inline-end: 36px;
 	transition: border-color 0.15s;
 }
 
@@ -294,24 +337,20 @@
 /* Fixed-height scroll area: the sidebar stays the same height no matter how many
    organizations / categories the API returns (the search box narrows a long list).
 
-   Inline spacing does two jobs: the negative margin with matching start padding
-   keeps the checkbox focus ring from being clipped by `overflow`, and the larger
-   end padding keeps the course-count numbers clear of the scrollbar (which sits
-   on the inline-end edge — the left in RTL). `scrollbar-gutter` reserves that
-   space up front so the rows don't shift when the scrollbar appears. */
+   The small negative margin with matching padding keeps the checkbox focus
+   ring from being clipped by `overflow`, while leaving the rows the full
+   sidebar width, so long labels fit on one line as in the design. */
 .rwaq-courses__filter-options {
 	display: flex;
 	flex-direction: column;
-	gap: 14px;
-	margin-top: 14px;
+	gap: 16px;
+	margin-top: 16px;
 	max-height: 280px;
 	overflow-y: auto;
 	overscroll-behavior: contain;
-	margin-inline: -4px;
-	padding-inline-start: 4px;
-	padding-inline-end: 14px;
+	margin-inline: -3px;
+	padding: 3px;
 	scrollbar-width: thin;
-	scrollbar-gutter: stable;
 }
 
 .rwaq-courses__filter-options:focus-visible {
@@ -325,14 +364,15 @@
 }
 
 .rwaq-courses__filter-options::-webkit-scrollbar-thumb {
-	background: var(--rwaq-border);
+	background: var(--rwaq-checkbox-border);
 	border-radius: 3px;
 }
 
 .rwaq-courses__filter-option {
 	display: flex;
 	align-items: center;
-	gap: 11px;
+	gap: 6px;
+	min-height: 28px;
 	font-size: 14px;
 	font-weight: 400;
 	line-height: 22px;
@@ -366,37 +406,46 @@
 	flex: 0 0 auto;
 	width: 20px;
 	height: 20px;
-	border: 1.5px solid var(--rwaq-border);
+	margin-inline-end: 6px; /* 12px from the label, as in the design */
+	border: 1.5px solid var(--rwaq-checkbox-border);
 	border-radius: 6px;
 	background: #fff;
 	transition: background 0.12s, border-color 0.12s;
 }
 
-.rwaq-courses__filter-box svg {
+.rwaq-courses__filter-box .rwaq-courses__icon {
 	opacity: 0;
 }
 
 .rwaq-courses__filter-input:checked + .rwaq-courses__filter-box {
-	background: var(--rwaq-primary);
-	border-color: var(--rwaq-primary);
+	background: var(--rwaq-text);
+	border-color: var(--rwaq-text);
 }
 
-.rwaq-courses__filter-input:checked + .rwaq-courses__filter-box svg {
+.rwaq-courses__filter-input:checked + .rwaq-courses__filter-box .rwaq-courses__icon {
 	opacity: 1;
+}
+
+.rwaq-courses__filter-input:checked ~ .rwaq-courses__filter-label {
+	font-weight: 600;
 }
 
 /* Focus ring on the custom box when the hidden input is focused via keyboard. */
 .rwaq-courses__filter-input:focus-visible + .rwaq-courses__filter-box {
-	box-shadow: 0 0 0 3px rgba(108, 152, 201, 0.25);
+	box-shadow: 0 0 0 3px rgba(2, 88, 237, 0.25);
 }
 
 .rwaq-courses__filter-label {
 	flex: 1 1 auto;
+	min-width: 0;
 }
 
-/* Per-organization course count from the filters API. */
+/* Per-option course count from the filters API, as a grey pill. */
 .rwaq-courses__filter-count {
 	flex: 0 0 auto;
+	padding: 4px 8px;
+	border-radius: 9999px;
+	background: var(--rwaq-surface-muted);
 	color: var(--rwaq-muted);
 	font-size: 12px;
 	line-height: 16px;
@@ -404,13 +453,12 @@
 	font-variant-numeric: tabular-nums;
 }
 
-/* ---- Active filter chips ---- */
+/* ---- Active filter chips (+ "clear all") ---- */
 .rwaq-courses__chips {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 12px;
-	margin-bottom: 4px;
-	min-height: 32px;
+	align-items: center;
+	gap: 8px;
 }
 
 .rwaq-courses__chips:empty {
@@ -423,23 +471,21 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
-	height: 32px;
-	padding: 0 12px;
-	background: #fff !important;
-	border: 1px solid var(--rwaq-border) !important;
+	padding: 6px 12px;
+	background: var(--rwaq-primary-soft) !important;
+	border: none !important;
 	box-shadow: none !important;
-	border-radius: 8px;
+	border-radius: 9999px;
 	font-family: inherit;
 	font-size: 12px;
 	font-weight: 600;
-	line-height: 20px;
-	color: var(--rwaq-muted) !important;
+	line-height: 16px;
+	color: var(--rwaq-text) !important;
 	cursor: pointer;
 }
 
 .rwaq-courses__chip-x {
 	display: inline-flex;
-	color: #6b7280;
 	line-height: 1;
 }
 
@@ -450,14 +496,13 @@
 	justify-content: space-between;
 	gap: 1rem;
 	flex-wrap: wrap;
-	margin: 20px 0 24px;
 }
 
 .rwaq-courses__result-count {
 	font-size: 14px;
-	font-weight: 600;
-	line-height: 20px;
-	color: var(--rwaq-text);
+	font-weight: 400;
+	line-height: 22px;
+	color: var(--rwaq-muted);
 }
 
 /* ---- Sort control (custom dropdown backed by a hidden native <select>) ---- */
@@ -471,16 +516,19 @@
 .rwaq-courses .rwaq-courses__sort-trigger:focus {
 	display: inline-flex;
 	align-items: center;
-	gap: 10px;
-	height: 44px;
+	gap: 8px;
+	height: 42px;
 	border: 1px solid var(--rwaq-border) !important;
-	box-shadow: none !important;
-	border-radius: 12px;
-	padding: 0 16px;
+	box-shadow: var(--rwaq-shadow) !important;
+	border-radius: 9999px;
+	padding-block: 4px;
+	padding-inline-start: 16px;
+	padding-inline-end: 4px;
 	background: #fff !important;
 	color: inherit !important;
 	font-family: inherit;
 	font-size: 14px;
+	line-height: 22px;
 	cursor: pointer;
 }
 
@@ -490,20 +538,28 @@
 }
 
 .rwaq-courses__sort-value {
-	min-width: 92px;
-	text-align: right;
+	text-align: start;
 	font-weight: 600;
 	color: var(--rwaq-text);
 	white-space: nowrap;
 }
 
+/* Chevron in a grey circle at the trigger's end. */
 .rwaq-courses__sort-chevron {
 	display: inline-flex;
-	color: var(--rwaq-text);
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border-radius: 9999px;
+	background: var(--rwaq-surface-muted);
+}
+
+.rwaq-courses__sort-chevron .rwaq-courses__icon {
 	transition: transform 0.15s;
 }
 
-.rwaq-courses__sort.is-open .rwaq-courses__sort-chevron {
+.rwaq-courses__sort.is-open .rwaq-courses__sort-chevron .rwaq-courses__icon {
 	transform: rotate(180deg);
 }
 
@@ -519,13 +575,13 @@
 .rwaq-courses__sort-menu {
 	position: absolute;
 	top: calc(100% + 8px);
-	inset-inline-start: 0;
-	width: 240px;
+	inset-inline-end: 0;
+	width: 220px;
 	max-width: 80vw;
 	background: #fff;
-	border: 1px solid #e5e5e5;
+	border: 1px solid var(--rwaq-divider);
 	border-radius: 12px;
-	box-shadow: 0 12px 28px rgba(16, 24, 40, 0.14);
+	box-shadow: var(--rwaq-shadow);
 	padding: 8px;
 	z-index: 20;
 	display: none;
@@ -536,50 +592,58 @@
 }
 
 .rwaq-courses__sort-option {
-	padding: 10px 14px;
+	padding: 8px 12px;
 	border-radius: 8px;
-	font-size: 15px;
+	font-size: 14px;
+	line-height: 22px;
 	color: var(--rwaq-text);
-	text-align: right;
+	text-align: start;
 	cursor: pointer;
 }
 
 .rwaq-courses__sort-option:hover {
-	background: #f4f4f6;
+	background: var(--rwaq-page-bg);
 }
 
 .rwaq-courses__sort-option.is-selected {
-	font-weight: 700;
-	background: #f4f4f6;
+	font-weight: 600;
+	background: var(--rwaq-primary-soft);
 }
 
 /* ---- Cards grid (flexbox: N per row, wrapping) ---- */
 .rwaq-courses__grid {
-	--rwaq-courses-gap: 24px;
+	--rwaq-courses-gap: 20px;
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--rwaq-courses-gap);
 }
 
+.rwaq-courses__grid:empty {
+	display: none;
+}
+
 /* ---- Card ---- */
 .rwaq-course-card {
 	flex: 0 0 calc(
-		(100% - (var(--rwaq-courses-columns, 4) - 1) * var(--rwaq-courses-gap, 24px))
-		/ var(--rwaq-courses-columns, 4)
+		(100% - (var(--rwaq-courses-columns, 3) - 1) * var(--rwaq-courses-gap, 20px))
+		/ var(--rwaq-courses-columns, 3)
 	);
 	min-width: 0;
 	display: flex;
 	flex-direction: column;
-	border: 1px solid var(--rwaq-border);
-	border-radius: 10px;
-	padding: 16px;
+	gap: 12px;
+	overflow: hidden;
+	border: 1px solid #f4f4f4;
+	border-radius: 12px;
 	background: #fff;
-	box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+	box-shadow: 0 14.44px 32.49px rgba(37, 37, 37, 0.11);
+	color: #252525;
+	font-family: 'IBM Plex Sans Arabic', sans-serif;
 	transition: box-shadow 0.15s ease, transform 0.15s ease;
 }
 
 .rwaq-course-card:hover {
-	box-shadow: 0 8px 22px rgba(16, 24, 40, 0.1);
+	box-shadow: 0 18px 40px rgba(37, 37, 37, 0.16);
 	transform: translateY(-2px);
 }
 
@@ -588,15 +652,16 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	height: 180px;
-	border-radius: 12px;
+	flex: none;
+	height: 190px;
 	overflow: hidden;
-	/* No background fill, so the empty state renders exactly like a program
-	   card's: the 'thumb' icon (tinted by `color`) centered on the card. */
+	background: #f4f4f4;
 	color: #b6bccb;
 }
 
 .rwaq-course-card__image {
+	position: absolute;
+	inset: 0;
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
@@ -607,13 +672,31 @@
 	display: inline-flex;
 }
 
-/* Discount badge, pinned to the thumbnail's corner. */
+/* Category chip, pinned to the thumbnail's start corner (top right in RTL). */
+.rwaq-course-card__category {
+	position: absolute;
+	top: 12px;
+	inset-inline-start: 12px;
+	max-width: calc(100% - 24px);
+	padding: 4px 12px;
+	border-radius: 9999px;
+	background: #fff;
+	color: #252525;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 16px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* Discount badge, pinned to the thumbnail's other corner. */
 .rwaq-course-card__discount {
 	position: absolute;
-	top: 8px;
-	inset-inline-end: 8px;
-	padding: 2px 5px;
-	border-radius: 4px;
+	top: 12px;
+	inset-inline-end: 12px;
+	padding: 2px 6px;
+	border-radius: 9999px;
 	background: #ca0003;
 	color: #fff;
 	font-size: 10px;
@@ -626,15 +709,16 @@
 	display: flex;
 	flex-direction: column;
 	flex: 1;
-	padding: 0;
+	gap: 12px;
+	padding: 0 16px;
 }
 
 .rwaq-course-card__title {
-	margin: 16px 0 0;
-	font-size: 16px;
+	margin: 0;
+	font-size: 14px;
 	font-weight: 600;
 	line-height: 22px;
-	color: var(--rwaq-heading);
+	color: #252525;
 }
 
 .rwaq-course-card__title a {
@@ -648,95 +732,53 @@
 }
 
 .rwaq-course-card__title a:hover {
-	color: var(--rwaq-primary);
+	color: #0258ed;
 }
 
-/* Meta list (instructor) */
-.rwaq-course-card__meta {
-	list-style: none;
-	margin: 14px 0 0;
-	padding: 0;
-	display: flex;
-	flex-direction: column;
-	gap: 10px;
-}
-
-.rwaq-course-card__meta:empty {
-	display: none;
-}
-
-/* Typography matches .rwaq-program-card__meta-item exactly. */
-.rwaq-course-card__meta-item {
-	display: flex;
-	align-items: center;
-	gap: 9px;
-	font-size: 12px;
-	font-weight: 400;
-	line-height: 16px;
-	color: var(--rwaq-muted);
-}
-
-.rwaq-course-card__meta-item .rwaq-icon {
-	flex: 0 0 auto;
-	color: var(--rwaq-placeholder);
-}
-
-/* Footer badge (organization), pinned to the card bottom. */
+/* Badges row (organization). */
 .rwaq-course-card__badges {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 8px;
-	margin-top: auto;
-	padding-top: 16px;
 }
 
 .rwaq-course-card__org {
 	max-width: 100%;
-	border: 1px solid var(--rwaq-border);
-	border-radius: 8px;
-	padding: 5px 12px;
+	border: 1px solid #d3d3d3;
+	border-radius: 9999px;
+	padding: 4px 12px;
 	background: #fff;
-	color: #424242;
+	color: #252525;
 	font-size: 12px;
 	font-weight: 600;
-	line-height: 18px;
+	line-height: 16px;
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
 
-/* Price line (Figma 10400:11180's "PriceDisplay"): free in green, paid in the
-   card's own text colour — sits below the org badge, not inside its row. */
+/* Price line, under the badges. */
 .rwaq-course-card__price {
 	display: flex;
 	align-items: baseline;
 	gap: 8px;
-	margin: 12px 0 0;
-	text-align: right;
+	margin: 0;
+	text-align: start;
 	font-size: 14px;
 	font-weight: 500;
-	line-height: 20px;
-	color: var(--rwaq-heading);
-}
-
-/* The org badge is the one normally pinned to the card's bottom via
-   margin-top:auto. A course with no org renders no badge, so when price ends
-   up directly after the meta list or the title instead, it takes over that
-   job — keeping the price pinned to the bottom either way. */
-.rwaq-course-card__meta + .rwaq-course-card__price,
-.rwaq-course-card__title + .rwaq-course-card__price {
-	margin-top: auto;
+	line-height: 22px;
+	color: #252525;
 }
 
 .rwaq-course-card__price--free {
 	color: #2e7d32;
 }
 
-/* Subscription content has no price — "ضمن الاشتراك" in the brand colour,
-   set apart from both a price and the green "مجاني". */
+/* Subscription / program-only content has no price — the label in the brand
+   colour, set apart from both a price and the green "مجاني". */
 .rwaq-course-card__price--subscription,
 .rwaq-course-card__price--program-only {
-	color: #6c98c9;
+	color: #0258ed;
 	font-weight: 600;
 }
 
@@ -745,7 +787,7 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
-	color: #565199;
+	color: #0258ed;
 	font-weight: 600;
 }
 
@@ -755,26 +797,113 @@
 
 .rwaq-course-card__price-now {
 	font-weight: 600;
-	color: var(--rwaq-heading);
+	color: #252525;
 }
 
 .rwaq-course-card__price-was {
 	font-weight: 400;
-	color: var(--rwaq-muted);
+	color: #666;
 	text-decoration: line-through;
 }
 
-/* ---- AJAX loader ---- */
-.rwaq-courses__loader {
+/* Footer: instructor (start side) and start date (end side). */
+.rwaq-course-card__footer {
 	display: flex;
-	justify-content: center;
-	padding: 1.5rem 0;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 12px 16px 16px;
+	border-top: 1px solid #f4f4f4;
 }
 
-.rwaq-courses__loader[hidden] {
+.rwaq-course-card__meta-item {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 16px;
+	color: #666;
+}
+
+.rwaq-course-card__date {
+	flex: none;
+	margin-inline-start: auto;
+}
+
+.rwaq-course-card__meta-text {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.rwaq-course-card__avatar {
+	flex: none;
+	width: 24px;
+	height: 24px;
+	border-radius: 9999px;
+	object-fit: cover;
+}
+
+/* ---- Pagination ---- */
+.rwaq-courses__pagination-wrap:empty {
 	display: none;
 }
 
+.rwaq-courses__pagination {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding-top: 16px;
+}
+
+.rwaq-courses .rwaq-courses__page,
+.rwaq-courses .rwaq-courses__page:hover,
+.rwaq-courses .rwaq-courses__page:focus {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	border: 1px solid var(--rwaq-divider) !important;
+	border-radius: 9999px;
+	background: #fff !important;
+	box-shadow: none !important;
+	filter: drop-shadow(0 14.44px 16.245px rgba(37, 37, 37, 0.11));
+	color: var(--rwaq-text) !important;
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 22px;
+	cursor: pointer;
+}
+
+.rwaq-courses button.rwaq-courses__page:hover {
+	border-color: var(--rwaq-border) !important;
+}
+
+.rwaq-courses .rwaq-courses__page.is-current {
+	border-color: var(--rwaq-text) !important;
+	background: var(--rwaq-text) !important;
+	color: #fff !important;
+	font-weight: 600;
+	cursor: default;
+}
+
+.rwaq-courses .rwaq-courses__page--gap {
+	cursor: default;
+}
+
+.rwaq-courses .rwaq-courses__page:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+/* ---- AJAX spinner ---- */
 .rwaq-courses__spinner {
 	width: 2rem;
 	height: 2rem;
@@ -794,15 +923,11 @@
 	}
 }
 
-.rwaq-courses__sentinel {
-	height: 1px;
-}
-
 .rwaq-courses__status {
 	text-align: center;
-	color: #52525b; /* same status grey as the programs catalog */
-	font-size: 0.95rem;
-	margin-top: 1rem;
+	color: var(--rwaq-muted);
+	font-size: 14px;
+	line-height: 22px;
 }
 
 .rwaq-courses__status:empty {
@@ -812,12 +937,22 @@
 /* ---- Responsive ---- */
 @media (max-width: 1024px) {
 	.rwaq-course-card {
-		flex: 0 0 calc((100% - var(--rwaq-courses-gap, 24px)) / 2);
+		flex: 0 0 calc((100% - var(--rwaq-courses-gap, 20px)) / 2);
 	}
 }
 
-/* Tablet: stack the filter sidebar above the results. */
+/* Tablet: stack the header and the filter sidebar above the results. */
 @media (max-width: 900px) {
+	.rwaq-courses__header {
+		flex-direction: column;
+		align-items: stretch;
+		margin-bottom: 32px;
+	}
+
+	.rwaq-courses__searchbar {
+		flex-basis: auto;
+	}
+
 	.rwaq-courses__layout {
 		flex-direction: column;
 		gap: 24px;
@@ -830,13 +965,13 @@
 }
 
 @media (max-width: 680px) {
-	.rwaq-courses__header {
-		flex-wrap: wrap;
-		gap: 12px;
+	.rwaq-courses--catalog {
+		padding: 24px 0 32px;
 	}
 
 	.rwaq-courses__title {
 		font-size: 26px;
+		line-height: 34px;
 	}
 
 	.rwaq-courses__controls {
@@ -851,13 +986,10 @@
 
 	.rwaq-courses .rwaq-courses__sort-trigger {
 		width: 100%;
-		justify-content: flex-start;
 	}
 
 	.rwaq-courses__sort-value {
-		min-width: 0;
 		flex: 1;
-		text-align: start;
 	}
 
 	.rwaq-courses__sort-menu {
