@@ -173,27 +173,43 @@
 	font-weight: 500;
 }
 
-.tutor-sso-login-btn {
-	display: inline-block;
-	padding: 10px 22px;
-	border-radius: 6px;
-	background-color: #0258ed;
+/* Header login button ([tutor_sso_login]): the design's red primary button
+   (Figma experience.edly.io header, node 5939:743) — a 44px pill. `body`
+   lifts the rule over the header template's own `a.tutor-sso-login-btn`. */
+body a.tutor-sso-login-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 44px;
+	padding: 0 20px;
+	border-radius: 9999px;
+	background-color: #dd1f25;  /* primary/red/l1 */
 	color: #fff;
+	font-size: 16px;
 	font-weight: 600;
+	line-height: 26px;
 	text-decoration: none;
+	white-space: nowrap;
 }
 
-/* Header "start learning" button ([tutor_sso_start_learning]). Only the colour
-   is set here; its size and type come from the header template. `body` lifts
-   the rule over the template's own `a.tutor-sso-start-learning-btn`. */
+body a.tutor-sso-login-btn:hover,
+body a.tutor-sso-login-btn:focus-visible {
+	background-color: #c41a20;
+	color: #fff;
+}
+
+/* Header "start learning" button ([tutor_sso_start_learning]): the same red
+   primary button. Only the colour is set here; its size and type come from the
+   header template. `body` lifts the rule over the template's own
+   `a.tutor-sso-start-learning-btn`. */
 body a.tutor-sso-start-learning-btn {
-	background-color: #0258ed;
+	background-color: #dd1f25;  /* primary/red/l1 */
 	color: #fff;
 }
 
 body a.tutor-sso-start-learning-btn:hover,
 body a.tutor-sso-start-learning-btn:focus-visible {
-	background-color: #0146bd;
+	background-color: #c41a20;
 	color: #fff;
 }
 

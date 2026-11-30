@@ -1514,6 +1514,10 @@ add_shortcode( 'tutor_sso_login', function ( $atts ) {
 
     $url = \TutorSSO\get_lms_login_url();
 
+    // The button's colour lives in enroll.css, which is otherwise only loaded
+    // on pages with an enroll button.
+    wp_enqueue_style( 'tutor-sso-enroll' );
+
     return sprintf(
         '<a href="%s" class="tutor-sso-login-btn">%s</a>',
         esc_url( $url ),
