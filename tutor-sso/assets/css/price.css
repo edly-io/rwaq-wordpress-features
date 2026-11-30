@@ -16,7 +16,7 @@ p.rwaq-price {
 	font-size: 14px;
 	font-weight: 500;
 	line-height: 20px;
-	color: #242424;
+	color: #252525;
 }
 
 p.rwaq-price--free {
@@ -26,16 +26,16 @@ p.rwaq-price--free {
 p.rwaq-price--subscription,
 p.rwaq-price--program-only {
 	font-weight: 600;
-	color: #6c98c9;
+	color: #0258ed;
 }
 
 p.rwaq-price .rwaq-price-now {
 	font-weight: 600;
-	color: #242424;
+	color: #252525;
 }
 
 p.rwaq-price .rwaq-price-was {
 	font-weight: 400;
-	color: #616161;
+	color: #666666;
 	text-decoration: line-through;
 }

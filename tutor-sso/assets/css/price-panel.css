@@ -12,7 +12,7 @@
 	gap: 12px;
 	padding: 16px;
 	border-radius: 10px;
-	background: #f6fbff;
+	background: #f5f8fe;
 }
 
 .rwaq-cd__price-label {
@@ -45,7 +45,7 @@
 }
 
 .rwaq-cd__price-was {
-	color: #616161;
+	color: #666666;
 	font-size: 14px;
 	font-weight: 500;
 	line-height: 20px;

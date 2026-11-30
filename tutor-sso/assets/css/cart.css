@@ -11,9 +11,9 @@
 
 .woocommerce-cart {
 	--rwaq-cart-border: #d1d1d1;
-	--rwaq-cart-text: #242424;
-	--rwaq-cart-muted: #616161;
-	--rwaq-cart-brand: #6c98c9;
+	--rwaq-cart-text: #252525;
+	--rwaq-cart-muted: #666666;
+	--rwaq-cart-brand: #0258ed;
 	--rwaq-cart-surface: #fff;
 	--rwaq-cart-page: #fbfbfb;
 }

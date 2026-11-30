@@ -284,3 +284,181 @@ msgstr "تم إلغاء تسجيلك من هذه الدورة."
 
 msgid "Your LMS session could not be verified. Please make sure you are logged in to the LMS, then reload this page and try again."
 msgstr "تعذّر التحقق من جلستك في نظام إدارة التعلم. يُرجى التأكد من تسجيل دخولك إلى النظام، ثم أعد تحميل الصفحة وحاول مرة أخرى."
+
+msgid "Homepage"
+msgstr "الصفحة الرئيسية"
+
+msgid "Text and images of the homepage template (Rwaq Home)."
+msgstr "نصوص وصور قالب الصفحة الرئيسية (Rwaq Home)."
+
+msgid "Hero"
+msgstr "الواجهة الرئيسية"
+
+msgid "Core skills"
+msgstr "المهارات الأساسية"
+
+msgid "Trending courses"
+msgstr "الدورات الرائجة"
+
+msgid "Partner logos"
+msgstr "شعارات الشركاء"
+
+msgid "Expert instructors"
+msgstr "خبراء المدربين"
+
+msgid "Testimonials"
+msgstr "آراء المتعلمين"
+
+msgid "Heading"
+msgstr "العنوان"
+
+msgid "Description"
+msgstr "الوصف"
+
+msgid "Button text"
+msgstr "نص الزر"
+
+msgid "Button link"
+msgstr "رابط الزر"
+
+msgid "Primary button text"
+msgstr "نص الزر الأساسي"
+
+msgid "Primary button link"
+msgstr "رابط الزر الأساسي"
+
+msgid "Default: the courses page."
+msgstr "الافتراضي: صفحة الدورات."
+
+msgid "Secondary button text"
+msgstr "نص الزر الثانوي"
+
+msgid "Hidden for logged-in users."
+msgstr "يُخفى عن المستخدمين المسجّل دخولهم."
+
+msgid "Secondary button link"
+msgstr "رابط الزر الثانوي"
+
+msgid "Default: log in."
+msgstr "الافتراضي: تسجيل الدخول."
+
+#, php-format
+msgid "Feature %d"
+msgstr "الميزة %d"
+
+msgid "Leave a feature empty to hide it."
+msgstr "اترك الميزة فارغة لإخفائها."
+
+msgid "Learner count text"
+msgstr "نص عدد المتعلمين"
+
+#, php-format
+msgid "Learner photo %d"
+msgstr "صورة المتعلم %d"
+
+msgid "Main image"
+msgstr "الصورة الرئيسية"
+
+msgid "Certificate card: title"
+msgstr "بطاقة الشهادة: العنوان"
+
+msgid "Certificate card: text"
+msgstr "بطاقة الشهادة: النص"
+
+msgid "Progress card: title"
+msgstr "بطاقة التقدم: العنوان"
+
+msgid "Progress card: course name"
+msgstr "بطاقة التقدم: اسم الدورة"
+
+msgid "Progress card: percentage"
+msgstr "بطاقة التقدم: النسبة المئوية"
+
+msgid "Progress card: completed text"
+msgstr "بطاقة التقدم: نص الإكمال"
+
+msgid "Default: the programs page."
+msgstr "الافتراضي: صفحة البرامج."
+
+#, php-format
+msgid "Card %d: title"
+msgstr "البطاقة %d: العنوان"
+
+msgid "Leave the title empty to hide the card."
+msgstr "اترك العنوان فارغًا لإخفاء البطاقة."
+
+#, php-format
+msgid "Card %d: image"
+msgstr "البطاقة %d: الصورة"
+
+#, php-format
+msgid "Card %d: link"
+msgstr "البطاقة %d: الرابط"
+
+msgid "Course category"
+msgstr "تصنيف الدورات"
+
+msgid "Courses in this category are shown."
+msgstr "تظهر الدورات المندرجة تحت هذا التصنيف."
+
+msgid "Number of courses"
+msgstr "عدد الدورات"
+
+#, php-format
+msgid "Logo %d"
+msgstr "الشعار %d"
+
+msgid "Remove the image to hide the logo."
+msgstr "احذف الصورة لإخفاء الشعار."
+
+#, php-format
+msgid "Logo %d: name"
+msgstr "الشعار %d: الاسم"
+
+#, php-format
+msgid "Logo %d: link"
+msgstr "الشعار %d: الرابط"
+
+msgid "Instructor type"
+msgstr "نوع المدرّب"
+
+msgid "Instructors of this type are shown."
+msgstr "يظهر المدرّبون من هذا النوع."
+
+msgid "Number of instructors"
+msgstr "عدد المدرّبين"
+
+msgid "Default: the instructors page."
+msgstr "الافتراضي: صفحة المدرّبين."
+
+#, php-format
+msgid "Testimonial %d: text"
+msgstr "الرأي %d: النص"
+
+msgid "Leave the text empty to hide the testimonial."
+msgstr "اترك النص فارغًا لإخفاء الرأي."
+
+#, php-format
+msgid "Testimonial %d: name"
+msgstr "الرأي %d: الاسم"
+
+#, php-format
+msgid "Testimonial %d: description"
+msgstr "الرأي %d: الوصف"
+
+#, php-format
+msgid "Testimonial %d: photo"
+msgstr "الرأي %d: الصورة"
+
+msgid "— Select —"
+msgstr "— اختر —"
+
+#, php-format
+msgid "%s (not found)"
+msgstr "%s (غير موجود)"
+
+msgid "Search…"
+msgstr "بحث…"
+
+msgid "No matching terms."
+msgstr "لا توجد نتائج مطابقة."

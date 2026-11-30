@@ -2,7 +2,7 @@
 <circle id="Ellipse 6" opacity="0.2" cx="275.5" cy="275.5" r="275.5" fill="url(#paint0_radial_0_69)"/>
 <defs>
 <radialGradient id="paint0_radial_0_69" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(275.5 275.5) rotate(90) scale(275.5)">
-<stop stop-color="#49B3CA"/>
+<stop stop-color="#0258ED"/>
 <stop offset="1" stop-color="#FBFBFB"/>
 </radialGradient>
 </defs>

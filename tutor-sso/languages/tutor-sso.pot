@@ -282,3 +282,181 @@ msgstr ""
 
 msgid "Your LMS session could not be verified. Please make sure you are logged in to the LMS, then reload this page and try again."
 msgstr ""
+
+msgid "Homepage"
+msgstr ""
+
+msgid "Text and images of the homepage template (Rwaq Home)."
+msgstr ""
+
+msgid "Hero"
+msgstr ""
+
+msgid "Core skills"
+msgstr ""
+
+msgid "Trending courses"
+msgstr ""
+
+msgid "Partner logos"
+msgstr ""
+
+msgid "Expert instructors"
+msgstr ""
+
+msgid "Testimonials"
+msgstr ""
+
+msgid "Heading"
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgid "Button text"
+msgstr ""
+
+msgid "Button link"
+msgstr ""
+
+msgid "Primary button text"
+msgstr ""
+
+msgid "Primary button link"
+msgstr ""
+
+msgid "Default: the courses page."
+msgstr ""
+
+msgid "Secondary button text"
+msgstr ""
+
+msgid "Hidden for logged-in users."
+msgstr ""
+
+msgid "Secondary button link"
+msgstr ""
+
+msgid "Default: log in."
+msgstr ""
+
+#, php-format
+msgid "Feature %d"
+msgstr ""
+
+msgid "Leave a feature empty to hide it."
+msgstr ""
+
+msgid "Learner count text"
+msgstr ""
+
+#, php-format
+msgid "Learner photo %d"
+msgstr ""
+
+msgid "Main image"
+msgstr ""
+
+msgid "Certificate card: title"
+msgstr ""
+
+msgid "Certificate card: text"
+msgstr ""
+
+msgid "Progress card: title"
+msgstr ""
+
+msgid "Progress card: course name"
+msgstr ""
+
+msgid "Progress card: percentage"
+msgstr ""
+
+msgid "Progress card: completed text"
+msgstr ""
+
+msgid "Default: the programs page."
+msgstr ""
+
+#, php-format
+msgid "Card %d: title"
+msgstr ""
+
+msgid "Leave the title empty to hide the card."
+msgstr ""
+
+#, php-format
+msgid "Card %d: image"
+msgstr ""
+
+#, php-format
+msgid "Card %d: link"
+msgstr ""
+
+msgid "Course category"
+msgstr ""
+
+msgid "Courses in this category are shown."
+msgstr ""
+
+msgid "Number of courses"
+msgstr ""
+
+#, php-format
+msgid "Logo %d"
+msgstr ""
+
+msgid "Remove the image to hide the logo."
+msgstr ""
+
+#, php-format
+msgid "Logo %d: name"
+msgstr ""
+
+#, php-format
+msgid "Logo %d: link"
+msgstr ""
+
+msgid "Instructor type"
+msgstr ""
+
+msgid "Instructors of this type are shown."
+msgstr ""
+
+msgid "Number of instructors"
+msgstr ""
+
+msgid "Default: the instructors page."
+msgstr ""
+
+#, php-format
+msgid "Testimonial %d: text"
+msgstr ""
+
+msgid "Leave the text empty to hide the testimonial."
+msgstr ""
+
+#, php-format
+msgid "Testimonial %d: name"
+msgstr ""
+
+#, php-format
+msgid "Testimonial %d: description"
+msgstr ""
+
+#, php-format
+msgid "Testimonial %d: photo"
+msgstr ""
+
+msgid "— Select —"
+msgstr ""
+
+#, php-format
+msgid "%s (not found)"
+msgstr ""
+
+msgid "Search…"
+msgstr ""
+
+msgid "No matching terms."
+msgstr ""

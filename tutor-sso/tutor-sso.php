@@ -123,6 +123,8 @@ require_once TUTOR_SSO_PATH . 'includes/instructors/instructor-detail.php';
 require_once TUTOR_SSO_PATH . 'includes/instructors/rest/routes.php';
 require_once TUTOR_SSO_PATH . 'includes/blocks/quote-block.php';
 require_once TUTOR_SSO_PATH . 'includes/not-found/not-found.php';
+require_once TUTOR_SSO_PATH . 'includes/home/home-settings.php';
+require_once TUTOR_SSO_PATH . 'includes/home/home-page.php';
 
 // Boot the admin settings UI.
 add_action( 'plugins_loaded', function () {

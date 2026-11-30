@@ -7,14 +7,15 @@
  */
 
 .rwaq-404 {
-	/* Design tokens from the Figma library, mapped onto the plugin's --rwaq-*
-	   convention (see instructor.css / courses.css / programs.css). */
-	--rwaq-primary: #6c98c9;          /* BrandBackground.Rest / Brand-80 */
-	--rwaq-primary-hover: #5a86b8;    /* Brand-80 darkened for hover */
-	--rwaq-primary-soft: #f6fbff;     /* Brand-10 */
-	--rwaq-text: #242424;             /* NeutralForeground1.Rest */
-	--rwaq-muted: #616161;            /* NeutralForeground3.Rest */
-	--rwaq-on-brand: #FFFFFF;         /* NeutralForegroundOnBrand.Rest */
+	/* experience.edly.io brand tokens (same as courses.css / programs.css /
+	   subscription-plans.css). */
+	--rwaq-primary: #0258ed;          /* secondary/blue/l1 */
+	--rwaq-primary-soft: #e6eefd;     /* secondary/blue/l5 */
+	--rwaq-cta: #dd1f25;              /* primary/red/l1 */
+	--rwaq-cta-hover: #c41a20;
+	--rwaq-text: #252525;             /* secondary/grey/l1 */
+	--rwaq-muted: #666;               /* secondary/grey/l2 */
+	--rwaq-on-brand: #fff;
 
 	/* The design's frame is 1440x672 with the content column at 592px. */
 	--rwaq-404-min-height: 672px;
@@ -169,15 +170,16 @@
 	transform: translateY(-1px);
 }
 
+/* The main action is the brand's red CTA, as on the plans and course pages. */
 .rwaq-404__btn--primary {
 	width: 100%;
-	background: var(--rwaq-primary);
+	background: var(--rwaq-cta);
 	color: var(--rwaq-on-brand);
 }
 
 .rwaq-404__btn--primary:hover,
 .rwaq-404__btn--primary:focus {
-	background: var(--rwaq-primary-hover);
+	background: var(--rwaq-cta-hover);
 	color: var(--rwaq-on-brand);
 }
 
@@ -195,6 +197,10 @@
 .rwaq-404__btn:focus-visible {
 	outline: 2px solid var(--rwaq-primary);
 	outline-offset: 2px;
+}
+
+.rwaq-404__btn--primary:focus-visible {
+	outline-color: var(--rwaq-cta);
 }
 
 /* ---- Narrow screens: the design is desktop-only, so scale the mark and

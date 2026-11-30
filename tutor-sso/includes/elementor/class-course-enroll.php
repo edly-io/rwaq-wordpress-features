@@ -298,9 +298,9 @@ class Course_Enroll_Widget extends \Elementor\Widget_Base {
 			'enroll_btn',
 			array(
 				'text'       => '#ffffff',
-				'bg'         => '#6c98c9',
+				'bg'         => '#0258ed',
 				'text_hover' => '#ffffff',
-				'bg_hover'   => '#5a86b8',
+				'bg_hover'   => '#0146bd',
 			)
 		);
 
@@ -311,9 +311,9 @@ class Course_Enroll_Widget extends \Elementor\Widget_Base {
 			'goto_btn',
 			array(
 				'text'       => '#ffffff',
-				'bg'         => '#6c98c9',
+				'bg'         => '#0258ed',
 				'text_hover' => '#ffffff',
-				'bg_hover'   => '#5a86b8',
+				'bg_hover'   => '#0146bd',
 			)
 		);
 
@@ -323,9 +323,9 @@ class Course_Enroll_Widget extends \Elementor\Widget_Base {
 			'.tutor-sso-enroll-btn--unenroll',
 			'unenroll_btn',
 			array(
-				'text'       => '#242424',
+				'text'       => '#252525',
 				'bg'         => '#ffffff',
-				'text_hover' => '#242424',
+				'text_hover' => '#252525',
 				'bg_hover'   => '#f5f5f5',
 			),
 			array(
