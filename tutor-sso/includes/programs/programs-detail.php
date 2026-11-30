@@ -181,28 +181,6 @@ function program_detail_asset_url($path)
 }
 
 /**
- * Return an inline SVG icon used on the detail view, by name.
- *
- * The markup is static and trusted (no user input), so callers echo the result
- * directly without escaping.
- *
- * @param string $name One of: time, user, level, lang, certificate.
- * @return string SVG markup, or '' for an unknown name.
- */
-function program_detail_icon($name)
-{
-	$icons = array(
-		'time'        => '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g clip-path="url(#rwaqpd-time)"><path d="M3.0709 12.8701C2.69399 11.9602 2.5 10.9849 2.5 10C2.5 9.01509 2.69399 8.03982 3.0709 7.12987C3.44781 6.21993 4.00026 5.39314 4.6967 4.6967C5.39314 4.00026 6.21993 3.44781 7.12987 3.0709C8.03982 2.69399 9.01509 2.5 10 2.5C10.9849 2.5 11.9602 2.69399 12.8701 3.0709C13.7801 3.44781 14.6069 4.00026 15.3033 4.6967C15.9997 5.39314 16.5522 6.21993 16.9291 7.12987C17.306 8.03982 17.5 9.01509 17.5 10C17.5 10.9849 17.306 11.9602 16.9291 12.8701C16.5522 13.7801 15.9997 14.6069 15.3033 15.3033C14.6069 15.9997 13.7801 16.5522 12.8701 16.9291C11.9602 17.306 10.9849 17.5 10 17.5C9.01509 17.5 8.03982 17.306 7.12987 16.9291C6.21993 16.5522 5.39314 15.9997 4.6967 15.3033C4.00026 14.6069 3.44781 13.7801 3.0709 12.8701Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 10L12.5 11.6667" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 5.83334V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g><defs><clipPath id="rwaqpd-time"><rect width="20" height="20" fill="white"/></clipPath></defs></svg>',
-		'user'        => '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g clip-path="url(#rwaqpd-user)"><path d="M6.6665 5.83333C6.6665 6.71739 7.01769 7.56523 7.64281 8.19036C8.26794 8.81548 9.11578 9.16667 9.99984 9.16667C10.8839 9.16667 11.7317 8.81548 12.3569 8.19036C12.982 7.56523 13.3332 6.71739 13.3332 5.83333C13.3332 4.94928 12.982 4.10143 12.3569 3.47631C11.7317 2.85119 10.8839 2.5 9.99984 2.5C9.11578 2.5 8.26794 2.85119 7.64281 3.47631C7.01769 4.10143 6.6665 4.94928 6.6665 5.83333Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 17.5V15.8333C5 14.9493 5.35119 14.1014 5.97631 13.4763C6.60143 12.8512 7.44928 12.5 8.33333 12.5H11.6667C12.5507 12.5 13.3986 12.8512 14.0237 13.4763C14.6488 14.1014 15 14.9493 15 15.8333V17.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g><defs><clipPath id="rwaqpd-user"><rect width="20" height="20" fill="white"/></clipPath></defs></svg>',
-		'level'       => '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g clip-path="url(#rwaqpd-level)"><path d="M2.5 10.8333C2.5 10.6123 2.5878 10.4004 2.74408 10.2441C2.90036 10.0878 3.11232 10 3.33333 10H6.66667C6.88768 10 7.09964 10.0878 7.25592 10.2441C7.4122 10.4004 7.5 10.6123 7.5 10.8333V15.8333C7.5 16.0543 7.4122 16.2663 7.25592 16.4226C7.09964 16.5789 6.88768 16.6667 6.66667 16.6667H3.33333C3.11232 16.6667 2.90036 16.5789 2.74408 16.4226C2.5878 16.2663 2.5 16.0543 2.5 15.8333V10.8333Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 7.50002C7.5 7.27901 7.5878 7.06705 7.74408 6.91076C7.90036 6.75448 8.11232 6.66669 8.33333 6.66669H11.6667C11.8877 6.66669 12.0996 6.75448 12.2559 6.91076C12.4122 7.06705 12.5 7.27901 12.5 7.50002V15.8334C12.5 16.0544 12.4122 16.2663 12.2559 16.4226C12.0996 16.5789 11.8877 16.6667 11.6667 16.6667H8.33333C8.11232 16.6667 7.90036 16.5789 7.74408 16.4226C7.5878 16.2663 7.5 16.0544 7.5 15.8334V7.50002Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.5 4.16665C12.5 3.94563 12.5878 3.73367 12.7441 3.57739C12.9004 3.42111 13.1123 3.33331 13.3333 3.33331H16.6667C16.8877 3.33331 17.0996 3.42111 17.2559 3.57739C17.4122 3.73367 17.5 3.94563 17.5 4.16665V15.8333C17.5 16.0543 17.4122 16.2663 17.2559 16.4226C17.0996 16.5788 16.8877 16.6666 16.6667 16.6666H13.3333C13.1123 16.6666 12.9004 16.5788 12.7441 16.4226C12.5878 16.2663 12.5 16.0543 12.5 15.8333V4.16665Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.3335 16.6667H15.0002" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g><defs><clipPath id="rwaqpd-level"><rect width="20" height="20" fill="white"/></clipPath></defs></svg>',
-		'lang'        => '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g clip-path="url(#rwaqpd-lang)"><path d="M7.50016 5.30914C7.50016 8.99081 5.63433 10.8333 3.3335 10.8333" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.3335 5.30914H9.16683" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.1665 7.5C4.1665 9.28667 6.04317 10.7567 9.1665 10.8333" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 16.6667L13.3333 9.16669L16.6667 16.6667" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.9167 15H10.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.57812 2.5L6.23896 2.985" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g><defs><clipPath id="rwaqpd-lang"><rect width="20" height="20" fill="white"/></clipPath></defs></svg>',
-		'certificate' => '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g clip-path="url(#rwaqpd-cert)"><path d="M10 12.5C10 13.163 10.2634 13.7989 10.7322 14.2678C11.2011 14.7366 11.837 15 12.5 15C13.163 15 13.7989 14.7366 14.2678 14.2678C14.7366 13.7989 15 13.163 15 12.5C15 11.837 14.7366 11.2011 14.2678 10.7322C13.7989 10.2634 13.163 10 12.5 10C11.837 10 11.2011 10.2634 10.7322 10.7322C10.2634 11.2011 10 11.837 10 12.5Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.8335 14.5833V18.3333L12.5002 17.0833L14.1668 18.3333V14.5833" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.33333 15.8334H4.16667C3.72464 15.8334 3.30072 15.6578 2.98816 15.3452C2.67559 15.0326 2.5 14.6087 2.5 14.1667V5.83335C2.5 4.91669 3.25 4.16669 4.16667 4.16669H15.8333C16.2754 4.16669 16.6993 4.34228 17.0118 4.65484C17.3244 4.9674 17.5 5.39133 17.5 5.83335V14.1667C17.4997 14.459 17.4225 14.746 17.2763 14.9991C17.13 15.2521 16.9198 15.4622 16.6667 15.6084" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 7.5H15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 10H7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12.5H6.66667" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g><defs><clipPath id="rwaqpd-cert"><rect width="20" height="20" fill="white"/></clipPath></defs></svg>',
-	);
-
-	return isset($icons[$name]) ? $icons[$name] : '';
-}
-
-/**
  * Build a course's detail URL. Defaults to the LMS course "about" page derived
  * from the course key; override via the `tutor_sso_program_course_url` filter.
  *
@@ -252,10 +230,10 @@ function program_detail_youtube_embed($url)
 }
 
 /**
- * Render one course as a timeline row within the program detail.
+ * Render one course as a row in the program's course list.
  *
  * @param array $course One entry from the program's `courses` array.
- * @param int   $number 1-based position, shown in the node circle.
+ * @param int   $number 1-based position, shown in the number circle.
  * @return string HTML, or '' when the course has no display name.
  */
 function program_detail_render_course($course, $number)
@@ -275,27 +253,18 @@ function program_detail_render_course($course, $number)
 
 	ob_start();
 ?>
-	<div class="rwaq-pd__tl-row">
-		<div class="rwaq-pd__tl-node">
-			<div class="rwaq-pd__tl-circle"><?php echo esc_html(number_format_i18n($number)); ?></div>
-			<div class="rwaq-pd__tl-line"></div>
-		</div>
-		<div class="rwaq-pd__tl-card">
-			<div>
-				<div class="rwaq-pd__tl-title"><?php echo esc_html($title); ?></div>
-				<?php if (null !== $sections) : ?>
-					<div class="rwaq-pd__tl-sub">
-						<?php
-						echo esc_html(sso_arabic_count($sections, 'lesson'));
-						?>
-					</div>
-				<?php endif; ?>
-			</div>
-			<?php if ('' !== $url) : ?>
-				<a class="rwaq-pd__detail-btn" href="<?php echo esc_url($url); ?>"><?php echo esc_html__('عرض التفاصيل', 'tutor-sso'); ?></a>
+	<li class="rwaq-pd__course">
+		<span class="rwaq-pd__course-number"><?php echo esc_html(number_format_i18n($number)); ?></span>
+		<div class="rwaq-pd__course-info">
+			<div class="rwaq-pd__course-title"><?php echo esc_html($title); ?></div>
+			<?php if (null !== $sections) : ?>
+				<div class="rwaq-pd__course-sub"><?php echo esc_html(sso_arabic_count($sections, 'lesson')); ?></div>
 			<?php endif; ?>
 		</div>
-	</div>
+		<?php if ('' !== $url) : ?>
+			<a class="rwaq-pd__course-link" href="<?php echo esc_url($url); ?>"><?php echo esc_html__('عرض التفاصيل', 'tutor-sso'); ?></a>
+		<?php endif; ?>
+	</li>
 <?php
 	return ob_get_clean();
 }
@@ -558,11 +527,24 @@ function program_detail_enroll_button($program_key, $program_url = '', $code_req
 }
 
 /**
- * Render the program detail view, following the program-page design.
+ * URL of a bundled program-detail asset.
+ *
+ * @param string $file File name inside assets/images/program/.
+ * @return string
+ */
+function program_detail_asset($file)
+{
+	return TUTOR_SSO_URL . 'assets/images/program/' . $file;
+}
+
+/**
+ * Render the program detail view (Figma "Program Detail", experience.edly.io
+ * 5939:2627): breadcrumb, then a main column (video, tags, title, provider,
+ * panels, certificate) beside the enroll card.
  *
  * Every field is optional and omitted when the API does not provide it; design
- * elements the API has no data for (promo video, effort, language, certificate,
- * learner count) are left out.
+ * elements the API has no data for (duration, effort, language, learning
+ * outcomes, requirements, instructors, learner count) are left out.
  *
  * @param array  $program     Program detail object from programs_fetch_detail().
  * @param string $program_key Program key, used to wire the enroll button.
@@ -594,157 +576,150 @@ function program_detail_render($program, $program_key = '')
 
 	$courses = (isset($program['courses']) && is_array($program['courses'])) ? $program['courses'] : array();
 
+	$chevron = '<img src="' . esc_url(course_asset('crumb-chevron.svg')) . '" width="16" height="16" alt="" />';
+
 	ob_start();
 ?>
 	<div class="rwaq-pd" dir="rtl">
+		<div class="rwaq-pd__inner">
 
-		<div class="rwaq-pd__breadcrumb-bar">
-			<nav class="rwaq-pd__breadcrumb">
-				<a href="<?php echo esc_url(home_url('/')); ?>"><?php echo esc_html__('الرئيسية', 'tutor-sso'); ?></a>
-				<span class="rwaq-pd__sep">›</span>
-				<a href="<?php echo esc_url(home_url('/programs')); ?>"><?php echo esc_html__('البرامج', 'tutor-sso'); ?></a>
+			<nav class="rwaq-pd__breadcrumb" aria-label="<?php echo esc_attr__('مسار التنقل', 'tutor-sso'); ?>">
+				<a class="rwaq-pd__crumb" href="<?php echo esc_url(home_url('/')); ?>"><?php echo esc_html__('الرئيسية', 'tutor-sso'); ?></a>
+				<span class="rwaq-pd__crumb-sep" aria-hidden="true"><?php echo $chevron; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+				<a class="rwaq-pd__crumb" href="<?php echo esc_url(home_url('/programs')); ?>"><?php echo esc_html__('البرامج', 'tutor-sso'); ?></a>
 				<?php if ($name) : ?>
-					<span class="rwaq-pd__sep">›</span>
-					<span class="rwaq-pd__current"><?php echo esc_html($name); ?></span>
+					<span class="rwaq-pd__crumb-sep" aria-hidden="true"><?php echo $chevron; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+					<span class="rwaq-pd__crumb rwaq-pd__crumb--current" aria-current="page"><?php echo esc_html($name); ?></span>
 				<?php endif; ?>
 			</nav>
-		</div>
 
-		<div class="rwaq-pd__header-bar">
-			<div class="rwaq-pd__header-inner">
-				<h2 class="rwaq-pd__header-title"><?php echo esc_html($name); ?></h2>
-				<div class="rwaq-pd__tabs">
-					<a class="rwaq-pd__tab rwaq-pd__tab--active" href="#rwaq-pd-overview"><?php echo esc_html__('نظرة عامة', 'tutor-sso'); ?></a>
-					<?php if (! empty($courses)) : ?>
-						<a class="rwaq-pd__tab" href="#rwaq-pd-courses"><?php echo esc_html__('الدورات', 'tutor-sso'); ?></a>
-					<?php endif; ?>
-				</div>
-			</div>
-		</div>
+			<div class="rwaq-pd__layout">
 
-		<div class="rwaq-pd__layout">
+				<main class="rwaq-pd__main">
 
-			<main class="rwaq-pd__content" id="rwaq-pd-overview">
-
-				<?php if ('' !== $intro_video) : ?>
-					<div class="rwaq-pd__hero">
-						<iframe
-							class="rwaq-pd__hero-video"
-							src="<?php echo esc_url($intro_video); ?>"
-							title="<?php echo esc_attr($name); ?>"
-							frameborder="0"
-							allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-							allowfullscreen></iframe>
-					</div>
-				<?php endif; ?>
-
-				<?php // The program-type badge is not shown here any more; "مميز" is the only badge left, so the row is skipped entirely when a program isn't featured rather than leaving an empty 20px-margin div in the hero. ?>
-				<?php if ($featured) : ?>
-					<div class="rwaq-pd__badges">
-						<span class="rwaq-pd__badge-featured"><?php echo esc_html__('مميز', 'tutor-sso'); ?></span>
-					</div>
-				<?php endif; ?>
-
-				<?php if ($name) : ?>
-					<h1 class="rwaq-pd__title"><?php echo esc_html($name); ?></h1>
-				<?php endif; ?>
-
-				<?php if ('' !== $lead) : ?>
-					<p class="rwaq-pd__lead"><?php echo esc_html($lead); ?></p>
-				<?php endif; ?>
-
-				<?php if ($org_name || $org_logo) : ?>
-					<div class="rwaq-pd__provider">
-						<?php if ($org_logo) : ?>
-							<div class="rwaq-pd__provider-logo">
-								<img src="<?php echo esc_url($org_logo); ?>" alt="" loading="lazy" />
-							</div>
-						<?php endif; ?>
-						<?php if ($org_name) : ?>
-							<div class="rwaq-pd__provider-text">
-								<div class="rwaq-pd__provider-small"><?php echo esc_html__('يقدمه', 'tutor-sso'); ?></div>
-								<div class="rwaq-pd__provider-name"><?php echo esc_html($org_name); ?></div>
-							</div>
-						<?php endif; ?>
-					</div>
-				<?php endif; ?>
-
-				<?php if ('' !== $overview) : ?>
-					<section class="rwaq-pd__section">
-						<h2 class="rwaq-pd__section-title"><?php echo esc_html__('عن البرنامج', 'tutor-sso'); ?></h2>
-						<div class="rwaq-pd__prose"><?php echo wp_kses_post(wpautop($overview)); ?></div>
-					</section>
-				<?php endif; ?>
-
-				<?php if (! empty($courses)) : ?>
-					<section class="rwaq-pd__section" id="rwaq-pd-courses">
-						<h2 class="rwaq-pd__section-title">
-							<?php
-							if (null !== $total_courses) {
-								/* translators: %s: the number of courses in the program, e.g. "1 دورة", "5 دورات". */
-								echo esc_html(sprintf(__('سلسلة مكوّنة من %s', 'tutor-sso'), sso_arabic_count($total_courses, 'course')));
-							} else {
-								echo esc_html__('الدورات', 'tutor-sso');
-							}
-							?>
-						</h2>
-						<div class="rwaq-pd__timeline">
-							<?php
-							$number = 1;
-							foreach ($courses as $course) {
-								echo program_detail_render_course($course, $number); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-								$number++;
-							}
-							?>
-
-							<?php // Certificate banner tail: cert icon node + partner name/logo + text. 
-							?>
-							<div class="rwaq-pd__tl-row">
-								<div class="rwaq-pd__tl-node">
-									<div class="rwaq-pd__tl-circle rwaq-pd__tl-circle--cert"><?php echo program_detail_icon('certificate'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped 
-																								?></div>
-								</div>
-								<div class="rwaq-pd__cert-banner">
-
-									<?php if ($org_logo || $org_name) : ?>
-										<div class="rwaq-pd__cert-logo">
-											<?php if ($org_logo) : ?>
-												<img src="<?php echo esc_url($org_logo); ?>" alt="<?php echo esc_attr($org_name); ?>" loading="lazy" />
-											<?php else : ?>
-												<span class="rwaq-pd__cert-logo-text"><?php echo esc_html($org_name); ?></span>
-											<?php endif; ?>
-										</div>
-									<?php endif; ?>
-									<div class="rwaq-pd__cert-text">
-										<div class="rwaq-pd__cert-title">
-											<?php
-											if ('' !== $org_name) {
-												/* translators: 1: organization/partner name, 2: program name. */
-												echo esc_html(sprintf(__('شهادة %1$s في %2$s', 'tutor-sso'), $org_name, $name));
-											} else {
-												/* translators: %s: program name. */
-												echo esc_html(sprintf(__('شهادة إتمام %s', 'tutor-sso'), $name));
-											}
-											?>
-										</div>
-										<div class="rwaq-pd__cert-desc"><?php echo esc_html__('بعد إتمام البرنامج، أضف شهادتك إلى سيرتك الذاتية وملفك المهني لإبراز مهاراتك وخبراتك المهنية.', 'tutor-sso'); ?></div>
-									</div>
-								</div>
-							</div>
+					<?php if ('' !== $intro_video) : ?>
+						<div class="rwaq-pd__video">
+							<iframe
+								src="<?php echo esc_url($intro_video); ?>"
+								title="<?php echo esc_attr($name); ?>"
+								frameborder="0"
+								allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+								allowfullscreen></iframe>
 						</div>
-					</section>
-				<?php endif; ?>
+					<?php endif; ?>
 
-			</main>
+					<div class="rwaq-pd__header">
+						<?php // The program-type tag stays off (removed on purpose); "مميز" is the only tag. ?>
+						<?php if ($featured) : ?>
+							<div class="rwaq-pd__tags">
+								<span class="rwaq-pd__tag rwaq-pd__tag--featured"><?php echo esc_html__('مميز', 'tutor-sso'); ?></span>
+							</div>
+						<?php endif; ?>
 
-			<aside class="rwaq-pd__sidebar">
-				<div class="rwaq-pd__side-card">
-					<div class="rwaq-pd__video-thumb">
-						<?php if ($image) : ?>
-							<img src="<?php echo esc_url($image); ?>" alt="" loading="lazy" />
+						<?php if ($name || '' !== $lead) : ?>
+							<div class="rwaq-pd__intro">
+								<?php if ($name) : ?>
+									<h1 class="rwaq-pd__title"><?php echo esc_html($name); ?></h1>
+								<?php endif; ?>
+								<?php if ('' !== $lead) : ?>
+									<p class="rwaq-pd__lead"><?php echo esc_html($lead); ?></p>
+								<?php endif; ?>
+							</div>
+						<?php endif; ?>
+
+						<?php if ($org_name || $org_logo) : ?>
+							<div class="rwaq-pd__provider">
+								<?php if ($org_logo) : ?>
+									<div class="rwaq-pd__provider-logo">
+										<img src="<?php echo esc_url($org_logo); ?>" alt="<?php echo esc_attr($org_name); ?>" loading="lazy" />
+									</div>
+								<?php endif; ?>
+								<?php if ($org_name) : ?>
+									<div class="rwaq-pd__provider-text">
+										<span class="rwaq-pd__provider-label"><?php echo esc_html__('مُقدَّم من', 'tutor-sso'); ?></span>
+										<span class="rwaq-pd__provider-name"><?php echo esc_html($org_name); ?></span>
+									</div>
+								<?php endif; ?>
+							</div>
 						<?php endif; ?>
 					</div>
-					<div class="rwaq-pd__side-body">
+
+					<?php if ('' !== $overview) : ?>
+						<section class="rwaq-pd__panel">
+							<h2 class="rwaq-pd__section-title"><?php echo esc_html__('عن البرنامج', 'tutor-sso'); ?></h2>
+							<div class="rwaq-pd__prose"><?php echo wp_kses_post(wpautop($overview)); ?></div>
+						</section>
+					<?php endif; ?>
+
+					<?php if (! empty($courses)) : ?>
+						<section class="rwaq-pd__panel" id="rwaq-pd-courses">
+							<h2 class="rwaq-pd__section-title">
+								<?php
+								if (null !== $total_courses) {
+									/* translators: %s: the number of courses in the program, e.g. "1 دورة", "5 دورات". */
+									echo esc_html(sprintf(__('سلسلة مكوّنة من %s', 'tutor-sso'), sso_arabic_count($total_courses, 'course')));
+								} else {
+									echo esc_html__('الدورات', 'tutor-sso');
+								}
+								?>
+							</h2>
+							<ol class="rwaq-pd__courses">
+								<?php
+								$number = 1;
+								foreach ($courses as $course) {
+									echo program_detail_render_course($course, $number); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+									$number++;
+								}
+								?>
+							</ol>
+						</section>
+
+						<section class="rwaq-pd__cert">
+							<div class="rwaq-pd__cert-text">
+								<h2 class="rwaq-pd__cert-title">
+									<?php
+									if ('' !== $org_name) {
+										/* translators: 1: organization/partner name, 2: program name. */
+										echo esc_html(sprintf(__('شهادة %1$s في %2$s', 'tutor-sso'), $org_name, $name));
+									} else {
+										/* translators: %s: program name. */
+										echo esc_html(sprintf(__('شهادة إتمام %s', 'tutor-sso'), $name));
+									}
+									?>
+								</h2>
+								<p class="rwaq-pd__cert-desc"><?php echo esc_html__('بعد إتمام البرنامج، أضف شهادتك إلى سيرتك الذاتية وملفك المهني لإبراز مهاراتك وخبراتك المهنية.', 'tutor-sso'); ?></p>
+							</div>
+							<span class="rwaq-pd__cert-icon" aria-hidden="true">
+								<img src="<?php echo esc_url(program_detail_asset('award.svg')); ?>" width="32" height="32" alt="" />
+							</span>
+						</section>
+					<?php endif; ?>
+
+				</main>
+
+				<aside class="rwaq-pd__rail">
+					<div class="rwaq-pd__enroll-card">
+						<div class="rwaq-pd__media">
+							<?php if ($image) : ?>
+								<img src="<?php echo esc_url($image); ?>" alt="" loading="lazy" />
+							<?php endif; ?>
+						</div>
+
+						<dl class="rwaq-pd__facts">
+							<?php if (null !== $total_courses) : ?>
+								<div class="rwaq-pd__fact">
+									<dt class="rwaq-pd__fact-label"><?php echo esc_html__('الدورات', 'tutor-sso'); ?></dt>
+									<dd class="rwaq-pd__fact-value"><?php echo esc_html(sso_arabic_count($total_courses, 'course')); ?></dd>
+								</div>
+							<?php endif; ?>
+
+							<?php // Certificate is a static placeholder — no API field yet. ?>
+							<div class="rwaq-pd__fact">
+								<dt class="rwaq-pd__fact-label"><?php echo esc_html__('الشهادة', 'tutor-sso'); ?></dt>
+								<dd class="rwaq-pd__fact-value"><?php echo esc_html__('مشمولة', 'tutor-sso'); ?></dd>
+							</div>
+						</dl>
+
 						<?php
 						// Enroll for a free program, buy for a paid one. Renders
 						// nothing when no program key is resolvable.
@@ -766,39 +741,10 @@ function program_detail_render($program, $program_key = '')
 							sso_is_enrollment_code($program)
 						);
 						?>
-
-						<ul class="rwaq-pd__info-list">
-							<?php if (null !== $total_courses) : ?>
-								<li class="rwaq-pd__info-row">
-									<div class="rwaq-pd_inner-info-container">
-										<span class="rwaq-pd__info-ico"><?php echo program_detail_icon('user'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped 
-																		?></span>
-										<span class="rwaq-pd__info-label"><?php echo esc_html__('الدورات', 'tutor-sso'); ?></span>
-									</div>
-									<span class="rwaq-pd__info-value">
-										<?php
-										echo esc_html(sso_arabic_count($total_courses, 'course'));
-										?>
-									</span>
-								</li>
-							<?php endif; ?>
-
-							<?php // Certificate is a static placeholder — no API field yet. 
-							?>
-							<li class="rwaq-pd__info-row">
-								<div class="rwaq-pd_inner-info-container">
-									<span class="rwaq-pd__info-ico"><?php echo program_detail_icon('certificate'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped 
-																	?></span>
-									<span class="rwaq-pd__info-label"><?php echo esc_html__('الشهادة', 'tutor-sso'); ?></span>
-								</div>
-
-								<span class="rwaq-pd__info-value"><?php echo esc_html__('مشمولة', 'tutor-sso'); ?></span>
-							</li>
-						</ul>
 					</div>
-				</div>
-			</aside>
+				</aside>
 
+			</div>
 		</div>
 	</div>
 <?php
@@ -811,22 +757,6 @@ function program_detail_render($program, $program_key = '')
  * @param array $atts Shortcode attributes.
  * @return string
  */
-/**
- * Register the program-detail front-end script. Enqueued lazily by the
- * shortcode so it only loads on pages that render the detail view.
- */
-function program_detail_register_assets()
-{
-	wp_register_script(
-		'tutor-sso-program-detail',
-		TUTOR_SSO_URL . 'assets/js/program-detail.js',
-		array(),
-		TUTOR_SSO_VERSION,
-		true
-	);
-}
-add_action('wp_enqueue_scripts', __NAMESPACE__ . '\\program_detail_register_assets');
-
 function program_detail_shortcode($atts)
 {
 	$atts = shortcode_atts(
@@ -852,9 +782,6 @@ function program_detail_shortcode($atts)
 	// covered it; it doesn't, only program_detail_enroll_button()'s separate
 	// .rwaq-pd__enroll* classes are in there.
 	wp_enqueue_style('tutor-sso-enroll');
-
-	// Sticky-tab scroll-spy for this view (no dependencies).
-	wp_enqueue_script('tutor-sso-program-detail');
 
 	$program_key = program_detail_resolve_key($atts);
 

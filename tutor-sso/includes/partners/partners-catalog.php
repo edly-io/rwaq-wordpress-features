@@ -2,13 +2,12 @@
 /**
  * Partners catalog: assets, shortcode, search + sort.
  *
- * Implements the Figma "Landing page → Partners catalogue" body (node
- * 9656-89828) between the theme's header and footer: a hero band carrying the
- * heading and a live count, a toolbar (sort pill + search box), then a
- * six-per-row grid of partner logo cards. Page 1 is server-rendered;
- * every search / sort change and each further page goes via AJAX (see
- * partners-ajax.php and assets/js/partners.js). Data comes from the LMS public
- * organizations API via partners-client.php.
+ * Figma "Partners" (experience.edly.io 5939:2933): a light-blue page with the
+ * heading and partner count (plus the search box, as on the other catalogs),
+ * a results bar (match count + sort pill), then a six-per-row grid of partner
+ * logo cards. Page 1 is server-rendered; every search / sort change and each
+ * further page goes via AJAX (see partners-ajax.php and assets/js/partners.js).
+ * Data comes from the LMS public organizations API via partners-client.php.
  *
  * Follows the courses catalog throughout — same request/cache layer, same
  * whitelisted ordering, same AJAX contract — so the two behave alike.
@@ -136,14 +135,14 @@ function partners_default_per_page() {
  */
 function partners_icon( $name ) {
 	$icons = array(
-		// Toolbar pills — the design's 14px lucide chevron-down.
-		'chevron' => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#242424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
-
-		// Search box — the design's 19px glyph inside a 24px box.
-		'search'  => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 1 0 4.55 13.46l4.24 4.24a1 1 0 0 0 1.42-1.42l-4.24-4.24A7.5 7.5 0 0 0 10.5 3Zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Z" fill="#707070"/></svg>',
+		// Search box — the same glyph as the courses catalog.
+		'search' => '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M9.16667 15.8333C12.8486 15.8333 15.8333 12.8486 15.8333 9.16667C15.8333 5.48477 12.8486 2.5 9.16667 2.5C5.48477 2.5 2.5 5.48477 2.5 9.16667C2.5 12.8486 5.48477 15.8333 9.16667 15.8333Z" stroke="#666666" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.5001 17.5L13.9167 13.9167" stroke="#666666" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 
 		// Empty-logo placeholder, matching the other catalogs' card placeholder.
-		'thumb'   => '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>',
+		'thumb'  => '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>',
+
+		// Sort pill — the catalogs' shared 16px chevron.
+		'chevron' => '<img class="rwaq-partners__icon" src="' . esc_url( TUTOR_SSO_URL . 'assets/images/catalog/sort-chevron.svg' ) . '" width="16" height="16" alt="" aria-hidden="true" />',
 	);
 
 	return isset( $icons[ $name ] ) ? $icons[ $name ] : '';
@@ -160,10 +159,8 @@ function partners_loader_svg() {
 }
 
 /**
- * Render a single partner card.
+ * Render a single partner card: the logo in a 90px well above the name.
  *
- * A 192x202 tile: a 102px logo well above the partner's Arabic name and its
- * short name.
  * The whole tile is a link when a URL is available (see partner_detail_url(),
  * which returns '' unless filtered), otherwise a plain <div> — so the markup
  * never advertises a destination it does not have.
@@ -176,10 +173,9 @@ function partners_render_card( $partner ) {
 		return '';
 	}
 
-	$name     = isset( $partner['name'] ) ? (string) $partner['name'] : '';
-	$logo     = isset( $partner['logo'] ) ? (string) $partner['logo'] : '';
-	$subtitle = isset( $partner['subtitle'] ) ? (string) $partner['subtitle'] : '';
-	$url      = isset( $partner['url'] ) ? (string) $partner['url'] : '';
+	$name = isset( $partner['name'] ) ? (string) $partner['name'] : '';
+	$logo = isset( $partner['logo'] ) ? (string) $partner['logo'] : '';
+	$url  = isset( $partner['url'] ) ? (string) $partner['url'] : '';
 
 	$tag   = '' !== $url ? 'a' : 'div';
 	$attrs = '' !== $url ? ' href="' . esc_url( $url ) . '"' : '';
@@ -195,14 +191,9 @@ function partners_render_card( $partner ) {
 			<?php endif; ?>
 		</span>
 
-		<span class="rwaq-partner-card__text">
-			<?php if ( '' !== $name ) : ?>
-				<span class="rwaq-partner-card__name"><?php echo esc_html( $name ); ?></span>
-			<?php endif; ?>
-			<?php if ( '' !== $subtitle ) : ?>
-				<span class="rwaq-partner-card__subtitle"><?php echo esc_html( $subtitle ); ?></span>
-			<?php endif; ?>
-		</span>
+		<?php if ( '' !== $name ) : ?>
+			<span class="rwaq-partner-card__name"><?php echo esc_html( $name ); ?></span>
+		<?php endif; ?>
 	</<?php echo $tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 	<?php
 	return ob_get_clean();
@@ -225,7 +216,7 @@ function partners_render_cards( $partners ) {
 }
 
 /**
- * The hero's count line.
+ * The heading's count line: "441 شريكًا".
  *
  * The design reads "441 شريكًا في 37 دولة", but the endpoint exposes no country,
  * so only the partner count is shown rather than inventing a country total.
@@ -239,54 +230,46 @@ function partners_count_text( $total ) {
 }
 
 /**
- * Render the toolbar: the sort pill and the search box.
+ * The results bar's count: "تم العثور على 248 شريكًا". Redrawn on every search.
+ *
+ * @param int $total Partners matching the current search.
+ * @return string
+ */
+function partners_result_count_text( $total ) {
+	/* translators: %s: number of matching partners. */
+	return sprintf( __( 'تم العثور على %s شريكًا', 'tutor-sso' ), number_format_i18n( $total ) );
+}
+
+/**
+ * Render the sort pill: caption, current value and a chevron disc, driving a
+ * hidden <select> (see partners.js).
  *
  * The design also shows a country filter; it is not built, because the endpoint
  * carries no country to filter on.
  *
- * Source order is deliberate. Under `dir="rtl"` the first child sits at the
- * right edge, so the search group comes first and the sort pill last — which
- * puts the sort on the left and the search on the right, as the design shows.
- *
  * @param string $uid Unique id prefix for label/control wiring.
  * @return string HTML.
  */
-function partners_render_toolbar( $uid ) {
+function partners_render_sort( $uid ) {
 	$sort_options  = partners_sort_options();
 	$default_sort  = partners_default_sort();
 	$default_label = isset( $sort_options[ $default_sort ] ) ? $sort_options[ $default_sort ] : '';
 
 	ob_start();
 	?>
-	<div class="rwaq-partners__toolbar">
-		<div class="rwaq-partners__toolbar-end">
-			<div class="rwaq-partners__searchbar" role="search">
-				<label class="screen-reader-text" for="<?php echo esc_attr( $uid ); ?>-search"><?php echo esc_html__( 'البحث عن الشركاء', 'tutor-sso' ); ?></label>
-				<input
-					type="search"
-					id="<?php echo esc_attr( $uid ); ?>-search"
-					class="rwaq-partners__search-input"
-					placeholder="<?php echo esc_attr__( 'البحث عن الشركاء', 'tutor-sso' ); ?>"
-					autocomplete="off"
-				/>
-				<span class="rwaq-partners__search-icon" aria-hidden="true"><?php echo partners_icon( 'search' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-			</div>
-		</div>
-
-		<div class="rwaq-partners__sort">
-			<label class="screen-reader-text" for="<?php echo esc_attr( $uid ); ?>-sort"><?php echo esc_html__( 'ترتيب الشركاء', 'tutor-sso' ); ?></label>
-			<select id="<?php echo esc_attr( $uid ); ?>-sort" class="rwaq-partners__sort-select">
-				<?php foreach ( $sort_options as $value => $label ) : ?>
-					<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $value, $default_sort ); ?>><?php echo esc_html( $label ); ?></option>
-				<?php endforeach; ?>
-			</select>
-			<button type="button" class="rwaq-partners__pill" aria-haspopup="listbox" aria-expanded="false">
-				<span class="rwaq-partners__pill-caption"><?php echo esc_html__( 'الترتيب حسب', 'tutor-sso' ); ?></span>
-				<span class="rwaq-partners__pill-value"><?php echo esc_html( $default_label ); ?></span>
-				<span class="rwaq-partners__pill-chevron" aria-hidden="true"><?php echo partners_icon( 'chevron' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-			</button>
-			<div class="rwaq-partners__menu" role="listbox"></div>
-		</div>
+	<div class="rwaq-partners__sort">
+		<label class="screen-reader-text" for="<?php echo esc_attr( $uid ); ?>-sort"><?php echo esc_html__( 'ترتيب الشركاء', 'tutor-sso' ); ?></label>
+		<select id="<?php echo esc_attr( $uid ); ?>-sort" class="rwaq-partners__sort-select">
+			<?php foreach ( $sort_options as $value => $label ) : ?>
+				<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $value, $default_sort ); ?>><?php echo esc_html( $label ); ?></option>
+			<?php endforeach; ?>
+		</select>
+		<button type="button" class="rwaq-partners__pill" aria-haspopup="listbox" aria-expanded="false">
+			<span class="rwaq-partners__pill-caption"><?php echo esc_html__( 'الترتيب حسب', 'tutor-sso' ); ?></span>
+			<span class="rwaq-partners__pill-value"><?php echo esc_html( $default_label ); ?></span>
+			<span class="rwaq-partners__pill-chevron" aria-hidden="true"><?php echo partners_icon( 'chevron' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+		</button>
+		<div class="rwaq-partners__menu" role="listbox"></div>
 	</div>
 	<?php
 	return ob_get_clean();
@@ -339,29 +322,39 @@ function partners_catalog_shortcode( $atts ) {
 		data-page="1"
 		data-has-more="<?php echo $has_more ? 'true' : 'false'; ?>"
 	>
-		<section class="rwaq-partners__hero">
-			<div class="rwaq-partners__blobs" aria-hidden="true">
-				<img class="rwaq-partners__blob rwaq-partners__blob--1" src="<?php echo esc_url( TUTOR_SSO_URL . 'assets/images/instructor/blob-1.svg' ); ?>" width="297" height="297" alt="" />
-				<img class="rwaq-partners__blob rwaq-partners__blob--2" src="<?php echo esc_url( TUTOR_SSO_URL . 'assets/images/instructor/blob-2.svg' ); ?>" width="297" height="297" alt="" />
-				<img class="rwaq-partners__blob rwaq-partners__blob--3" src="<?php echo esc_url( TUTOR_SSO_URL . 'assets/images/instructor/blob-3.svg' ); ?>" width="297" height="297" alt="" />
-				<img class="rwaq-partners__blob rwaq-partners__blob--4" src="<?php echo esc_url( TUTOR_SSO_URL . 'assets/images/instructor/blob-4.svg' ); ?>" width="297" height="297" alt="" />
+		<div class="rwaq-partners__inner">
+			<div class="rwaq-partners__header">
+				<div class="rwaq-partners__heading">
+					<?php if ( '' !== $title ) : ?>
+						<h1 class="rwaq-partners__title"><?php echo esc_html( $title ); ?></h1>
+					<?php endif; ?>
+					<?php if ( '' === $error ) : ?>
+						<p class="rwaq-partners__count"><?php echo esc_html( partners_count_text( $total ) ); ?></p>
+					<?php endif; ?>
+				</div>
+
+				<div class="rwaq-partners__searchbar" role="search">
+					<span class="rwaq-partners__search-icon" aria-hidden="true"><?php echo partners_icon( 'search' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+					<label class="screen-reader-text" for="<?php echo esc_attr( $uid ); ?>-search"><?php echo esc_html__( 'ابحث عن شريك', 'tutor-sso' ); ?></label>
+					<input
+						type="search"
+						id="<?php echo esc_attr( $uid ); ?>-search"
+						class="rwaq-partners__search-input"
+						placeholder="<?php echo esc_attr__( 'ابحث عن شريك…', 'tutor-sso' ); ?>"
+						autocomplete="off"
+					/>
+				</div>
 			</div>
 
-			<div class="rwaq-partners__hero-inner">
-				<?php if ( '' !== $title ) : ?>
-					<h1 class="rwaq-partners__title"><?php echo esc_html( $title ); ?></h1>
-				<?php endif; ?>
-				<p class="rwaq-partners__count" data-result-count><?php echo esc_html( partners_count_text( $total ) ); ?></p>
-			</div>
-		</section>
-
-		<section class="rwaq-partners__content">
-			<div class="rwaq-partners__content-inner">
+			<div class="rwaq-partners__content">
 				<div class="rwaq-partners__overlay" hidden>
 					<?php echo partners_loader_svg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</div>
 
-				<?php echo partners_render_toolbar( $uid ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				<div class="rwaq-partners__bar">
+					<?php echo partners_render_sort( $uid ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					<p class="rwaq-partners__result-count" data-result-count><?php echo '' === $error ? esc_html( partners_result_count_text( $total ) ) : ''; ?></p>
+				</div>
 
 				<div class="rwaq-partners__grid" style="--rwaq-partners-columns: <?php echo esc_attr( $columns ); ?>;" aria-live="polite" aria-busy="false">
 					<?php echo partners_render_cards( $partners ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
@@ -385,7 +378,7 @@ function partners_catalog_shortcode( $atts ) {
 				      // so it can leave and re-enter the viewport as pages append. ?>
 				<div class="rwaq-partners__sentinel" aria-hidden="true"></div>
 			</div>
-		</section>
+		</div>
 	</div>
 	<?php
 	return ob_get_clean();

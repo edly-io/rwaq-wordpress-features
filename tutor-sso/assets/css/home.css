@@ -1,0 +1,964 @@
+/**
+ * Homepage (includes/home/home-page.php), Figma "Edly Landing Page"
+ * (experience.edly.io 5939:740), header and footer excluded.
+ *
+ * Every rule starts from .rwaq-home (0-2-0 and up), which outranks the
+ * element-qualified rules themes and Elementor kits ship for headings, links
+ * and buttons (`.elementor-kit-N h2`, `.site-main a`: 0-1-1).
+ *
+ * The page is authored right to left; physical offsets are used only for the
+ * hero's decorative artwork, which is placed as drawn.
+ */
+
+.rwaq-home {
+	--rwaq-home-text: #252525;       /* secondary/grey/l1 */
+	--rwaq-home-muted: #666;         /* secondary/grey/l2 */
+	--rwaq-home-dark: #4e4e4e;       /* secondary/dark/l4 */
+	--rwaq-home-border: #e7e7e7;     /* secondary/grey/border */
+	--rwaq-home-divider: #f4f4f4;    /* secondary/grey/l6 */
+	--rwaq-home-blue: #0258ed;       /* secondary/blue/l1 */
+	--rwaq-home-blue-soft: #e6eefd;  /* secondary/blue/l5 */
+	--rwaq-home-bg: #f5f8fe;         /* secondary/blue/l6 */
+	--rwaq-home-green: #ccefe9;      /* secondary/green/l5 */
+	--rwaq-home-cta: #dd1f25;        /* primary/red/l1 */
+	--rwaq-home-cta-hover: #c41a20;
+	--rwaq-home-shadow: 0 14.44px 32.49px rgba(37, 37, 37, 0.11);
+	--rwaq-home-shadow-soft: 0 14.44px 16.245px rgba(37, 37, 37, 0.11);
+	--rwaq-home-wide: 1232px;
+	--rwaq-home-gutter: 16px;
+
+	overflow-x: clip;
+	background: var(--rwaq-home-bg);
+	color: var(--rwaq-home-text);
+	font-family: 'IBM Plex Sans Arabic', sans-serif;
+	text-align: start;
+	-webkit-font-smoothing: antialiased;
+}
+
+.rwaq-home *,
+.rwaq-home *::before,
+.rwaq-home *::after {
+	box-sizing: border-box;
+}
+
+.rwaq-home img {
+	max-width: none;
+}
+
+/* ---- Template wrapper ----
+   Themes cap `.site-main` at their content width (Hello Elementor: 1140px);
+   the cap is lifted so the sections run edge to edge. */
+main.rwaq-home-page,
+.rwaq-home-page {
+	max-width: none !important;
+	width: auto !important;
+	margin-inline: 0 !important;
+	padding-inline: 0 !important;
+}
+
+.rwaq-home .rwaq-home__inner {
+	position: relative;
+	width: 100%;
+	max-width: calc(var(--rwaq-home-wide) + var(--rwaq-home-gutter) * 2);
+	margin-inline: auto;
+	padding-inline: var(--rwaq-home-gutter);
+}
+
+/* ---- Shared type and controls ---- */
+.rwaq-home .rwaq-home__title {
+	margin: 0;
+	padding: 0;
+	color: var(--rwaq-home-text);
+	font-family: inherit;
+	font-size: 32px;
+	font-weight: 600;
+	line-height: 40px;
+	text-align: start;
+}
+
+.rwaq-home .rwaq-home__title--center {
+	text-align: center;
+}
+
+.rwaq-home .rwaq-home__lead {
+	margin: 0;
+	color: var(--rwaq-home-muted);
+	font-size: 14px;
+	line-height: 22px;
+}
+
+.rwaq-home .rwaq-home__btn {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	height: 44px;
+	padding: 0 20px;
+	border: 1px solid transparent;
+	border-radius: 9999px;
+	background: var(--rwaq-home-cta);
+	color: #fff;
+	font-family: inherit;
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 26px;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.rwaq-home .rwaq-home__btn:hover,
+.rwaq-home .rwaq-home__btn:focus {
+	background: var(--rwaq-home-cta-hover);
+	color: #fff;
+	text-decoration: none;
+}
+
+.rwaq-home .rwaq-home__btn--outline {
+	border-color: var(--rwaq-home-border);
+	background: #fff;
+	box-shadow: 0 13.72px 30.87px rgba(37, 37, 37, 0.1);
+	color: var(--rwaq-home-text);
+}
+
+.rwaq-home .rwaq-home__btn--outline:hover,
+.rwaq-home .rwaq-home__btn--outline:focus {
+	border-color: var(--rwaq-home-blue);
+	background: #fff;
+	color: var(--rwaq-home-text);
+}
+
+.rwaq-home .rwaq-home__btn:focus-visible,
+.rwaq-home .rwaq-home__arrow:focus-visible {
+	outline: 2px solid var(--rwaq-home-blue);
+	outline-offset: 2px;
+}
+
+.rwaq-home .rwaq-home__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px 24px;
+}
+
+.rwaq-home .rwaq-home__actions {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+
+.rwaq-home .rwaq-home__actions--spread {
+	justify-content: space-between;
+	width: 100%;
+}
+
+/* ---- Slider arrows: previous (pointing right) then next (pointing left) ---- */
+.rwaq-home .rwaq-home__arrows {
+	display: flex;
+	gap: 8px;
+}
+
+.rwaq-home .rwaq-home__arrows[hidden] {
+	display: none;
+}
+
+.rwaq-home .rwaq-home__arrow {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	margin: 0;
+	padding: 0;
+	border: 1px solid var(--rwaq-home-divider);
+	border-radius: 9999px;
+	background: #fff;
+	box-shadow: var(--rwaq-home-shadow-soft);
+	cursor: pointer;
+	transition: opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.rwaq-home .rwaq-home__arrow:hover {
+	border-color: var(--rwaq-home-blue);
+	background: #fff;
+}
+
+.rwaq-home .rwaq-home__arrow:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+.rwaq-home .rwaq-home__arrow:disabled:hover {
+	border-color: var(--rwaq-home-divider);
+}
+
+.rwaq-home .rwaq-home__arrow img {
+	display: block;
+}
+
+/* The bundled glyph points left: "next" while reading right to left. */
+.rwaq-home .rwaq-home__arrow--prev img {
+	transform: scaleX(-1);
+}
+
+/* ---- Slider track: a horizontal scroller with its scrollbar hidden. The
+   block padding keeps the cards' shadows from being clipped. ---- */
+.rwaq-home .rwaq-home__track {
+	display: flex;
+	gap: 20px;
+	margin: -8px 0 -48px;
+	padding: 8px 0 48px;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scroll-behavior: smooth;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+}
+
+.rwaq-home .rwaq-home__track::-webkit-scrollbar {
+	display: none;
+}
+
+.rwaq-home .rwaq-home__track > * {
+	scroll-snap-align: start;
+}
+
+/* ================================================================== Hero ==== */
+.rwaq-home .rwaq-home__hero {
+	position: relative;
+	overflow: hidden;
+	padding: 40px 0;
+	background: linear-gradient(180deg, #f5f8fe 0%, #e6eefd 55%, #fff 100%);
+}
+
+/* Decorative circles, placed as drawn on the 1440px frame. */
+.rwaq-home .rwaq-home__hero-art {
+	position: absolute;
+	border-radius: 50%;
+	pointer-events: none;
+}
+
+.rwaq-home .rwaq-home__hero-art--arc {
+	left: calc(50% + 420px);
+	top: 286px;
+	width: 560px;
+	height: 560px;
+	background: url('../images/home/arc-blue.svg') center / 100% 100% no-repeat;
+}
+
+.rwaq-home .rwaq-home__hero-art--arc2 {
+	left: calc(50% + 540px);
+	top: 396px;
+	width: 420px;
+	height: 420px;
+	background: url('../images/home/arc-blue-2.svg') center / 100% 100% no-repeat;
+}
+
+.rwaq-home .rwaq-home__hero-art--glow {
+	left: calc(50% - 1030px);
+	top: 56px;
+	width: 640px;
+	height: 640px;
+	border-radius: 0;
+	background: url('../images/home/glow-peach.svg') center / 100% 100% no-repeat;
+}
+
+.rwaq-home .rwaq-home__hero-inner {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 48px;
+}
+
+.rwaq-home .rwaq-home__hero-copy {
+	display: flex;
+	flex: 0 1 504px;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 24px;
+	min-width: 0;
+}
+
+.rwaq-home .rwaq-home__hero-title {
+	margin: 0;
+	padding: 0;
+	color: var(--rwaq-home-text);
+	font-family: inherit;
+	font-size: 47px;
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+/* One line on desktop, as drawn (it runs slightly past the 504px column). */
+@media (min-width: 1101px) {
+	.rwaq-home .rwaq-home__hero-title {
+		white-space: nowrap;
+	}
+}
+
+.rwaq-home .rwaq-home__hero-text {
+	margin: 0;
+	color: var(--rwaq-home-dark);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 22px;
+}
+
+.rwaq-home .rwaq-home__hero-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.rwaq-home .rwaq-home__checks {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.rwaq-home .rwaq-home__checks li {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	color: var(--rwaq-home-text);
+	font-size: 14px;
+	line-height: 22px;
+}
+
+.rwaq-home .rwaq-home__checks img {
+	display: block;
+	flex: none;
+}
+
+.rwaq-home .rwaq-home__proof {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	padding-block: 6px;
+	padding-inline: 6px 20px;
+	border-radius: 9999px;
+	background: #fff;
+	filter: drop-shadow(0 13px 14.62px rgba(37, 37, 37, 0.11));
+	color: var(--rwaq-home-text);
+	font-size: 12px;
+	line-height: 16px;
+}
+
+.rwaq-home .rwaq-home__proof-avatars {
+	display: flex;
+}
+
+.rwaq-home .rwaq-home__proof-avatars img {
+	display: block;
+	width: 29px;
+	height: 29px;
+	border: 2px solid #fff;
+	border-radius: 50%;
+	object-fit: cover;
+}
+
+.rwaq-home .rwaq-home__proof-avatars img + img {
+	margin-inline-start: -9px;
+}
+
+/* The photo composition: a 504 × 486 box, everything placed as drawn. */
+.rwaq-home .rwaq-home__hero-media {
+	position: relative;
+	flex: 0 0 504px;
+	height: 486px;
+}
+
+.rwaq-home .rwaq-home__hero-blob {
+	position: absolute;
+	left: 92.8px;
+	top: 26.1px;
+	width: 377.2px;
+	height: 413.6px;
+	border-radius: 57.6px;
+	background: var(--rwaq-home-green);
+	transform: rotate(-6deg);
+}
+
+.rwaq-home .rwaq-home__hero-quarter {
+	position: absolute;
+	left: 59px;
+	top: 98px;
+	width: 44px;
+	height: 44px;
+	transform: rotate(-93.5deg);
+}
+
+.rwaq-home .rwaq-home__hero-photo {
+	position: absolute;
+	left: 79px;
+	top: 31px;
+	width: 403px;
+	height: 395px;
+	overflow: hidden;
+	border-radius: 50.4px;
+	box-shadow: var(--rwaq-home-shadow);
+}
+
+.rwaq-home .rwaq-home__hero-photo img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.rwaq-home .rwaq-home__hero-sparkle {
+	position: absolute;
+	left: 460px;
+	top: 262px;
+	width: 48px;
+	height: 48px;
+}
+
+.rwaq-home .rwaq-home__float {
+	position: absolute;
+	border-radius: 10px;
+	background: #fff;
+	box-shadow: 0 12.35px 27.78px rgba(37, 37, 37, 0.11);
+	text-align: start;
+}
+
+.rwaq-home .rwaq-home__float strong {
+	color: var(--rwaq-home-text);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 16px;
+}
+
+.rwaq-home .rwaq-home__float small {
+	color: var(--rwaq-home-muted);
+	font-size: 10px;
+	line-height: 14px;
+}
+
+.rwaq-home .rwaq-home__float--cert {
+	left: 350px;
+	top: 65px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 205.2px;
+	padding: 8px 10px;
+}
+
+.rwaq-home .rwaq-home__float-icon {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 39.6px;
+	height: 39.6px;
+	border-radius: 50%;
+	background: var(--rwaq-home-green);
+}
+
+.rwaq-home .rwaq-home__float-text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	white-space: nowrap;
+}
+
+.rwaq-home .rwaq-home__float--progress {
+	left: 7.85px;
+	top: 294.45px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	width: 212.8px;
+	padding: 12px;
+}
+
+.rwaq-home .rwaq-home__progress-row {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	margin-bottom: -6px;
+}
+
+.rwaq-home .rwaq-home__progress-row small {
+	color: var(--rwaq-home-dark);
+}
+
+.rwaq-home .rwaq-home__progress-row b {
+	color: var(--rwaq-home-text);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 16px;
+}
+
+.rwaq-home .rwaq-home__progress-track {
+	display: block;
+	height: 5.7px;
+	overflow: hidden;
+	border-radius: 9999px;
+	background: var(--rwaq-home-divider);
+}
+
+.rwaq-home .rwaq-home__progress-track span {
+	display: block;
+	height: 100%;
+	border-radius: 9999px;
+	background: var(--rwaq-home-blue);
+}
+
+/* ============================================================ Sections ==== */
+.rwaq-home .rwaq-home__section {
+	position: relative;
+	padding: 48px 0;
+}
+
+/* ---- Skills: text (400px) beside a slider of three 248px cards ---- */
+.rwaq-home .rwaq-home__skills {
+	padding: 96px 0 48px;
+}
+
+.rwaq-home .rwaq-home__skills-row {
+	display: flex;
+	align-items: center;
+	gap: 48px;
+}
+
+.rwaq-home .rwaq-home__skills-text {
+	display: flex;
+	flex: 0 0 400px;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.rwaq-home .rwaq-home__skills-text .rwaq-home__actions {
+	margin-top: 12px;
+}
+
+.rwaq-home .rwaq-home__skills-track {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.rwaq-home .rwaq-home-skill {
+	position: relative;
+	display: block;
+	flex: 0 0 calc((100% - 40px) / 3);
+	height: 323px;
+	overflow: hidden;
+	border-radius: 12px;
+	background: var(--rwaq-home-blue-soft);
+	box-shadow: var(--rwaq-home-shadow);
+	text-decoration: none;
+}
+
+.rwaq-home .rwaq-home-skill__image {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transition: transform 0.3s ease;
+}
+
+.rwaq-home a.rwaq-home-skill:hover .rwaq-home-skill__image {
+	transform: scale(1.04);
+}
+
+.rwaq-home .rwaq-home-skill__title {
+	position: absolute;
+	inset-inline: 16px;
+	bottom: 10px;
+	display: flex;
+	align-items: center;
+	min-height: 56px;
+	padding: 10px 16px;
+	border-radius: 12px;
+	background: #fff;
+	color: var(--rwaq-home-text);
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 26px;
+}
+
+/* ---- Trending courses: four catalog cards per view ---- */
+.rwaq-home .rwaq-home__trending .rwaq-home__inner,
+.rwaq-home .rwaq-home__instructors .rwaq-home__inner,
+.rwaq-home .rwaq-home__testimonials .rwaq-home__inner {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+}
+
+.rwaq-home .rwaq-home__instructors .rwaq-home__inner,
+.rwaq-home .rwaq-home__testimonials .rwaq-home__inner {
+	gap: 32px;
+}
+
+.rwaq-home .rwaq-home__courses-track {
+	--rwaq-courses-columns: 4;
+	--rwaq-courses-gap: 20px;
+	margin-inline: 0;
+}
+
+.rwaq-home .rwaq-home__courses-track .rwaq-course-card {
+	flex-shrink: 0;
+}
+
+/* ---- Partner logos ---- */
+.rwaq-home .rwaq-home__partners .rwaq-home__inner {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 48px;
+}
+
+.rwaq-home .rwaq-home__dots {
+	position: absolute;
+	top: 52px;
+	width: 128px;
+	height: 104px;
+	pointer-events: none;
+}
+
+.rwaq-home .rwaq-home__dots--start {
+	right: calc(50% - 648px);
+}
+
+.rwaq-home .rwaq-home__dots--end {
+	left: calc(50% - 648px);
+}
+
+.rwaq-home .rwaq-home__logos {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 24px;
+	margin: 0;
+	padding: 24px 0;
+	list-style: none;
+}
+
+.rwaq-home .rwaq-home__logos li {
+	margin: 0;
+	padding: 0;
+}
+
+.rwaq-home .rwaq-home__logo {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 184px;
+	height: 100px;
+	padding: 20px 24px;
+	border: 1px solid var(--rwaq-home-divider);
+	border-radius: 12px;
+	background: #fff;
+	filter: drop-shadow(0 14.44px 16.245px rgba(37, 37, 37, 0.11));
+}
+
+.rwaq-home .rwaq-home__logo img {
+	display: block;
+	max-width: 136px;
+	max-height: 46px;
+	width: auto;
+	height: auto;
+	object-fit: contain;
+}
+
+/* ---- Featured instructors: a four-column grid ---- */
+.rwaq-home .rwaq-home__grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 20px;
+}
+
+.rwaq-home .rwaq-home-instructor {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	border: 1px solid var(--rwaq-home-divider);
+	border-radius: 12px;
+	background: #fff;
+	box-shadow: var(--rwaq-home-shadow);
+	color: var(--rwaq-home-text);
+	text-align: center;
+	text-decoration: none;
+	transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.rwaq-home .rwaq-home-instructor:hover {
+	box-shadow: 0 18px 40px rgba(37, 37, 37, 0.16);
+	color: var(--rwaq-home-text);
+	transform: translateY(-2px);
+}
+
+.rwaq-home .rwaq-home-instructor__media {
+	display: block;
+	height: 240px;
+	background: var(--rwaq-home-blue-soft);
+}
+
+.rwaq-home .rwaq-home-instructor__image {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.rwaq-home .rwaq-home-instructor__image.is-fallback {
+	object-fit: contain;
+	padding: 48px;
+}
+
+.rwaq-home .rwaq-home-instructor__name {
+	padding: 16px;
+	color: var(--rwaq-home-text);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 22px;
+}
+
+.rwaq-home .rwaq-home-instructor__meta {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	margin-top: auto;
+	padding: 12px 16px 16px;
+	border-top: 1px solid var(--rwaq-home-divider);
+	color: var(--rwaq-home-muted);
+	font-size: 12px;
+	line-height: 16px;
+}
+
+.rwaq-home .rwaq-home-instructor__meta img {
+	display: block;
+}
+
+/* ---- Testimonials: three columns ---- */
+.rwaq-home .rwaq-home__testimonials {
+	padding-bottom: 96px;
+}
+
+.rwaq-home .rwaq-home__quotes {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 20px;
+}
+
+.rwaq-home .rwaq-home-quote {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	margin: 0;
+	padding: 24px;
+	border: 1px solid var(--rwaq-home-divider);
+	border-radius: 12px;
+	background: #fff;
+	box-shadow: var(--rwaq-home-shadow);
+}
+
+.rwaq-home .rwaq-home-quote__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.rwaq-home .rwaq-home-quote__person {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+}
+
+.rwaq-home .rwaq-home-quote__avatar {
+	display: block;
+	flex: none;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	object-fit: cover;
+}
+
+.rwaq-home .rwaq-home-quote__role {
+	color: var(--rwaq-home-muted);
+	font-size: 12px;
+	line-height: 16px;
+}
+
+.rwaq-home .rwaq-home-quote__mark {
+	display: block;
+	flex: none;
+}
+
+.rwaq-home .rwaq-home-quote__text {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--rwaq-home-text);
+	font-family: inherit;
+	font-size: 14px;
+	font-style: normal;
+	line-height: 22px;
+	quotes: none;
+}
+
+.rwaq-home .rwaq-home-quote__text::before,
+.rwaq-home .rwaq-home-quote__text::after {
+	content: none;
+}
+
+.rwaq-home .rwaq-home-quote__name {
+	color: var(--rwaq-home-text);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 22px;
+}
+
+/* ========================================================== Responsive ==== */
+@media (max-width: 1300px) {
+	.rwaq-home .rwaq-home__dots {
+		display: none;
+	}
+}
+
+@media (max-width: 1100px) {
+	.rwaq-home .rwaq-home__hero-media {
+		flex-basis: 440px;
+		height: 425px;
+		transform: scale(0.873);
+		transform-origin: left center;
+		margin-inline-end: -64px;
+	}
+
+	.rwaq-home .rwaq-home__skills-text {
+		flex-basis: 320px;
+	}
+
+	.rwaq-home .rwaq-home-skill {
+		flex-basis: calc((100% - 20px) / 2);
+	}
+
+	.rwaq-home .rwaq-home__courses-track {
+		--rwaq-courses-columns: 3;
+	}
+
+	.rwaq-home .rwaq-home__grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 900px) {
+	.rwaq-home .rwaq-home__hero-inner {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.rwaq-home .rwaq-home__hero-copy {
+		flex-basis: auto;
+	}
+
+	/* Keep the drawn composition and scale it to the column. */
+	.rwaq-home .rwaq-home__hero-media {
+		flex: none;
+		align-self: center;
+		width: 504px;
+		height: 486px;
+		margin: 0;
+		transform: none;
+	}
+
+	.rwaq-home .rwaq-home__skills-row {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 32px;
+	}
+
+	.rwaq-home .rwaq-home__skills-text {
+		flex-basis: auto;
+	}
+
+	.rwaq-home .rwaq-home__courses-track {
+		--rwaq-courses-columns: 2;
+	}
+
+	.rwaq-home .rwaq-home__grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.rwaq-home .rwaq-home__quotes {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (max-width: 600px) {
+	.rwaq-home .rwaq-home__hero {
+		padding: 32px 0;
+	}
+
+	.rwaq-home .rwaq-home__hero-title {
+		font-size: 32px;
+	}
+
+	.rwaq-home .rwaq-home__hero-media {
+		width: 504px;
+		height: 486px;
+		margin-block: -84px;
+		transform: scale(0.66);
+		transform-origin: center;
+	}
+
+	/* Pulled in so the scaled composition fits a phone's width. */
+	.rwaq-home .rwaq-home__float--cert {
+		left: 290px;
+	}
+
+	.rwaq-home .rwaq-home__section {
+		padding: 40px 0;
+	}
+
+	.rwaq-home .rwaq-home__skills {
+		padding-top: 48px;
+	}
+
+	.rwaq-home .rwaq-home__title {
+		font-size: 24px;
+		line-height: 32px;
+	}
+
+	.rwaq-home .rwaq-home-skill {
+		flex-basis: 80%;
+	}
+
+	.rwaq-home .rwaq-home__courses-track {
+		--rwaq-courses-columns: 1.15;
+	}
+
+	.rwaq-home .rwaq-home__logos {
+		gap: 12px;
+	}
+
+	.rwaq-home .rwaq-home__logo {
+		width: calc((100vw - 32px - 12px) / 2);
+		max-width: 184px;
+		height: 80px;
+		padding: 16px;
+	}
+
+	.rwaq-home .rwaq-home__grid {
+		gap: 12px;
+	}
+
+	.rwaq-home .rwaq-home-instructor__media {
+		height: 180px;
+	}
+}

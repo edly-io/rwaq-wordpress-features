@@ -399,9 +399,42 @@ function courses_normalize_course( $row ) {
 		'regular'    => isset( $row['regular_price'] ) ? trim( (string) $row['regular_price'] ) : '',
 		'sale'       => isset( $row['sale_price'] ) ? trim( (string) $row['sale_price'] ) : '',
 		'discount'   => isset( $row['discount_percentage'] ) ? $row['discount_percentage'] : null,
+		// Card extras: first category (Arabic name preferred), start date, and
+		// the instructor's photo next to their name.
+		'category'   => courses_first_category_name( isset( $row['categories'] ) ? $row['categories'] : array() ),
+		'start'      => isset( $row['start'] ) ? (string) $row['start'] : '',
+		'instructor_image' => isset( $row['instructor_image'] ) ? trim( (string) $row['instructor_image'] ) : '',
 	);
 
 	return apply_filters( 'tutor_sso_courses_card_data', $course, $row );
+}
+
+/**
+ * Display name of a course's first category: its Arabic name, else its name.
+ *
+ * @param mixed $categories The API's `categories` list of { name, arabic_name }.
+ * @return string
+ */
+function courses_first_category_name( $categories ) {
+	if ( ! is_array( $categories ) ) {
+		return '';
+	}
+
+	foreach ( $categories as $category ) {
+		if ( ! is_array( $category ) ) {
+			continue;
+		}
+
+		foreach ( array( 'arabic_name', 'name' ) as $field ) {
+			$name = isset( $category[ $field ] ) ? trim( (string) $category[ $field ] ) : '';
+
+			if ( '' !== $name ) {
+				return $name;
+			}
+		}
+	}
+
+	return '';
 }
 
 /**

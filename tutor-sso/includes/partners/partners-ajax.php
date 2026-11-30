@@ -51,7 +51,7 @@ function ajax_load_partners() {
 
 	$switched = switch_to_locale( get_locale() );
 	$html     = partners_render_cards( $partners );
-	$count    = partners_count_text( $total );
+	$count    = partners_result_count_text( $total );
 	if ( $switched ) {
 		restore_previous_locale();
 	}

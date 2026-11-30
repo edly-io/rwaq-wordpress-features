@@ -1,6 +1,6 @@
 <?php
 /**
- * The subscription plans page (Figma 10647:679).
+ * The subscription plans page (Figma "Plans", experience.edly.io 5939:4045).
  *
  * A "Rwaq Subscription Plans" page template. The page it is assigned to becomes
  * the plans page: it renders the page's own content (so a heading written in
@@ -306,47 +306,55 @@ function subscription_plans_render_card( $product, $period, $active_plan ) {
 	ob_start();
 	?>
 	<article class="rwaq-plan">
-		<h3 class="rwaq-plan__name"><?php echo esc_html( $name ); ?></h3>
+		<div class="rwaq-plan__top">
+			<div class="rwaq-plan__info">
+				<h3 class="rwaq-plan__name"><?php echo esc_html( $name ); ?></h3>
 
-		<?php if ( '' !== $desc ) : ?>
-			<p class="rwaq-plan__desc"><?php echo esc_html( $desc ); ?></p>
-		<?php endif; ?>
-
-		<p class="rwaq-plan__price">
-			<span class="rwaq-plan__amount"><?php echo esc_html( subscription_plans_format_amount( $price ) ); ?></span>
-			<span class="rwaq-plan__currency"><?php echo esc_html( $symbol ); ?></span>
-			<span class="rwaq-plan__per">/ <?php echo esc_html( subscription_plans_per_label( $period ) ); ?></span>
-			<?php if ( $on_sale ) : ?>
-				<del class="rwaq-plan__was"><?php echo esc_html( subscription_plans_format_amount( $regular ) . ' ' . $symbol ); ?></del>
-			<?php endif; ?>
-		</p>
-
-		<?php if ( $active_plan ) : ?>
-			<div class="rwaq-plan__subscribed">
-				<span>
-					<?php
-					echo esc_html(
-						$active_plan === (int) $product->get_id()
-							? __( 'هذه باقتك الحالية', 'tutor-sso' )
-							: __( 'لديك اشتراك فعّال بالفعل', 'tutor-sso' )
-					);
-					?>
-				</span>
-				<?php if ( function_exists( 'wc_get_account_endpoint_url' ) && defined( __NAMESPACE__ . '\\SUBSCRIPTION_ACCOUNT_ENDPOINT' ) ) : ?>
-					<a href="<?php echo esc_url( wc_get_account_endpoint_url( SUBSCRIPTION_ACCOUNT_ENDPOINT ) ); ?>"><?php esc_html_e( 'إدارة الاشتراك', 'tutor-sso' ); ?></a>
+				<?php if ( '' !== $desc ) : ?>
+					<p class="rwaq-plan__desc"><?php echo esc_html( $desc ); ?></p>
 				<?php endif; ?>
+
+				<p class="rwaq-plan__price">
+					<span class="rwaq-plan__amount"><?php echo esc_html( subscription_plans_format_amount( $price ) ); ?></span>
+					<span class="rwaq-plan__currency"><?php echo esc_html( $symbol ); ?></span>
+					<span class="rwaq-plan__per">/ <?php echo esc_html( subscription_plans_per_label( $period ) ); ?></span>
+					<?php if ( $on_sale ) : ?>
+						<del class="rwaq-plan__was"><?php echo esc_html( subscription_plans_format_amount( $regular ) . ' ' . $symbol ); ?></del>
+					<?php endif; ?>
+				</p>
 			</div>
-		<?php else : ?>
-			<a class="rwaq-plan__cta" href="<?php echo esc_url( subscription_plans_buy_url( $product ) ); ?>">
-				<?php
-				/* translators: %s: plan name. */
-				echo esc_html( sprintf( __( 'اختر %s', 'tutor-sso' ), $name ) );
-				?>
-			</a>
-		<?php endif; ?>
+
+			<?php if ( $active_plan ) : ?>
+				<div class="rwaq-plan__subscribed">
+					<span>
+						<?php
+						echo esc_html(
+							$active_plan === (int) $product->get_id()
+								? __( 'هذه باقتك الحالية', 'tutor-sso' )
+								: __( 'لديك اشتراك فعّال بالفعل', 'tutor-sso' )
+						);
+						?>
+					</span>
+					<?php if ( function_exists( 'wc_get_account_endpoint_url' ) && defined( __NAMESPACE__ . '\\SUBSCRIPTION_ACCOUNT_ENDPOINT' ) ) : ?>
+						<a href="<?php echo esc_url( wc_get_account_endpoint_url( SUBSCRIPTION_ACCOUNT_ENDPOINT ) ); ?>"><?php esc_html_e( 'إدارة الاشتراك', 'tutor-sso' ); ?></a>
+					<?php endif; ?>
+				</div>
+			<?php else : ?>
+				<a class="rwaq-plan__cta" href="<?php echo esc_url( subscription_plans_buy_url( $product ) ); ?>">
+					<?php
+					/* translators: %s: plan name. */
+					echo esc_html( sprintf( __( 'اختر %s', 'tutor-sso' ), $name ) );
+					?>
+				</a>
+			<?php endif; ?>
+		</div>
 
 		<?php if ( 'SAR' === get_woocommerce_currency() ) : ?>
-			<p class="rwaq-plan__note"><?php esc_html_e( 'الأسعار بالريال السعودي', 'tutor-sso' ); ?></p>
+			<hr class="rwaq-plan__divider" />
+			<p class="rwaq-plan__note">
+				<img src="<?php echo esc_url( TUTOR_SSO_URL . 'assets/images/plans/info.svg' ); ?>" width="20" height="20" alt="" aria-hidden="true" />
+				<span><?php esc_html_e( 'الأسعار بالريال السعودي', 'tutor-sso' ); ?></span>
+			</p>
 		<?php endif; ?>
 
 		<?php if ( ! empty( $features ) ) : ?>
@@ -428,6 +436,15 @@ function subscription_plans_shortcode( $atts = array() ) {
 
 	// Yearly first when there are yearly plans, as the design opens on it.
 	$default = isset( $groups['yearly'] ) ? 'yearly' : (string) array_key_first( $groups );
+
+	// The toggle reads سنوي then شهري, right to left, as on the design.
+	$toggle_order = array_keys( $groups );
+	usort(
+		$toggle_order,
+		function ( $a, $b ) {
+			return ( 'yearly' === $b ) <=> ( 'yearly' === $a );
+		}
+	);
 	$labels  = subscription_periods();
 	$active  = is_user_logged_in() && function_exists( __NAMESPACE__ . '\\subscription_user_active_product' )
 		? subscription_user_active_product( get_current_user_id() )
@@ -453,7 +470,7 @@ function subscription_plans_shortcode( $atts = array() ) {
 
 		<?php if ( count( $groups ) > 1 ) : ?>
 			<div class="rwaq-plans__toggle" role="tablist" aria-label="<?php esc_attr_e( 'مدة الاشتراك', 'tutor-sso' ); ?>">
-				<?php foreach ( array_keys( $groups ) as $period ) : ?>
+				<?php foreach ( $toggle_order as $period ) : ?>
 					<button
 						type="button"
 						role="tab"

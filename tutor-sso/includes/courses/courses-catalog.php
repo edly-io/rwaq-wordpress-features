@@ -60,7 +60,7 @@ function courses_enqueue_assets() {
 			'ajaxurl' => admin_url( 'admin-ajax.php' ),
 			'nonce'   => wp_create_nonce( 'tutor_sso_courses' ),
 			'icons'   => array(
-				'removeChip' => courses_icon( 'close' ),
+				'removeChip' => courses_asset_icon( 'chip-remove', 14, 14 ),
 			),
 			'i18n'    => array(
 				'error'        => __( 'حدث خطأ أثناء تحميل الدورات. يرجى المحاولة مرة أخرى.', 'tutor-sso' ),
@@ -68,6 +68,7 @@ function courses_enqueue_assets() {
 				/* translators: %s: number of courses found. */
 				'countLabel'   => __( 'تم العثور على %s دورة', 'tutor-sso' ),
 				'removeFilter' => __( 'إزالة عامل التصفية', 'tutor-sso' ),
+				'clearAll'     => __( 'مسح الكل', 'tutor-sso' ),
 			),
 		)
 	);
@@ -127,20 +128,121 @@ function courses_default_per_page() {
 function courses_icon( $name ) {
 	$icons = array(
 		'thumb'    => '<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>',
-		'search'   => '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M9.16667 15.8333C12.8486 15.8333 15.8333 12.8486 15.8333 9.16667C15.8333 5.48477 12.8486 2.5 9.16667 2.5C5.48477 2.5 2.5 5.48477 2.5 9.16667C2.5 12.8486 5.48477 15.8333 9.16667 15.8333Z" stroke="#616161" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.5001 17.5L13.9167 13.9167" stroke="#616161" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+		'search'   => '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M9.16667 15.8333C12.8486 15.8333 15.8333 12.8486 15.8333 9.16667C15.8333 5.48477 12.8486 2.5 9.16667 2.5C5.48477 2.5 2.5 5.48477 2.5 9.16667C2.5 12.8486 5.48477 15.8333 9.16667 15.8333Z" stroke="#666666" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.5001 17.5L13.9167 13.9167" stroke="#666666" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 		'caret'    => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
 		// Header count badge (shared with the programs header).
-		'bookmark' => '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.66675 13V3C2.66675 2.55797 2.84234 2.13405 3.1549 1.82149C3.46746 1.50893 3.89139 1.33333 4.33341 1.33333H13.3334V14.6667H4.33341C3.89139 14.6667 3.46746 14.4911 3.1549 14.1785C2.84234 13.866 2.66675 13.442 2.66675 13ZM2.66675 13C2.66675 12.558 2.84234 12.134 3.1549 11.8215C3.46746 11.5089 3.89139 11.3333 4.33341 11.3333H13.3334" stroke="#6c98c9" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+		'bookmark' => '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.66675 13V3C2.66675 2.55797 2.84234 2.13405 3.1549 1.82149C3.46746 1.50893 3.89139 1.33333 4.33341 1.33333H13.3334V14.6667H4.33341C3.89139 14.6667 3.46746 14.4911 3.1549 14.1785C2.84234 13.866 2.66675 13.442 2.66675 13ZM2.66675 13C2.66675 12.558 2.84234 12.134 3.1549 11.8215C3.46746 11.5089 3.89139 11.3333 4.33341 11.3333H13.3334" stroke="#0258ed" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 		// Sidebar head + collapsible group chevron (shared with the programs sidebar).
-		'filter'   => '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M14.6666 2H1.33325L6.66659 8.30667V12.6667L9.33325 14V8.30667L14.6666 2Z" stroke="#242424" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-		'chevron'  => '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M10.5 8.75L7 5.25L3.5 8.75" stroke="#242424" stroke-width="1.16667" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+		'filter'   => '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M14.6666 2H1.33325L6.66659 8.30667V12.6667L9.33325 14V8.30667L14.6666 2Z" stroke="#252525" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+		'chevron'  => '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M10.5 8.75L7 5.25L3.5 8.75" stroke="#252525" stroke-width="1.16667" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 		'check'    => '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>',
-		'close'    => '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.08859 4.21569L4.14645 4.14645C4.32001 3.97288 4.58944 3.9536 4.78431 4.08859L4.85355 4.14645L10 9.293L15.1464 4.14645C15.32 3.97288 15.5894 3.9536 15.7843 4.08859L15.8536 4.14645C16.0271 4.32001 16.0464 4.58944 15.9114 4.78431L15.8536 4.85355L10.707 10L15.8536 15.1464C16.0271 15.32 16.0464 15.5894 15.9114 15.7843L15.8536 15.8536C15.68 16.0271 15.4106 16.0464 15.2157 15.9114L15.1464 15.8536L10 10.707L4.85355 15.8536C4.67999 16.0271 4.41056 16.0464 4.21569 15.9114L4.14645 15.8536C3.97288 15.68 3.9536 15.4106 4.08859 15.2157L4.14645 15.1464L9.293 10L4.14645 4.85355C3.97288 4.67999 3.9536 4.41056 4.08859 4.21569L4.14645 4.14645L4.08859 4.21569Z" fill="#616161"/></svg>',
+		'close'    => '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.08859 4.21569L4.14645 4.14645C4.32001 3.97288 4.58944 3.9536 4.78431 4.08859L4.85355 4.14645L10 9.293L15.1464 4.14645C15.32 3.97288 15.5894 3.9536 15.7843 4.08859L15.8536 4.14645C16.0271 4.32001 16.0464 4.58944 15.9114 4.78431L15.8536 4.85355L10.707 10L15.8536 15.1464C16.0271 15.32 16.0464 15.5894 15.9114 15.7843L15.8536 15.8536C15.68 16.0271 15.4106 16.0464 15.2157 15.9114L15.1464 15.8536L10 10.707L4.85355 15.8536C4.67999 16.0271 4.41056 16.0464 4.21569 15.9114L4.14645 15.8536C3.97288 15.68 3.9536 15.4106 4.08859 15.2157L4.14645 15.1464L9.293 10L4.14645 4.85355C3.97288 4.67999 3.9536 4.41056 4.08859 4.21569L4.14645 4.14645L4.08859 4.21569Z" fill="#666666"/></svg>',
 		// Card meta.
-		'user'     => '<svg class="rwaq-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5" stroke="#616161" stroke-width="1.2"/><path d="M3 13c0-2.2 2.2-3.5 5-3.5s5 1.3 5 3.5" stroke="#616161" stroke-width="1.2" stroke-linecap="round"/></svg>',
+		'user'     => '<svg class="rwaq-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5" stroke="#666666" stroke-width="1.2"/><path d="M3 13c0-2.2 2.2-3.5 5-3.5s5 1.3 5 3.5" stroke="#666666" stroke-width="1.2" stroke-linecap="round"/></svg>',
 	);
 
 	return isset( $icons[ $name ] ) ? $icons[ $name ] : '';
+}
+
+/**
+ * A catalog icon from the design, as an <img> of assets/images/catalog/{name}.svg.
+ *
+ * @param string $name   File name without extension.
+ * @param int    $width  Width in px.
+ * @param int    $height Height in px.
+ * @return string HTML.
+ */
+function courses_asset_icon( $name, $width, $height ) {
+	return sprintf(
+		'<img class="rwaq-courses__icon" src="%s" width="%d" height="%d" alt="" aria-hidden="true" />',
+		esc_url( TUTOR_SSO_URL . 'assets/images/catalog/' . $name . '.svg' ),
+		(int) $width,
+		(int) $height
+	);
+}
+
+/**
+ * Format a course's start date for the card, e.g. "1 يناير 2023".
+ *
+ * @param string $start ISO-8601 date from the API.
+ * @return string Empty when missing or unparsable.
+ */
+function courses_card_date( $start ) {
+	$timestamp = '' !== (string) $start ? strtotime( (string) $start ) : false;
+
+	return $timestamp ? date_i18n( 'j F Y', $timestamp ) : '';
+}
+
+/**
+ * Page numbers to show in the pagination bar: the first and last page, the
+ * current page and its neighbours, with null marking a gap ("…").
+ *
+ * @param int $page      Current page.
+ * @param int $num_pages Total pages.
+ * @return array<int,int|null>
+ */
+function courses_pagination_items( $page, $num_pages ) {
+	$pages = array();
+
+	for ( $i = 1; $i <= $num_pages; $i++ ) {
+		if ( 1 === $i || $num_pages === $i || abs( $i - $page ) <= 1 || ( $page <= 3 && $i <= 3 ) || ( $page >= $num_pages - 2 && $i >= $num_pages - 2 ) ) {
+			$pages[] = $i;
+		}
+	}
+
+	$items = array();
+	$prev  = 0;
+
+	foreach ( $pages as $number ) {
+		if ( $number - $prev > 1 ) {
+			$items[] = null;
+		}
+		$items[] = $number;
+		$prev    = $number;
+	}
+
+	return $items;
+}
+
+/**
+ * Render the numbered pagination bar. Shared by the shortcode and the AJAX
+ * handler; courses.js reads each button's data-page.
+ *
+ * @param int $page      Current page.
+ * @param int $num_pages Total pages.
+ * @return string HTML, or '' when there is a single page.
+ */
+function courses_render_pagination( $page, $num_pages ) {
+	$page      = max( 1, (int) $page );
+	$num_pages = (int) $num_pages;
+
+	if ( $num_pages < 2 ) {
+		return '';
+	}
+
+	ob_start();
+	?>
+	<nav class="rwaq-courses__pagination" aria-label="<?php echo esc_attr__( 'صفحات الدورات', 'tutor-sso' ); ?>">
+		<button type="button" class="rwaq-courses__page rwaq-courses__page--arrow" data-page="<?php echo esc_attr( $page - 1 ); ?>" aria-label="<?php echo esc_attr__( 'الصفحة السابقة', 'tutor-sso' ); ?>" <?php disabled( $page <= 1 ); ?>>
+			<?php echo courses_asset_icon( 'page-prev', 20, 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+		</button>
+
+		<?php foreach ( courses_pagination_items( $page, $num_pages ) as $item ) : ?>
+			<?php if ( null === $item ) : ?>
+				<span class="rwaq-courses__page rwaq-courses__page--gap" aria-hidden="true">…</span>
+			<?php elseif ( $item === $page ) : ?>
+				<span class="rwaq-courses__page is-current" aria-current="page"><?php echo esc_html( number_format_i18n( $item ) ); ?></span>
+			<?php else : ?>
+				<button type="button" class="rwaq-courses__page" data-page="<?php echo esc_attr( $item ); ?>"><?php echo esc_html( number_format_i18n( $item ) ); ?></button>
+			<?php endif; ?>
+		<?php endforeach; ?>
+
+		<button type="button" class="rwaq-courses__page rwaq-courses__page--arrow" data-page="<?php echo esc_attr( $page + 1 ); ?>" aria-label="<?php echo esc_attr__( 'الصفحة التالية', 'tutor-sso' ); ?>" <?php disabled( $page >= $num_pages ); ?>>
+			<?php echo courses_asset_icon( 'page-next', 20, 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+		</button>
+	</nav>
+	<?php
+	return ob_get_clean();
 }
 
 /**
@@ -168,8 +270,10 @@ function courses_render_card( $course ) {
 	$url        = ! empty( $course['url'] ) ? (string) $course['url'] : '#';
 	$org_name   = isset( $course['org_name'] ) ? (string) $course['org_name'] : '';
 	$instructor = isset( $course['instructor'] ) ? (string) $course['instructor'] : '';
-	$paid       = ! empty( $course['paid'] );
 	$discount   = isset( $course['discount'] ) ? $course['discount'] : null;
+	$category   = isset( $course['category'] ) ? (string) $course['category'] : '';
+	$date       = courses_card_date( isset( $course['start'] ) ? $course['start'] : '' );
+	$avatar     = ! empty( $course['instructor_image'] ) ? (string) $course['instructor_image'] : TUTOR_SSO_URL . 'assets/images/avatar-fallback-author.svg';
 
 	ob_start();
 	?>
@@ -181,6 +285,10 @@ function courses_render_card( $course ) {
 				<span class="rwaq-course-card__placeholder"><?php echo courses_icon( 'thumb' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 			<?php endif; ?>
 
+			<?php if ( '' !== $category ) : ?>
+				<span class="rwaq-course-card__category"><?php echo esc_html( $category ); ?></span>
+			<?php endif; ?>
+
 			<?php echo sso_render_discount_badge( 'rwaq-course-card__discount', $discount ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 		</a>
 
@@ -188,15 +296,6 @@ function courses_render_card( $course ) {
 			<h3 class="rwaq-course-card__title">
 				<a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $title ); ?></a>
 			</h3>
-
-			<ul class="rwaq-course-card__meta">
-				<?php if ( '' !== $instructor ) : ?>
-					<li class="rwaq-course-card__meta-item">
-						<?php echo courses_icon( 'user' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-						<span><?php echo esc_html( $instructor ); ?></span>
-					</li>
-				<?php endif; ?>
-			</ul>
 
 			<?php if ( '' !== $org_name ) : ?>
 				<div class="rwaq-course-card__badges">
@@ -206,6 +305,24 @@ function courses_render_card( $course ) {
 
 			<?php echo courses_render_card_price( $course ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 		</div>
+
+		<?php if ( '' !== $instructor || '' !== $date ) : ?>
+			<div class="rwaq-course-card__footer">
+				<?php if ( '' !== $instructor ) : ?>
+					<span class="rwaq-course-card__meta-item rwaq-course-card__instructor">
+						<img class="rwaq-course-card__avatar" src="<?php echo esc_url( $avatar ); ?>" width="24" height="24" alt="" loading="lazy" />
+						<span class="rwaq-course-card__meta-text"><?php echo esc_html( $instructor ); ?></span>
+					</span>
+				<?php endif; ?>
+
+				<?php if ( '' !== $date ) : ?>
+					<span class="rwaq-course-card__meta-item rwaq-course-card__date">
+						<?php echo courses_asset_icon( 'calendar', 16, 16 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+						<span class="rwaq-course-card__meta-text"><?php echo esc_html( $date ); ?></span>
+					</span>
+				<?php endif; ?>
+			</div>
+		<?php endif; ?>
 	</article>
 	<?php
 	return ob_get_clean();
@@ -340,7 +457,7 @@ function courses_render_filter_group( $group ) {
 	<div class="rwaq-courses__filter-group" data-filter="<?php echo esc_attr( $key ); ?>">
 		<h3 class="rwaq-courses__filter-title" role="button" tabindex="0" aria-expanded="true">
 			<span><?php echo esc_html( $title ); ?></span>
-			<span class="rwaq-courses__filter-chevron" aria-hidden="true"><?php echo courses_icon( 'chevron' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+			<span class="rwaq-courses__filter-chevron" aria-hidden="true"><?php echo courses_asset_icon( 'group-chevron', 16, 16 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 		</h3>
 
 		<?php if ( ! empty( $search ) ) : ?>
@@ -359,7 +476,7 @@ function courses_render_filter_group( $group ) {
 				?>
 				<label class="rwaq-courses__filter-option" data-label="<?php echo esc_attr( $name ); ?>">
 					<input type="checkbox" class="rwaq-courses__filter-input" value="<?php echo esc_attr( $slug ); ?>" />
-					<span class="rwaq-courses__filter-box" aria-hidden="true"><?php echo courses_icon( 'check' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+					<span class="rwaq-courses__filter-box" aria-hidden="true"><?php echo courses_asset_icon( 'check', 14, 14 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 					<span class="rwaq-courses__filter-label"><?php echo esc_html( $name ); ?></span>
 					<?php if ( $count > 0 ) : ?>
 						<span class="rwaq-courses__filter-count"><?php echo esc_html( number_format_i18n( $count ) ); ?></span>
@@ -404,7 +521,7 @@ function courses_render_sidebar() {
 	<aside class="rwaq-courses__sidebar">
 		<div class="rwaq-courses__sidebar-head">
 			<span class="rwaq-courses__sidebar-title">
-				<?php echo courses_icon( 'filter' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				<?php echo courses_asset_icon( 'filter', 18, 18 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				<?php echo esc_html__( 'التصفية', 'tutor-sso' ); ?>
 			</span>
 			<button type="button" class="rwaq-courses__clear"><?php echo esc_html__( 'مسح الكل', 'tutor-sso' ); ?></button>
@@ -430,8 +547,9 @@ function courses_catalog_shortcode( $atts ) {
 			'per_page' => courses_default_per_page(),
 			'columns'  => 3,
 			// Shown by default (like the programs catalog); title="" hides the
-			// heading and its count badge.
+			// heading, subtitle="" hides the line under it.
 			'title'    => __( 'الدورات', 'tutor-sso' ),
+			'subtitle' => __( 'اكتشف دورات في البرمجة والتصميم والأعمال من خبراء متخصصين', 'tutor-sso' ),
 		),
 		$atts,
 		'rwaq_courses'
@@ -440,6 +558,7 @@ function courses_catalog_shortcode( $atts ) {
 	$per_page = max( 1, (int) $atts['per_page'] );
 	$columns  = max( 1, (int) $atts['columns'] );
 	$title    = (string) $atts['title'];
+	$subtitle = (string) $atts['subtitle'];
 	$uid      = wp_unique_id( 'rwaq-courses-' );
 
 	courses_enqueue_assets();
@@ -453,13 +572,12 @@ function courses_catalog_shortcode( $atts ) {
 	$courses   = $data['results'];
 	$total     = $data['total'];
 	$num_pages = $data['num_pages'];
-	$has_more  = $num_pages > 1;
 	$error     = isset( $data['error'] ) ? (string) $data['error'] : '';
 
 	// An API failure shows the generic AJAX error copy (already translated) rather
-	// than the raw WP_Error text, and never advertises more pages to load.
+	// than the raw WP_Error text, and never advertises more pages.
 	if ( '' !== $error ) {
-		$has_more = false;
+		$num_pages = 0;
 	}
 
 	$sort_options  = courses_sort_options();
@@ -469,38 +587,39 @@ function courses_catalog_shortcode( $atts ) {
 	ob_start();
 	?>
 	<div
-		class="rwaq-courses"
+		class="rwaq-courses rwaq-courses--catalog"
 		data-per-page="<?php echo esc_attr( $per_page ); ?>"
 		data-columns="<?php echo esc_attr( $columns ); ?>"
 		data-default-sort="<?php echo esc_attr( $default_sort ); ?>"
 		data-page="1"
-		data-has-more="<?php echo $has_more ? 'true' : 'false'; ?>"
 	>
 		<div class="rwaq-courses__overlay" hidden>
 			<?php echo courses_loader_svg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 		</div>
 
-		<?php if ( '' !== $title ) : ?>
-			<div class="rwaq-courses__header">
-				<h2 class="rwaq-courses__title"><?php echo esc_html( $title ); ?></h2>
-				<span class="rwaq-courses__total-badge">
-					<?php echo courses_icon( 'bookmark' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-					<span class="rwaq-courses__total-count" data-total-count><?php echo esc_html( number_format_i18n( $total ) ); ?></span>
-					<?php echo esc_html__( 'دورات', 'tutor-sso' ); ?>
-				</span>
-			</div>
-		<?php endif; ?>
+		<div class="rwaq-courses__header">
+			<?php if ( '' !== $title || '' !== $subtitle ) : ?>
+				<div class="rwaq-courses__heading">
+					<?php if ( '' !== $title ) : ?>
+						<h2 class="rwaq-courses__title"><?php echo esc_html( $title ); ?></h2>
+					<?php endif; ?>
+					<?php if ( '' !== $subtitle ) : ?>
+						<p class="rwaq-courses__subtitle"><?php echo esc_html( $subtitle ); ?></p>
+					<?php endif; ?>
+				</div>
+			<?php endif; ?>
 
-		<div class="rwaq-courses__searchbar" role="search">
-			<span class="rwaq-courses__search-icon" aria-hidden="true"><?php echo courses_icon( 'search' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-			<label class="screen-reader-text" for="<?php echo esc_attr( $uid ); ?>-search"><?php echo esc_html__( 'ابحث في الدورات', 'tutor-sso' ); ?></label>
-			<input
-				type="search"
-				id="<?php echo esc_attr( $uid ); ?>-search"
-				class="rwaq-courses__search-input"
-				placeholder="<?php echo esc_attr__( 'ابحث عن دورة…', 'tutor-sso' ); ?>"
-				autocomplete="off"
-			/>
+			<div class="rwaq-courses__searchbar" role="search">
+				<span class="rwaq-courses__search-icon" aria-hidden="true"><?php echo courses_icon( 'search' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+				<label class="screen-reader-text" for="<?php echo esc_attr( $uid ); ?>-search"><?php echo esc_html__( 'ابحث في الدورات', 'tutor-sso' ); ?></label>
+				<input
+					type="search"
+					id="<?php echo esc_attr( $uid ); ?>-search"
+					class="rwaq-courses__search-input"
+					placeholder="<?php echo esc_attr__( 'ابحث عن دورة…', 'tutor-sso' ); ?>"
+					autocomplete="off"
+				/>
+			</div>
 		</div>
 
 		<div class="rwaq-courses__layout">
@@ -527,7 +646,7 @@ function courses_catalog_shortcode( $atts ) {
 						<button type="button" class="rwaq-courses__sort-trigger" aria-haspopup="listbox" aria-expanded="false">
 							<span class="rwaq-courses__sort-caption"><?php echo esc_html__( 'الترتيب حسب', 'tutor-sso' ); ?></span>
 							<span class="rwaq-courses__sort-value"><?php echo esc_html( $default_label ); ?></span>
-							<span class="rwaq-courses__sort-chevron" aria-hidden="true"><?php echo courses_icon( 'caret' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+							<span class="rwaq-courses__sort-chevron" aria-hidden="true"><?php echo courses_asset_icon( 'sort-chevron', 16, 16 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 						</button>
 						<div class="rwaq-courses__sort-menu" role="listbox"></div>
 					</div>
@@ -547,11 +666,9 @@ function courses_catalog_shortcode( $atts ) {
 					?>
 				</div>
 
-				<div class="rwaq-courses__loader" hidden>
-					<?php echo courses_loader_svg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				<div class="rwaq-courses__pagination-wrap">
+					<?php echo courses_render_pagination( 1, $num_pages ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</div>
-
-				<div class="rwaq-courses__sentinel" aria-hidden="true"></div>
 			</div>
 		</div>
 	</div>
@@ -572,11 +689,12 @@ function courses_register_admin_shortcode( $shortcodes ) {
 		'tag'         => 'rwaq_courses',
 		'title'       => __( 'Courses Catalog', 'tutor-sso' ),
 		'example'     => '[rwaq_courses per_page="9" columns="3"]',
-		'description' => __( 'Courses catalog pulled from the LMS public courses API, with a filter sidebar (searchable, scrollable organization and category lists with course counts), search, sorting, active-filter chips, and AJAX infinite scroll.', 'tutor-sso' ),
+		'description' => __( 'Courses catalog pulled from the LMS public courses API, with a filter sidebar (searchable, scrollable organization and category lists with course counts), search, sorting, active-filter chips, and AJAX page-number pagination.', 'tutor-sso' ),
 		'attributes'  => array(
-			'per_page' => __( 'Courses per page / infinite-scroll batch. Defaults to the "Courses per page" setting (8 if unset).', 'tutor-sso' ),
+			'per_page' => __( 'Courses per page. Defaults to the "Courses per page" setting (8 if unset).', 'tutor-sso' ),
 			'columns'  => __( 'Grid column count. Default: 3 (the filter sidebar takes the rest of the row).', 'tutor-sso' ),
-			'title'    => __( 'Heading shown above the catalog, next to the total-courses badge. Defaults to "الدورات"; pass title="" to hide both.', 'tutor-sso' ),
+			'title'    => __( 'Heading shown above the catalog. Defaults to "الدورات"; pass title="" to hide it.', 'tutor-sso' ),
+			'subtitle' => __( 'Line shown under the heading; pass subtitle="" to hide it.', 'tutor-sso' ),
 		),
 	);
 

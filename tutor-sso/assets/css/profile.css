@@ -1,0 +1,618 @@
+/**
+ * Partner and instructor profile styles (Figma "Partner Profile" 5939:3242 and
+ * "Instructor Profile" 5939:3658, experience.edly.io).
+ *
+ * A light-blue band behind the breadcrumb and the top of one white card. The
+ * card's upper half is the profile (text beside a ringed logo / photo, then a
+ * stats row); its lower half is a light-blue panel of card sections. Markup:
+ * includes/profile-layout.php, partner-detail.php, instructor-detail.php.
+ *
+ * IBM Plex Sans Arabic is enqueued globally as 'tutor-sso-programs-font'.
+ */
+
+.rwaq-profile {
+	/* Design tokens from the Figma library, on the plugin's --rwaq-* convention. */
+	--rwaq-primary: #0258ed;          /* secondary/blue/l1 */
+	--rwaq-primary-soft: #e6eefd;     /* secondary/blue/l5 */
+	--rwaq-page-bg: #f5f8fe;          /* secondary/blue/l6 */
+	--rwaq-text: #252525;             /* secondary/grey/l1 */
+	--rwaq-muted: #666;               /* secondary/grey/l2 */
+	--rwaq-rule: #d3d3d3;             /* secondary/grey/l5 */
+	--rwaq-border: #f4f4f4;           /* secondary/grey/l6 */
+	--rwaq-control-border: #e7e7e7;   /* secondary/grey/border */
+	--rwaq-surface: #fff;
+	--rwaq-shadow: 0 14.44px 32.49px rgba(37, 37, 37, 0.11);
+
+	/* The design's 1232px content column; the gutter is added on top so the
+	   column keeps its designed width at full width. */
+	--rwaq-profile-wide: 1232px;
+	--rwaq-profile-gutter: 16px;
+
+	position: relative;
+	color: var(--rwaq-text);
+	font-family: 'IBM Plex Sans Arabic', sans-serif;
+	-webkit-font-smoothing: antialiased;
+}
+
+.rwaq-profile *,
+.rwaq-profile *::before,
+.rwaq-profile *::after {
+	box-sizing: border-box;
+}
+
+.rwaq-profile img {
+	max-width: 100%;
+}
+
+/* ---- Template wrappers ----
+   Lift the theme's content-width cap on the plugin's own template elements so
+   the 1232px column survives a narrow theme. */
+main.rwaq-partner-single,
+.rwaq-partner-single,
+main.rwaq-instructor-single,
+.rwaq-instructor-single {
+	max-width: none !important;
+	width: auto !important;
+	margin-inline: 0 !important;
+	padding-inline: 0 !important;
+	overflow-x: clip;
+}
+
+/* ---- Band ----
+   The light-blue strip behind the breadcrumb (48px) and the top of the card
+   (206px), edge to edge without widening the page. */
+.rwaq-profile__band {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline: 0;
+	height: 254px;
+	background: var(--rwaq-page-bg);
+	box-shadow: 0 0 0 100vmax var(--rwaq-page-bg);
+	clip-path: inset(0 -100vmax);
+}
+
+.rwaq-profile__inner {
+	position: relative;
+	max-width: calc(var(--rwaq-profile-wide) + var(--rwaq-profile-gutter) * 2);
+	margin-inline: auto;
+	padding: 0 var(--rwaq-profile-gutter) 64px;
+}
+
+/* ---- Breadcrumb ---- */
+.rwaq-profile__breadcrumb {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+	padding-block: 16px;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 16px;
+}
+
+.rwaq-profile .rwaq-profile__crumb {
+	color: var(--rwaq-muted);
+	text-decoration: none;
+}
+
+.rwaq-profile a.rwaq-profile__crumb:hover {
+	color: var(--rwaq-primary);
+}
+
+.rwaq-profile .rwaq-profile__crumb--current {
+	max-width: 60ch;
+	overflow: hidden;
+	color: var(--rwaq-text);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.rwaq-profile__crumb-sep {
+	display: inline-flex;
+}
+
+.rwaq-profile__crumb-sep img {
+	display: block;
+}
+
+/* ---- Card ---- */
+.rwaq-profile__card {
+	margin-top: 16px;
+	overflow: hidden;
+	border: 1px solid var(--rwaq-border);
+	border-radius: 24px;
+	background: var(--rwaq-surface);
+	box-shadow: var(--rwaq-shadow);
+}
+
+.rwaq-profile__info {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	padding: 32px;
+}
+
+.rwaq-profile__top {
+	display: flex;
+	align-items: center;
+	gap: 32px;
+}
+
+.rwaq-profile__text {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 24px;
+	min-width: 0;
+}
+
+.rwaq-profile .rwaq-profile__name {
+	margin: 0;
+	color: var(--rwaq-text);
+	font-family: inherit;
+	font-size: 28px;
+	font-weight: 600;
+	line-height: 36px;
+}
+
+.rwaq-profile__bio {
+	max-width: 800px;
+	color: var(--rwaq-muted);
+	font-size: 14px;
+	line-height: 22px;
+}
+
+.rwaq-profile__bio > :first-child {
+	margin-top: 0;
+}
+
+.rwaq-profile__bio > :last-child {
+	margin-bottom: 0;
+}
+
+.rwaq-profile__bio p {
+	margin: 0 0 8px;
+	color: inherit;
+	font-size: inherit;
+	line-height: inherit;
+}
+
+/* Instructor biography: three lines, then "اقرأ المزيد". A height cap rather
+   than line-clamp, since the API sends several paragraphs. */
+.rwaq-profile__bio--clamp {
+	max-height: 66px;
+	overflow: hidden;
+}
+
+.rwaq-profile__bio--clamp.is-expanded {
+	max-height: none;
+}
+
+/* The read-more sits right under the clamped text, closer than the column gap. */
+.rwaq-profile__bio--clamp + .rwaq-profile__read-more {
+	margin-top: -16px;
+}
+
+.rwaq-profile .rwaq-profile__read-more {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--rwaq-primary);
+	font-family: inherit;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 16px;
+	cursor: pointer;
+}
+
+.rwaq-profile .rwaq-profile__read-more:hover,
+.rwaq-profile .rwaq-profile__read-more:focus {
+	background: none;
+	color: var(--rwaq-primary);
+	text-decoration: underline;
+}
+
+.rwaq-profile__read-more[hidden] {
+	display: none;
+}
+
+/* "مرتبط بـ:" followed by the partner logos, dots between them. */
+.rwaq-profile__partners {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.rwaq-profile__partners-label {
+	color: var(--rwaq-muted);
+	font-size: 14px;
+	line-height: 22px;
+}
+
+.rwaq-profile .rwaq-profile__partner-logo {
+	display: block;
+	width: auto;
+	max-width: 120px;
+	height: 22px;
+	object-fit: contain;
+}
+
+.rwaq-profile__partners-dot {
+	display: block;
+	flex: none;
+}
+
+/* Ringed logo / photo. In RTL it sits at the start (right) edge, before the text. */
+.rwaq-profile__ring {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	order: -1;
+	width: 220px;
+	height: 220px;
+	padding: 8px;
+	border-radius: 9999px;
+	background: var(--rwaq-primary-soft);
+}
+
+.rwaq-profile__disc {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 197px;
+	height: 197px;
+	overflow: hidden;
+	border-radius: 9999px;
+	background: var(--rwaq-surface);
+}
+
+.rwaq-profile .rwaq-profile__logo {
+	display: block;
+	width: auto;
+	max-width: 112px;
+	height: auto;
+	max-height: 76px;
+	object-fit: contain;
+}
+
+.rwaq-profile .rwaq-profile__photo {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.rwaq-profile .rwaq-profile__photo--fallback {
+	padding: 40px;
+	object-fit: contain;
+	background: var(--rwaq-border);
+}
+
+/* ---- Stats ---- */
+.rwaq-profile .rwaq-profile__divider {
+	width: 100%;
+	height: 1px;
+	margin: 0;
+	border: 0;
+	background: var(--rwaq-border);
+}
+
+.rwaq-profile__stats {
+	display: flex;
+	align-items: center;
+}
+
+.rwaq-profile__stat {
+	display: flex;
+	flex: 1 1 0;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	min-width: 0;
+}
+
+.rwaq-profile__stat-icon {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 12px;
+	background: var(--rwaq-primary-soft);
+}
+
+.rwaq-profile__stat-icon img {
+	display: block;
+}
+
+.rwaq-profile__stat-text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	white-space: nowrap;
+}
+
+.rwaq-profile__stat-value {
+	color: var(--rwaq-text);
+	font-size: 20px;
+	font-weight: 600;
+	line-height: 28px;
+}
+
+.rwaq-profile__stat-caption {
+	color: var(--rwaq-muted);
+	font-size: 12px;
+	line-height: 16px;
+}
+
+.rwaq-profile__stats-divider {
+	flex: none;
+	width: 1px;
+	height: 40px;
+	background: var(--rwaq-rule);
+}
+
+/* ---- Sections panel ---- */
+.rwaq-profile__panel {
+	display: flex;
+	flex-direction: column;
+	gap: 48px;
+	padding: 32px;
+	background: var(--rwaq-page-bg);
+}
+
+.rwaq-profile__section {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+}
+
+.rwaq-profile__section-head {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.rwaq-profile .rwaq-profile__section-title {
+	margin: 0;
+	color: var(--rwaq-text);
+	font-family: inherit;
+	font-size: 24px;
+	font-weight: 600;
+	line-height: 32px;
+}
+
+.rwaq-profile__count-pill {
+	padding: 4px 12px;
+	border-radius: 9999px;
+	background: var(--rwaq-primary-soft);
+	color: var(--rwaq-primary);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 16px;
+}
+
+/* Four columns. The cells are the grid items; the catalog cards inside them
+   fill the cell, bypassing the flex-basis they use on their own listing. */
+.rwaq-profile .rwaq-profile__grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 24px 20px;
+	/* The catalog roots ship a bottom margin for standalone use. */
+	margin: 0;
+	padding: 0;
+}
+
+.rwaq-profile__cell {
+	display: flex;
+	min-width: 0;
+}
+
+.rwaq-profile__cell.is-hidden {
+	display: none;
+}
+
+.rwaq-profile__cell > .rwaq-course-card,
+.rwaq-profile__cell > .rwaq-program-card,
+.rwaq-profile__cell > .rwaq-profile-person {
+	flex: 1 1 auto;
+	min-width: 0;
+	width: 100%;
+}
+
+.rwaq-profile__section-foot {
+	display: flex;
+	justify-content: flex-start;
+}
+
+.rwaq-profile__section-foot[hidden] {
+	display: none;
+}
+
+.rwaq-profile .rwaq-profile__more {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 32px;
+	padding: 0 16px;
+	border: 1px solid var(--rwaq-control-border);
+	border-radius: 9999px;
+	background: var(--rwaq-surface);
+	box-shadow: 0 13.72px 30.87px rgba(37, 37, 37, 0.1);
+	color: var(--rwaq-text);
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 22px;
+	cursor: pointer;
+	transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.rwaq-profile .rwaq-profile__more:hover,
+.rwaq-profile .rwaq-profile__more:focus {
+	border-color: var(--rwaq-primary);
+	background: var(--rwaq-surface);
+	color: var(--rwaq-primary);
+}
+
+/* ---- Instructor card (partner page) ---- */
+.rwaq-profile-person {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	border: 1px solid var(--rwaq-border);
+	border-radius: 12px;
+	background: var(--rwaq-surface);
+	box-shadow: var(--rwaq-shadow);
+	color: var(--rwaq-text);
+	text-decoration: none;
+	transition: box-shadow 0.15s ease;
+}
+
+a.rwaq-profile-person:hover {
+	box-shadow: 0 18px 40px rgba(37, 37, 37, 0.16);
+	color: var(--rwaq-text);
+	text-decoration: none;
+}
+
+.rwaq-profile-person__media {
+	display: block;
+	height: 240px;
+	background: var(--rwaq-border);
+}
+
+.rwaq-profile .rwaq-profile-person__image {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.rwaq-profile .rwaq-profile-person__image--fallback {
+	padding: 48px;
+	object-fit: contain;
+}
+
+.rwaq-profile-person__body {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	padding: 16px;
+	font-size: 14px;
+	line-height: 22px;
+	text-align: center;
+}
+
+.rwaq-profile-person__name {
+	color: var(--rwaq-text);
+	font-weight: 600;
+}
+
+a.rwaq-profile-person:hover .rwaq-profile-person__name {
+	color: var(--rwaq-primary);
+}
+
+.rwaq-profile-person__meta {
+	color: var(--rwaq-muted);
+	white-space: pre-wrap;
+}
+
+/* ---- Empty and error states ---- */
+.rwaq-profile__blank {
+	padding: 32px;
+	border: 1px solid var(--rwaq-border);
+	border-radius: 16px;
+	background: var(--rwaq-surface);
+	text-align: center;
+}
+
+.rwaq-profile .rwaq-profile__blank-title {
+	margin: 0 0 4px;
+	color: var(--rwaq-text);
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 26px;
+}
+
+.rwaq-profile .rwaq-profile__blank-note,
+.rwaq-profile .rwaq-profile__empty {
+	margin: 0;
+	color: var(--rwaq-muted);
+	font-size: 14px;
+	line-height: 22px;
+	text-align: center;
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 1100px) {
+	.rwaq-profile .rwaq-profile__grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 900px) {
+	.rwaq-profile .rwaq-profile__grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	/* Ring above the text. */
+	.rwaq-profile__top {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 24px;
+	}
+
+	.rwaq-profile__ring {
+		align-self: center;
+	}
+}
+
+@media (max-width: 600px) {
+	.rwaq-profile__info,
+	.rwaq-profile__panel {
+		padding: 20px;
+	}
+
+	.rwaq-profile__panel {
+		gap: 32px;
+	}
+
+	.rwaq-profile .rwaq-profile__grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.rwaq-profile .rwaq-profile__name {
+		font-size: 24px;
+		line-height: 32px;
+	}
+
+	.rwaq-profile__ring {
+		width: 168px;
+		height: 168px;
+	}
+
+	.rwaq-profile__disc {
+		width: 152px;
+		height: 152px;
+	}
+
+	/* Stats stack, one per line, start-aligned. */
+	.rwaq-profile__stats {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 16px;
+	}
+
+	.rwaq-profile__stat {
+		justify-content: flex-start;
+	}
+
+	.rwaq-profile__stats-divider {
+		display: none;
+	}
+}

@@ -22,7 +22,7 @@
 	   globally as the `tutor-sso-programs-font` handle, which this stylesheet
 	   declares as a dependency. */
 	font-family: 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-	color: #242424;
+	color: #252525;
 }
 
 /* ---- Trigger ----
@@ -44,7 +44,7 @@
 	border: 1px solid #d1d1d1;
 	border-radius: 8px;
 	background: #fff;
-	color: #242424;
+	color: #252525;
 	font-family: inherit;
 	cursor: pointer;
 }
@@ -53,7 +53,7 @@
 .tutor-sso-account .tutor-sso-account__trigger:focus-visible {
 	background: #f5f5f5;
 	border-color: #b9b9b9;
-	color: #242424;
+	color: #252525;
 }
 
 /* The icons keep their own sizes (24×24 and 11.25×6.25, from the SVGs'
@@ -123,7 +123,7 @@
 	font-size: 16px;
 	font-weight: 600;
 	line-height: 26px;
-	color: #242424;
+	color: #252525;
 }
 
 /* An email address has no spaces to wrap at, so without this it would push
@@ -169,7 +169,7 @@
 
 .tutor-sso-account .tutor-sso-account__icon {
 	flex: 0 0 auto;
-	color: #242424;
+	color: #252525;
 }
 
 .tutor-sso-account .tutor-sso-account__label {

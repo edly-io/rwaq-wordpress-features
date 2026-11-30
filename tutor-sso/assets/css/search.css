@@ -9,10 +9,10 @@
    where the results wrapper is not present. */
 .rwaq-searchbar,
 .rwaq-search {
-	--rwaq-primary: #6c98c9;          /* Brand-80 */
-	--rwaq-primary-soft: #f6fbff;     /* Brand-10 */
-	--rwaq-text: #242424;             /* NeutralForeground1.Rest */
-	--rwaq-muted: #616161;            /* NeutralForeground3.Rest */
+	--rwaq-primary: #0258ed;          /* secondary/blue/l1 */
+	--rwaq-primary-soft: #f5f8fe;     /* secondary/blue/l6 */
+	--rwaq-text: #252525;             /* NeutralForeground1.Rest */
+	--rwaq-muted: #666666;            /* NeutralForeground3.Rest */
 	--rwaq-placeholder: #707070;      /* NeutralForeground4.Rest */
 	--rwaq-border: #D1D1D1;           /* NeutralStroke1.Rest */
 	--rwaq-surface: #FFFFFF;          /* NeutralBackground1.Rest */

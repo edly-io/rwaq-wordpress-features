@@ -17,7 +17,7 @@
 	border: 0;
 	border-radius: 12px;
 	background: #fff;
-	color: #242424;
+	color: #252525;
 	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
 	direction: rtl;
 	text-align: right;
@@ -59,7 +59,7 @@
 	font-size: 18px;
 	font-weight: 600;
 	line-height: 28px;
-	color: #242424;
+	color: #252525;
 }
 
 .rwaq-confirm__title[hidden] {
@@ -70,7 +70,7 @@
 	margin: 0;
 	font-size: 15px;
 	line-height: 24px;
-	color: #616161;
+	color: #666666;
 }
 
 .rwaq-confirm__actions {
@@ -102,29 +102,29 @@
 }
 
 .rwaq-confirm .rwaq-confirm__btn--confirm {
-	border: 1px solid #6c98c9 !important;
-	background: #6c98c9 !important;
+	border: 1px solid #0258ed !important;
+	background: #0258ed !important;
 	color: #fff !important;
 }
 
 .rwaq-confirm .rwaq-confirm__btn--confirm:hover {
-	border-color: #5a86b8 !important;
-	background: #5a86b8 !important;
+	border-color: #0146bd !important;
+	background: #0146bd !important;
 	color: #fff !important;
 }
 
 .rwaq-confirm .rwaq-confirm__btn--cancel {
 	border: 1px solid #d1d1d1 !important;
 	background: #fff !important;
-	color: #242424 !important;
+	color: #252525 !important;
 }
 
 .rwaq-confirm .rwaq-confirm__btn--cancel:hover {
 	background: #f5f5f5 !important;
-	color: #242424 !important;
+	color: #252525 !important;
 }
 
 .rwaq-confirm .rwaq-confirm__btn:focus-visible {
-	outline: 2px solid #6c98c9;
+	outline: 2px solid #0258ed;
 	outline-offset: 2px;
 }

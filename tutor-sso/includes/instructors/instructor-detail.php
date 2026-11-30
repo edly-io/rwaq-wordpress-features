@@ -2,6 +2,9 @@
 /**
  * Instructor detail: single-instructor template loader + detail render / shortcode.
  *
+ * Figma "Instructor Profile" (experience.edly.io 5939:3658). The layout is
+ * shared with the partner page — see includes/profile-layout.php.
+ *
  * Companion to the blog and program patterns (see blog-detail.php /
  * program-single.php). 
  *
@@ -86,86 +89,6 @@ function instructor_single_template( $template ) {
 add_filter( 'single_template', __NAMESPACE__ . '\\instructor_single_template' );
 
 /**
- * Register the (lazily enqueued) instructor detail assets.
- *
- * Depends on the IBM Plex Sans Arabic webfont ('tutor-sso-programs-font',
- * registered and enqueued globally in tutor-sso.php) so it always loads first.
- * instructor.css uses logical properties throughout and needs no RTL companion
- * stylesheet.
- */
-function instructor_detail_register_assets() {
-	wp_register_style(
-		'tutor-sso-instructor',
-		TUTOR_SSO_URL . 'assets/css/instructor.css',
-		array( 'tutor-sso-programs-font' ),
-		TUTOR_SSO_VERSION
-	);
-
-	// Tab switching + the biography modal. Vanilla JS, no dependencies.
-	wp_register_script(
-		'tutor-sso-instructor',
-		TUTOR_SSO_URL . 'assets/js/instructor.js',
-		array(),
-		TUTOR_SSO_VERSION,
-		true
-	);
-}
-add_action( 'wp_enqueue_scripts', __NAMESPACE__ . '\\instructor_detail_register_assets' );
-
-/**
- * Enqueue the detail assets. Called lazily by the shortcode.
- */
-function instructor_detail_enqueue_assets() {
-	wp_enqueue_style( 'tutor-sso-instructor' );
-	wp_enqueue_script( 'tutor-sso-instructor' );
-
-	// The tab panels render the catalogs' own card components, so both catalog
-	// stylesheets are needed for them to look like they do on the listings.
-	// Registered by their modules on wp_enqueue_scripts, which has already run by
-	// the time the shortcode renders.
-	wp_enqueue_style( 'tutor-sso-courses' );
-	wp_enqueue_style( 'tutor-sso-programs' );
-}
-
-/**
- * URL of a bundled instructor asset.
- *
- * @param string $file File name inside assets/images/instructor/.
- * @return string
- */
-function instructor_asset( $file ) {
-	return TUTOR_SSO_URL . 'assets/images/instructor/' . $file;
-}
-
-/**
- * Return an inline SVG icon used on the instructor detail view, by name.
- *
- * Only the breadcrumb separator is drawn here — the card components bring their
- * own icons. The larger artwork (decorative blobs, stat icons) is bundled under
- * assets/images/instructor/ and referenced with instructor_asset() instead.
- *
- * The markup is static and trusted (no user input), so callers echo the result
- * directly without escaping.
- *
- * @param string $name One of: chevron, close.
- * @return string SVG markup, or '' for an unknown name.
- */
-function instructor_icon( $name ) {
-	$icons = array(
-		// Breadcrumb separator — the design's 12px chevron, mirrored to point
-		// toward the start of the line as it does in the mockup.
-		'chevron'  => '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M7.5 3L4.5 6L7.5 9" stroke="#242424" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-
-		// Biography modal close button. The design strokes it white on the dark
-		// header; currentColor lets the button carry a hover state.
-		'close'    => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-
-	);
-
-	return isset( $icons[ $name ] ) ? $icons[ $name ] : '';
-}
-
-/**
  * Read a custom field: ACF's get_field() first (so return-format handling and
  * field aliases work), then a raw post meta fallback.
  *
@@ -245,291 +168,80 @@ function instructor_detail_data( $post_id ) {
 }
 
 /**
- * Render the breadcrumb bar: the instructor archive link, then the current name.
- *
- * @param string $name Instructor display name.
- * @return string HTML.
- */
-function instructor_render_breadcrumb( $name ) {
-	$archive = get_post_type_archive_link( instructor_single_post_type() );
-
-	ob_start();
-	?>
-	<div class="rwaq-ins__breadcrumb-bar">
-		<nav class="rwaq-ins__breadcrumb" aria-label="<?php echo esc_attr__( 'مسار التنقل', 'tutor-sso' ); ?>">
-			<?php if ( $archive ) : ?>
-				<a class="rwaq-ins__crumb" href="<?php echo esc_url( $archive ); ?>"><?php echo esc_html__( 'مدرّب', 'tutor-sso' ); ?></a>
-			<?php else : ?>
-				<span class="rwaq-ins__crumb"><?php echo esc_html__( 'مدرّب', 'tutor-sso' ); ?></span>
-			<?php endif; ?>
-
-			<?php if ( '' !== $name ) : ?>
-				<span class="rwaq-ins__crumb-sep" aria-hidden="true"><?php echo instructor_icon( 'chevron' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-				<span class="rwaq-ins__crumb rwaq-ins__crumb--current" aria-current="page"><?php echo esc_html( $name ); ?></span>
-			<?php endif; ?>
-		</nav>
-	</div>
-	<?php
-	return ob_get_clean();
-}
-
-/**
- * Render the hero band: the decorative blobs, the instructor summary beside the
- * tilted avatar card, and the white stats bar.
+ * Render the profile card's top half: name, affiliated partner logos and the
+ * biography beside the ringed photo, then the stats row.
  *
  * @param array $data View model (see instructor_detail_data()).
  * @return string HTML.
  */
-function instructor_render_hero( $data ) {
+function instructor_render_profile( $data ) {
 	$name     = isset( $data['name'] ) ? (string) $data['name'] : '';
 	$avatar   = isset( $data['avatar'] ) ? (string) $data['avatar'] : '';
 	$partners = isset( $data['partners'] ) ? (array) $data['partners'] : array();
-	$stats    = isset( $data['stats'] ) ? (array) $data['stats'] : array();
+	$bio      = isset( $data['bio_html'] ) ? (string) $data['bio_html'] : '';
+
+	// Only partners with a logo are shown — the row is a row of logos.
+	$logos = array_values(
+		array_filter(
+			$partners,
+			function ( $partner ) {
+				return is_array( $partner ) && ! empty( $partner['logo'] );
+			}
+		)
+	);
+
+	$fallback = TUTOR_SSO_URL . 'assets/images/avatar-fallback-author.svg';
+	$src      = '' !== $avatar ? $avatar : $fallback;
 
 	ob_start();
 	?>
-	<section class="rwaq-ins__hero">
-		<div class="rwaq-ins__blobs" aria-hidden="true">
-			<img class="rwaq-ins__blob rwaq-ins__blob--1" src="<?php echo esc_url( instructor_asset( 'blob-1.svg' ) ); ?>" width="297" height="297" alt="" />
-			<img class="rwaq-ins__blob rwaq-ins__blob--2" src="<?php echo esc_url( instructor_asset( 'blob-2.svg' ) ); ?>" width="297" height="297" alt="" />
-			<img class="rwaq-ins__blob rwaq-ins__blob--3" src="<?php echo esc_url( instructor_asset( 'blob-3.svg' ) ); ?>" width="297" height="297" alt="" />
-			<img class="rwaq-ins__blob rwaq-ins__blob--4" src="<?php echo esc_url( instructor_asset( 'blob-4.svg' ) ); ?>" width="297" height="297" alt="" />
-		</div>
+	<div class="rwaq-profile__info">
+		<div class="rwaq-profile__top">
+			<div class="rwaq-profile__text">
+				<?php if ( '' !== $name ) : ?>
+					<h1 class="rwaq-profile__name"><?php echo esc_html( $name ); ?></h1>
+				<?php endif; ?>
 
-		<div class="rwaq-ins__hero-inner">
-			<div class="rwaq-ins__profile">
-				<?php
-				$avatar_fallback = TUTOR_SSO_URL . 'assets/images/avatar-fallback-author.svg';
-				$avatar_src      = '' !== $avatar ? $avatar : $avatar_fallback;
-				$avatar_classes  = 'rwaq-ins__avatar-image' . ( '' !== $avatar ? '' : ' rwaq-ins__avatar-image--fallback' );
-				?>
-				<div class="rwaq-ins__avatar">
-					<span class="rwaq-ins__avatar-card" aria-hidden="true"></span>
-					<img
-						class="<?php echo esc_attr( $avatar_classes ); ?>"
-						src="<?php echo esc_url( $avatar_src ); ?>"
-						width="238"
-						height="238"
-						alt="<?php echo esc_attr( $name ); ?>"
-						onerror="this.onerror=null;this.src='<?php echo esc_url( $avatar_fallback ); ?>';this.classList.add('rwaq-ins__avatar-image--fallback');"
-					/>
-				</div>
-
-				<div class="rwaq-ins__summary">
-					<?php if ( '' !== $name ) : ?>
-						<h1 class="rwaq-ins__name"><?php echo esc_html( $name ); ?></h1>
-					<?php endif; ?>
-
-					<?php if ( ! empty( $partners ) ) : ?>
-						<div class="rwaq-ins__partners">
-							<span class="rwaq-ins__partners-label"><?php echo esc_html__( 'مرتبط بـ:', 'tutor-sso' ); ?></span>
-							<?php foreach ( $partners as $index => $partner ) : ?>
-								<?php
-								$logo  = isset( $partner['logo'] ) ? (string) $partner['logo'] : '';
-								$label = isset( $partner['name'] ) ? (string) $partner['name'] : '';
-
-								if ( '' === $logo ) {
-									continue;
-								}
-								?>
-								<?php if ( $index > 0 ) : ?>
-									<img class="rwaq-ins__partners-dot" src="<?php echo esc_url( instructor_asset( 'dot.svg' ) ); ?>" width="6" height="6" alt="" aria-hidden="true" />
-								<?php endif; ?>
-								<img class="rwaq-ins__partner-logo" src="<?php echo esc_url( $logo ); ?>" alt="<?php echo esc_attr( $label ); ?>" loading="lazy" decoding="async" />
-							<?php endforeach; ?>
-						</div>
-					<?php endif; ?>
-				</div>
-			</div>
-
-			<?php if ( ! empty( $stats ) ) : ?>
-				<div class="rwaq-ins__stats">
-					<?php foreach ( $stats as $index => $stat ) : ?>
-						<?php
-						$icon  = isset( $stat['icon'] ) ? (string) $stat['icon'] : '';
-						$label = isset( $stat['label'] ) ? (string) $stat['label'] : '';
-
-						if ( '' === $label ) {
-							continue;
-						}
-						?>
-						<?php if ( $index > 0 ) : ?>
-							<span class="rwaq-ins__stats-divider" aria-hidden="true"></span>
-						<?php endif; ?>
-						<div class="rwaq-ins__stat">
-							<?php if ( '' !== $icon ) : ?>
-								<span class="rwaq-ins__stat-icon" aria-hidden="true">
-									<img src="<?php echo esc_url( instructor_asset( $icon ) ); ?>" width="24" height="24" alt="" />
-								</span>
+				<?php if ( ! empty( $logos ) ) : ?>
+					<div class="rwaq-profile__partners">
+						<span class="rwaq-profile__partners-label"><?php echo esc_html__( 'مرتبط بـ:', 'tutor-sso' ); ?></span>
+						<?php foreach ( $logos as $index => $partner ) : ?>
+							<?php if ( $index > 0 ) : ?>
+								<img class="rwaq-profile__partners-dot" src="<?php echo esc_url( profile_asset( 'dot.svg' ) ); ?>" width="6" height="6" alt="" aria-hidden="true" />
 							<?php endif; ?>
-							<span class="rwaq-ins__stat-label"><?php echo esc_html( $label ); ?></span>
-						</div>
-					<?php endforeach; ?>
-				</div>
-			<?php endif; ?>
-		</div>
-	</section>
-	<?php
-	return ob_get_clean();
-}
+							<img class="rwaq-profile__partner-logo" src="<?php echo esc_url( (string) $partner['logo'] ); ?>" alt="<?php echo esc_attr( isset( $partner['name'] ) ? (string) $partner['name'] : '' ); ?>" loading="lazy" decoding="async" />
+						<?php endforeach; ?>
+					</div>
+				<?php endif; ?>
 
-/**
- * Render the biography, below the hero stats. The API supplies HTML.
- *
- * @param array $data View model.
- * @return string HTML.
- */
-function instructor_render_bio( $data ) {
-	$html = isset( $data['bio_html'] ) ? (string) $data['bio_html'] : '';
-
-	if ( '' === trim( wp_strip_all_tags( $html ) ) ) {
-		return '';
-	}
-
-	ob_start();
-	?>
-	<section class="rwaq-ins__about">
-		<div class="rwaq-ins__about-inner">
-			<div class="rwaq-ins__bio">
-				<?php
-				// Sanitised in instructors_fetch() via wp_kses_post().
-				echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-				?>
-			</div>
-		</div>
-	</section>
-	<?php
-	return ob_get_clean();
-}
-
-
-/**
- * Number of cards per row in the tab panels.
- *
- * Four fills the design's 1232px column exactly. The listing stylesheets read it
- * from --rwaq-{courses,programs}-columns and collapse to fewer columns at their
- * own breakpoints.
- *
- * @return int
- */
-function instructor_grid_columns() {
-	$columns = (int) apply_filters( 'tutor_sso_instructor_grid_columns', 4 );
-
-	return max( 1, min( 6, $columns ) );
-}
-
-/**
- * Render a grid of cards, or the empty-state line when there are none.
- *
- * The cards are the catalogs' own components, so each grid is wrapped in that
- * catalog's root class as well as its grid class. The root is what carries the
- * --rwaq-* custom properties the cards resolve their colours from (see the
- * `.rwaq-courses` / `.rwaq-programs` blocks in courses.css / programs.css) —
- * without it the cards would render unstyled.
- *
- * @param array[] $items   Rows: card shapes for 'courses', raw API objects for 'programs'.
- * @param string  $empty   Empty-state message.
- * @param string  $kind    'courses' or 'programs'.
- * @return string HTML.
- */
-function instructor_render_grid( $items, $empty, $kind ) {
-	$items = array_filter( (array) $items, 'is_array' );
-
-	if ( empty( $items ) ) {
-		return '<p class="rwaq-ins__empty">' . esc_html( $empty ) . '</p>';
-	}
-
-	$columns = instructor_grid_columns();
-
-	$html = sprintf(
-		'<div class="rwaq-%1$s rwaq-ins__cards"><div class="rwaq-%1$s__grid" style="--rwaq-%1$s-columns: %2$d;">',
-		esc_attr( $kind ),
-		$columns
-	);
-
-	foreach ( $items as $item ) {
-		// 'program' is the programs module's own default detail base (see
-		// program_detail_url()); the catalog only overrides it via a shortcode
-		// attribute, which this view has no equivalent of.
-		$html .= 'programs' === $kind
-			? programs_render_card( $item, 'program' )
-			: courses_render_card( $item );
-	}
-
-	return $html . '</div></div>';
-}
-
-/**
- * Render the tabbed body: the courses / programs tab strip and its two panels.
- *
- * The counts in the tab badges come from the row counts themselves, so they can
- * never disagree with the grid below.
- *
- * @param array $data View model (see instructor_detail_data()).
- * @return string HTML.
- */
-function instructor_render_tabs( $data ) {
-	$courses  = isset( $data['courses'] ) ? array_filter( (array) $data['courses'], 'is_array' ) : array();
-	$programs = isset( $data['programs'] ) ? array_filter( (array) $data['programs'], 'is_array' ) : array();
-	$error    = isset( $data['error'] ) ? (string) $data['error'] : '';
-
-	// The mockup's second tab was "مقالات", but the instructor endpoint carries
-	// no articles — it returns programs, so that is what the tab shows.
-	$tabs = array(
-		'courses'  => array(
-			'label' => __( 'دورات', 'tutor-sso' ),
-			'items' => $courses,
-			'empty' => __( 'لا توجد دورات لهذا المدرّب بعد.', 'tutor-sso' ),
-		),
-		'programs' => array(
-			'label' => __( 'برامج', 'tutor-sso' ),
-			'items' => $programs,
-			'empty' => __( 'لا توجد برامج لهذا المدرّب بعد.', 'tutor-sso' ),
-		),
-	);
-
-	ob_start();
-	?>
-	<section class="rwaq-ins__content">
-		<div class="rwaq-ins__content-inner">
-			<div class="rwaq-ins__tabs" role="tablist">
-				<?php $first = true; ?>
-				<?php foreach ( $tabs as $key => $tab ) : ?>
-					<button
-						type="button"
-						class="rwaq-ins__tab<?php echo $first ? ' is-active' : ''; ?>"
-						role="tab"
-						id="rwaq-ins-tab-<?php echo esc_attr( $key ); ?>"
-						aria-controls="rwaq-ins-panel-<?php echo esc_attr( $key ); ?>"
-						aria-selected="<?php echo $first ? 'true' : 'false'; ?>"
-						tabindex="<?php echo $first ? '0' : '-1'; ?>"
-					>
-						<span class="rwaq-ins__tab-label"><?php echo esc_html( $tab['label'] ); ?></span>
-						<span class="rwaq-ins__tab-count"><?php echo esc_html( number_format_i18n( count( $tab['items'] ) ) ); ?></span><?php // Row count, so the badge can never disagree with the grid below it. ?>
-					</button>
-					<?php $first = false; ?>
-				<?php endforeach; ?>
+				<?php if ( '' !== trim( wp_strip_all_tags( $bio ) ) ) : ?>
+					<div class="rwaq-profile__bio rwaq-profile__bio--clamp" id="rwaq-ins-bio" data-profile-clamp>
+						<?php
+						// Sanitised in instructors_fetch() via wp_kses_post().
+						echo $bio; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+						?>
+					</div>
+					<?php // Shown by profile.js only when the biography is actually cut off. ?>
+					<button type="button" class="rwaq-profile__read-more" aria-controls="rwaq-ins-bio" aria-expanded="false" data-profile-read-more data-less="<?php echo esc_attr__( 'عرض أقل', 'tutor-sso' ); ?>" hidden><?php echo esc_html__( 'اقرأ المزيد', 'tutor-sso' ); ?></button>
+				<?php endif; ?>
 			</div>
 
-			<?php $first = true; ?>
-			<?php foreach ( $tabs as $key => $tab ) : ?>
-				<div
-					class="rwaq-ins__panel"
-					role="tabpanel"
-					id="rwaq-ins-panel-<?php echo esc_attr( $key ); ?>"
-					aria-labelledby="rwaq-ins-tab-<?php echo esc_attr( $key ); ?>"
-					<?php echo $first ? '' : 'hidden'; ?>
-				>
-					<?php if ( '' !== $error ) : ?>
-						<p class="rwaq-ins__empty rwaq-ins__empty--error"><?php echo esc_html( $error ); ?></p>
-					<?php else : ?>
-						<?php echo instructor_render_grid( $tab['items'], $tab['empty'], $key ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-					<?php endif; ?>
-				</div>
-				<?php $first = false; ?>
-			<?php endforeach; ?>
+			<div class="rwaq-profile__ring">
+				<span class="rwaq-profile__disc">
+					<img
+						class="rwaq-profile__photo<?php echo '' !== $avatar ? '' : ' rwaq-profile__photo--fallback'; ?>"
+						src="<?php echo esc_url( $src ); ?>"
+						width="197"
+						height="197"
+						alt="<?php echo esc_attr( $name ); ?>"
+						onerror="this.onerror=null;this.src='<?php echo esc_url( $fallback ); ?>';this.classList.add('rwaq-profile__photo--fallback');"
+					/>
+				</span>
+			</div>
 		</div>
-	</section>
+
+		<?php echo profile_render_stats( isset( $data['stats'] ) ? $data['stats'] : array() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+	</div>
 	<?php
 	return ob_get_clean();
 }
@@ -547,19 +259,41 @@ function instructor_render_detail( $post_id ) {
 		return '';
 	}
 
-	instructor_detail_enqueue_assets();
+	profile_enqueue_assets();
 
-	$data = instructor_detail_data( $post_id );
+	$data  = instructor_detail_data( $post_id );
+	$name  = isset( $data['name'] ) ? (string) $data['name'] : '';
+	$error = isset( $data['error'] ) ? (string) $data['error'] : '';
+
+	if ( '' !== $error ) {
+		$panel = '<p class="rwaq-profile__empty rwaq-profile__empty--error">' . esc_html( $error ) . '</p>';
+	} else {
+		// Every row is shown, as on the design: an instructor's list is short.
+		// The section pill counts the rows, so it always agrees with the grid.
+		$panel  = profile_render_section( __( 'دورات', 'tutor-sso' ), isset( $data['courses'] ) ? $data['courses'] : array(), 'courses' );
+		$panel .= profile_render_section( __( 'البرامج', 'tutor-sso' ), isset( $data['programs'] ) ? $data['programs'] : array(), 'programs' );
+
+		if ( '' === $panel ) {
+			$panel = profile_render_empty();
+		}
+	}
+
+	$archive = get_post_type_archive_link( instructor_single_post_type() );
 
 	ob_start();
 	?>
-	<div class="rwaq-ins" dir="rtl">
-		<?php
-		echo instructor_render_breadcrumb( isset( $data['name'] ) ? (string) $data['name'] : '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo instructor_render_hero( $data ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo instructor_render_bio( $data ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo instructor_render_tabs( $data ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		?>
+	<div class="rwaq-profile rwaq-ins" dir="rtl">
+		<div class="rwaq-profile__band" aria-hidden="true"></div>
+		<div class="rwaq-profile__inner">
+			<?php echo profile_render_breadcrumb( $archive ? (string) $archive : '', __( 'مدرّب', 'tutor-sso' ), $name ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+
+			<div class="rwaq-profile__card">
+				<?php echo instructor_render_profile( $data ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				<div class="rwaq-profile__panel">
+					<?php echo $panel; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				</div>
+			</div>
+		</div>
 	</div>
 	<?php
 	return ob_get_clean();

@@ -670,20 +670,12 @@ function partner_fetch( $lms_id, $type = '' ) {
 	$total_programs    = isset( $body['total_programs'] ) ? (int) $body['total_programs'] : count( $programs );
 	$total_instructors = isset( $body['total_instructors'] ) ? (int) $body['total_instructors'] : count( $people );
 
-	// Stats in the design's RTL order: courses, programs, instructors.
+	// Stats in the design's RTL order: courses, programs, instructors. Each cell
+	// shows the number over its noun; `key` picks the icon.
 	$stats = array(
-		array(
-			'icon'  => 'stat-courses.svg',
-			'label' => sso_arabic_count( $total_courses, 'course' ),
-		),
-		array(
-			'icon'  => 'stat-programs.svg',
-			'label' => sso_arabic_count( $total_programs, 'program' ),
-		),
-		array(
-			'icon'  => 'stat-instructors.svg',
-			'label' => sso_arabic_count( $total_instructors, 'instructor' ),
-		),
+		array( 'key' => 'courses' ) + sso_arabic_count_parts( $total_courses, 'course' ),
+		array( 'key' => 'programs' ) + sso_arabic_count_parts( $total_programs, 'program' ),
+		array( 'key' => 'users' ) + sso_arabic_count_parts( $total_instructors, 'instructor' ),
 	);
 
 	$data = array(

@@ -1,13 +1,15 @@
 /* global jQuery, tutorSsoPrograms */
 /**
- * Programs catalog: infinite scroll + AJAX search, sort and filters.
+ * Programs catalog: page-number pagination + AJAX search, sort and filters.
  *
  * Each `.rwaq-programs` block is self-contained; per-instance config lives in
  * data-* attributes, shared config (ajaxurl / nonce / i18n) in tutorSsoPrograms.
  *
  * Filters: program type + organization (multi-select checkboxes) and featured
  * (single radio). Active selections render as removable chips; "clear all"
- * resets every filter. Any change re-queries page 1 via AJAX.
+ * resets every filter. Any change re-queries page 1 via AJAX. The pagination
+ * bar is rendered in PHP (programs_render_pagination()) and replaced from each
+ * AJAX response.
  */
 ( function ( $ ) {
 	'use strict';
@@ -26,10 +28,9 @@
 
 	function initCatalog( $root ) {
 		var $grid = $root.find( '.rwaq-programs__grid' ).first();
-		var $loader = $root.find( '.rwaq-programs__loader' ).first();
 		var $overlay = $root.find( '.rwaq-programs__overlay' ).first();
 		var $status = $root.find( '.rwaq-programs__status' ).first();
-		var $sentinel = $root.find( '.rwaq-programs__sentinel' ).first();
+		var $pagination = $root.find( '.rwaq-programs__pagination-wrap' ).first();
 		var $search = $root.find( '.rwaq-programs__search-input' ).first();
 		var $sort = $root.find( '.rwaq-programs__sort-select' ).first();
 		var $sortWrap = $root.find( '.rwaq-programs__sort' ).first();
@@ -40,13 +41,12 @@
 		var $resultCount = $root.find( '[data-result-count]' ).first();
 
 		var state = {
-			page: parseInt( $root.data( 'page' ), 10 ) || 1, // Last page in the grid.
+			page: parseInt( $root.data( 'page' ), 10 ) || 1, // Page shown in the grid.
 			perPage: parseInt( $root.data( 'per-page' ), 10 ) || 6,
 			detailBase: $root.data( 'detail-base' ) || 'program',
 			search: '',
 			ordering: serverSort( $sort, String( $root.data( 'default-sort' ) || '' ) ),
 			filters: { org: [], featured: '', pricing: [] },
-			hasMore: toBool( $root.data( 'has-more' ) ),
 			loading: false
 		};
 
@@ -110,6 +110,12 @@
 				$( '<span class="rwaq-programs__chip-x" aria-hidden="true"></span>' ).html( CHIP_X_SVG ).appendTo( $chip );
 				$chips.append( $chip );
 			} );
+
+			if ( items.length ) {
+				$( '<button type="button" class="rwaq-programs__clear rwaq-programs__chips-clear"></button>' )
+					.text( i18n.clearAll || '' )
+					.appendTo( $chips );
+			}
 		}
 
 		// Update the filtered "found N" line. The header badge stays at the
@@ -126,29 +132,23 @@
 		function applyFilters() {
 			state.filters = readFilters();
 			renderChips();
-			load( true );
+			load( 1 );
 		}
 
-		// ── Fetch a page. reset=true clears the grid and loads page 1 (search /
-		//    sort / filter change); reset=false appends the next page (scroll).
-		function load( reset ) {
+		// ── Fetch one page and replace the grid and the pagination bar with it.
+		//    Search / sort / filter changes load page 1; the page buttons load
+		//    their own page and scroll back up to the results.
+		function load( page, scrollUp ) {
 			if ( state.loading ) {
-				return;
-			}
-			if ( ! reset && ! state.hasMore ) {
 				return;
 			}
 
 			state.loading = true;
 			$grid.attr( 'aria-busy', 'true' );
-			if ( reset ) {
-				$overlay.prop( 'hidden', false );
-			} else {
-				$loader.prop( 'hidden', false );
-			}
+			$overlay.prop( 'hidden', false );
 			$status.text( '' );
 
-			var nextPage = reset ? 1 : state.page + 1;
+			var nextPage = Math.max( 1, parseInt( page, 10 ) || 1 );
 
 			$.ajax( {
 				url: cfg.ajaxurl,
@@ -175,22 +175,16 @@
 
 					var data = response.data || {};
 
-					if ( reset ) {
-						$grid.empty();
-					}
-
-					if ( data.html ) {
-						$grid.append( data.html );
-					}
+					$grid.html( data.html || '' );
+					$pagination.html( data.pagination || '' );
 
 					state.page = data.page || nextPage;
-					state.hasMore = !! data.has_more;
 					updateCounts( data.count );
 
-					if ( reset && ! data.html ) {
-						$status.text( i18n.noResults || '' );
-					} else {
-						$status.text( '' );
+					$status.text( data.html ? '' : ( i18n.noResults || '' ) );
+
+					if ( scrollUp ) {
+						scrollToResults();
 					}
 				} )
 				.fail( function ( jqXHR ) {
@@ -199,23 +193,30 @@
 				.always( function () {
 					state.loading = false;
 					$grid.attr( 'aria-busy', 'false' );
-					$loader.prop( 'hidden', true );
 					$overlay.prop( 'hidden', true );
 				} );
 		}
 
-		// ── Infinite scroll ─────────────────────────────────────────────────────
-		if ( 'IntersectionObserver' in window && $sentinel.length ) {
-			var observer = new window.IntersectionObserver( function ( entries ) {
-				entries.forEach( function ( entry ) {
-					if ( entry.isIntersecting ) {
-						load( false );
-					}
-				} );
-			}, { rootMargin: '200px' } );
+		// Bring the top of the results back into view after changing page.
+		function scrollToResults() {
+			var $main = $root.find( '.rwaq-programs__main' ).first();
+			var top = $main.length ? $main.offset().top - 24 : 0;
 
-			observer.observe( $sentinel.get( 0 ) );
+			if ( window.scrollY > top ) {
+				window.scrollTo( { top: Math.max( 0, top ), behavior: 'smooth' } );
+			}
 		}
+
+		// ── Pagination ──────────────────────────────────────────────────────────
+		$pagination.on( 'click', 'button.rwaq-programs__page', function () {
+			var page = parseInt( $( this ).data( 'page' ), 10 );
+
+			if ( $( this ).prop( 'disabled' ) || ! page || page === state.page ) {
+				return;
+			}
+
+			load( page, true );
+		} );
 
 		// ── Search (debounced input + explicit submit) ───────────────────────────
 		var searchTimer = null;
@@ -226,7 +227,7 @@
 				return;
 			}
 			state.search = value;
-			load( true );
+			load( 1 );
 		}
 
 		$search.on( 'input', function () {
@@ -290,7 +291,7 @@
 		$sort.on( 'change', function () {
 			state.ordering = $( this ).val();
 			renderSortUI();
-			load( true );
+			load( 1 );
 		} );
 
 		renderSortUI();
@@ -332,8 +333,8 @@
 			applyFilters();
 		} );
 
-		// ── Clear all filters ────────────────────────────────────────────────────
-		$root.find( '.rwaq-programs__clear' ).on( 'click', function () {
+		// ── Clear all filters (sidebar head and the chips row) ───────────────────
+		$root.on( 'click', '.rwaq-programs__clear', function () {
 			$root.find( '.rwaq-programs__filter-input' ).prop( 'checked', false );
 			applyFilters();
 		} );
@@ -372,7 +373,7 @@
 			state.search = search;
 			renderChips();
 			renderSortUI();
-			load( true );
+			load( 1 );
 		}
 
 		syncFromControls();
@@ -391,10 +392,6 @@
 		}
 
 		return $option.length ? String( $option.val() ) : fallback;
-	}
-
-	function toBool( value ) {
-		return value === true || value === 'true' || value === 1 || value === '1';
 	}
 
 	function errorText( data ) {

@@ -1,55 +1,61 @@
 /**
- * Programs catalog styles.
+ * Programs catalog and program detail styles.
  *
- * Visual design ported from the "البرامج" (programs) listing mockup: purple
- * accent, IBM Plex Sans Arabic, rounded cards, custom checkbox / radio controls,
- * a custom sort dropdown and collapsible filter groups. Structural class names
- * (.rwaq-programs, .rwaq-program-card, …) are the plugin's stable contract shared
- * with programs-catalog.php and programs.js — only the styling changed.
+ * Catalog (Figma "Programs", experience.edly.io 5939:2177): a light-blue
+ * section holding a header (title, subtitle and search) above a two-column
+ * layout — filter sidebar (collapsible organization, featured and price groups
+ * with program counts) beside the results (chips, count + sort, card grid,
+ * page numbers). Same look as the courses catalog (courses.css).
  *
- * The catalog targets Arabic (RTL) pages; layout uses flex/grid so it follows
- * the page direction. A few text alignments assume RTL, matching the mockup.
+ * Detail (Figma "Program Detail", 5939:2627): see PROGRAM DETAIL below.
  *
- * The IBM Plex Sans Arabic webfont is enqueued separately (see
- * programs_register_assets() in programs-catalog.php), not @imported here.
+ * Structural class names are the plugin's stable contract shared with
+ * programs-catalog.php, programs-detail.php and programs.js. The card is also
+ * rendered on the search, instructor and partner pages, so its rules use
+ * literal colours rather than the catalog's custom properties.
+ *
+ * Targets Arabic (RTL) pages but uses logical/flex rules. IBM Plex Sans Arabic
+ * is enqueued globally as 'tutor-sso-programs-font' (see tutor-sso.php).
  */
 
 /* ==========================================================================
-   SHARED COLOR PALETTE
-   Single source of truth for every program surface. Both the catalog
-   (.rwaq-programs) and the detail page (.rwaq-pd) inherit the full set, so a
-   variable defined for one scope resolves in the other and can be used freely
-   across both. Both naming conventions (--rwaq-* and --rwaq-pd-*) are kept so
-   existing selectors in either section keep working. Variables stay scoped to
-   the program roots — nothing leaks onto :root or into the theme.
+   PROGRAMS CATALOG
    ========================================================================== */
-.rwaq-programs,
-.rwaq-pd {
-	/* Catalog palette */
-	--rwaq-primary: #6c98c9;
-	--rwaq-primary-soft: #f6fbff;
-	--rwaq-text: #242424;
-	--rwaq-heading: #242424;
-	--rwaq-carrot: #242424;
-	--rwaq-muted: #616161;
-	--rwaq-placeholder: #9E9E9E;
-	--rwaq-icon: #616161;
-	--rwaq-border: #D1D1D1;
-	--rwaq-divider: #EDEDED;
-	--rwaq-featured: #F2B07F;
-
-	/* Detail-page palette */
-	--rwaq-pd-gray: #424242;
-	--rwaq-pd-purple-dark: #161e2b;
-	--rwaq-pd-orange2: #F2B07F;
-}
 
 .rwaq-programs {
+	--rwaq-primary: #0258ed;
+	--rwaq-primary-soft: #e6eefd;
+	--rwaq-primary-border: #b3cdfa;
+	--rwaq-page-bg: #f5f8fe;
+	--rwaq-text: #252525;
+	--rwaq-heading: #252525;
+	--rwaq-muted: #666;
+	--rwaq-placeholder: #9e9e9e;
+	--rwaq-icon: #666;
+	--rwaq-border: #e7e7e7;
+	--rwaq-divider: #f4f4f4;
+	--rwaq-surface-muted: #f4f4f4;
+	--rwaq-checkbox-border: #bebebe;
+	--rwaq-badge-border: #d3d3d3;
+	--rwaq-shadow: 0 14.44px 32.49px rgba(37, 37, 37, 0.11);
+
 	position: relative;
 	margin: 0 0 2rem;
 	color: var(--rwaq-text);
 	font-family: 'IBM Plex Sans Arabic', sans-serif;
 	-webkit-font-smoothing: antialiased;
+}
+
+/* The catalog page itself. The bare .rwaq-programs root is also put around card
+   grids on other pages (search, partner, instructor) just for the tokens above,
+   so the section band lives on this modifier and does not follow them there. */
+.rwaq-programs--catalog {
+	padding: 32px 0 48px;
+	/* The section's light-blue background runs edge to edge, past the page's
+	   content width, without widening the page (no horizontal scroll). */
+	background: var(--rwaq-page-bg);
+	box-shadow: 0 0 0 100vmax var(--rwaq-page-bg);
+	clip-path: inset(0 -100vmax);
 }
 
 .rwaq-programs *,
@@ -58,15 +64,26 @@
 	box-sizing: border-box;
 }
 
-/* Width-constrained wrapper used by the /programs/ archive template
-   (templates/archive-program.php). Matches the site's Elementor content width. */
-.rwaq-programs-archive {
-	max-width: 1280px;
-	margin-inline: auto;
-	padding: 25px 15px;
+.rwaq-programs__icon {
+	display: block;
+	flex: none;
+	max-width: none;
 }
 
-/* Overlay shown while a search / sort / filter reloads the whole list. */
+/* Width-constrained wrapper used by the /programs/ archive template
+   (templates/archive-program.php). Matches the design's 1232px content width;
+   no vertical padding, so the light-blue section meets the header and footer. */
+.rwaq-programs-archive {
+	max-width: 1264px;
+	margin-inline: auto;
+	padding: 0 16px;
+}
+
+.rwaq-programs-archive .rwaq-programs {
+	margin-bottom: 0;
+}
+
+/* Overlay shown while a search / sort / filter / page change reloads the list. */
 .rwaq-programs__overlay {
 	position: absolute;
 	inset: 0;
@@ -74,7 +91,7 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	background: rgba(255, 255, 255, 0.7);
+	background: rgba(245, 248, 254, 0.7);
 	backdrop-filter: blur(1px);
 }
 
@@ -89,12 +106,20 @@
 	height: 2rem;
 }
 
-/* ---- Header: title + total badge ---- */
+/* ---- Header: title + subtitle, search ---- */
 .rwaq-programs__header {
 	display: flex;
 	align-items: center;
-	gap: 16px;
-	margin-bottom: 22px;
+	justify-content: space-between;
+	gap: 24px;
+	margin-bottom: 64px;
+}
+
+.rwaq-programs__heading {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
 }
 
 .rwaq-programs__title {
@@ -105,31 +130,23 @@
 	color: var(--rwaq-heading);
 }
 
-.rwaq-programs__total-badge {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	background: var(--rwaq-primary-soft);
-	color: var(--rwaq-primary);
-	border-radius: 999px;
-	padding: 6px 14px;
+.rwaq-programs__subtitle {
+	margin: 0;
 	font-size: 14px;
-	line-height: 20px;
-	font-weight: 600;
-	white-space: nowrap;
+	line-height: 22px;
+	font-weight: 400;
+	color: var(--rwaq-muted);
 }
 
-/* ---- Search bar ----
-   The border lives on the <input> itself (so :focus can highlight it); the
-   icon is absolutely positioned over the input's start (right in RTL). */
 .rwaq-programs__searchbar {
 	position: relative;
-	margin-bottom: 34px;
+	flex: 0 1 380px;
+	min-width: 0;
 }
 
 .rwaq-programs__search-icon {
 	position: absolute;
-	inset-inline-start: 20px;
+	inset-inline-end: 16px; /* left in RTL */
 	top: 50%;
 	transform: translateY(-50%);
 	display: inline-flex;
@@ -137,24 +154,22 @@
 	pointer-events: none;
 }
 
-/* Compound selector + input element keep these winning over theme / Elementor
-   input styles. */
 .rwaq-programs input.rwaq-programs__search-input {
 	width: 100%;
-	height: 56px;
+	height: 44px;
 	border: 1px solid var(--rwaq-border);
-	border-radius: 14px;
+	border-radius: 9999px;
 	outline: none;
 	box-shadow: none;
 	background: #fff;
 	font-family: inherit;
-	font-size: 16px;
+	font-size: 14px;
+	line-height: 22px;
 	font-weight: 400;
 	color: var(--rwaq-text);
-	/* Leave room for the absolutely-positioned icon on the start side. */
-	padding-inline-start: 52px;
-	padding-inline-end: 20px;
-	transition: border-color 0.15s, box-shadow 0.15s;
+	padding-inline-start: 20px;
+	padding-inline-end: 48px;
+	transition: border-color 0.15s;
 }
 
 .rwaq-programs input.rwaq-programs__search-input:focus {
@@ -165,7 +180,6 @@
 	color: var(--rwaq-placeholder);
 }
 
-/* Hide the browser's native type="search" clear (×) button and decoration. */
 .rwaq-programs__search-input::-webkit-search-cancel-button,
 .rwaq-programs__search-input::-webkit-search-decoration {
 	-webkit-appearance: none;
@@ -175,21 +189,28 @@
 /* ---- Layout: filter sidebar + results ---- */
 .rwaq-programs__layout {
 	display: flex;
-	gap: 24px;
+	gap: 32px;
 	align-items: flex-start;
 }
 
 .rwaq-programs__sidebar {
 	flex: 0 0 280px;
 	width: 280px;
-	border: 1px solid var(--rwaq-border);
-	border-radius: 10px;
-	padding: 22px 22px 26px;
+	display: flex;
+	flex-direction: column;
+	padding: 20px;
+	background: #fff;
+	border: 1px solid var(--rwaq-divider);
+	border-radius: 12px;
+	box-shadow: var(--rwaq-shadow);
 }
 
 .rwaq-programs__main {
 	flex: 1 1 auto;
 	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
 }
 
 /* Sidebar head */
@@ -197,42 +218,39 @@
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	margin-bottom: 24px;
 }
 
 .rwaq-programs__sidebar-title {
 	display: flex;
 	align-items: center;
-	gap: 9px;
+	gap: 8px;
 	font-size: 16px;
-	line-height: 22px;
+	line-height: 26px;
 	font-weight: 600;
 	color: var(--rwaq-text);
 }
 
-.rwaq-programs__clear {
-	background: none;
-	border: none;
+/* "Clear all", in the sidebar head and at the end of the chips row. Stays
+   transparent on hover / focus (override theme / Elementor button styles). */
+.rwaq-programs .rwaq-programs__clear,
+.rwaq-programs .rwaq-programs__clear:hover,
+.rwaq-programs .rwaq-programs__clear:focus {
+	background: none !important;
+	border: none !important;
+	box-shadow: none !important;
+	color: var(--rwaq-primary) !important;
 	font-family: inherit;
-	color: var(--rwaq-primary);
 	font-size: 14px;
-	line-height: 20px;
+	line-height: 22px;
 	font-weight: 600;
 	cursor: pointer;
 	padding: 0;
 }
 
-/* Keep transparent on hover / focus (override theme / Elementor button styles). */
-.rwaq-programs .rwaq-programs__clear:hover,
-.rwaq-programs .rwaq-programs__clear:focus {
-	background: none;
-	color: var(--rwaq-primary);
-}
-
-/* Filter groups */
+/* ---- Filter groups ---- */
 .rwaq-programs__filter-group {
-	margin-top: 17px;
-	padding-top: 17px;
+	margin-top: 20px;
+	padding-top: 20px;
 	border-top: 1px solid var(--rwaq-divider);
 }
 
@@ -241,9 +259,9 @@
 	align-items: center;
 	justify-content: space-between;
 	margin: 0;
-	font-size: 14px;
+	font-size: 16px;
 	font-weight: 600;
-	line-height: 20px;
+	line-height: 26px;
 	color: var(--rwaq-text);
 	cursor: pointer;
 	user-select: none;
@@ -251,13 +269,12 @@
 
 .rwaq-programs__filter-chevron {
 	display: inline-flex;
-	color: var(--rwaq-carrot);
 	transition: transform 0.18s ease;
 }
 
-/* Collapsed state: hide options + the "show more" toggle, flip the chevron. */
-.rwaq-programs__filter-group.is-collapsed .rwaq-programs__filter-options,
-.rwaq-programs__filter-group.is-collapsed .rwaq-programs__show-more {
+/* Collapsed state: hide the options and "show more", flip the chevron. */
+.rwaq-programs__filter-group.is-collapsed .rwaq-programs__show-more,
+.rwaq-programs__filter-group.is-collapsed .rwaq-programs__filter-options {
 	display: none;
 }
 
@@ -268,14 +285,15 @@
 .rwaq-programs__filter-options {
 	display: flex;
 	flex-direction: column;
-	gap: 14px;
-	margin-top: 14px;
+	gap: 16px;
+	margin-top: 16px;
 }
 
 .rwaq-programs__filter-option {
 	display: flex;
 	align-items: center;
-	gap: 11px;
+	gap: 6px;
+	min-height: 28px;
 	font-size: 14px;
 	font-weight: 400;
 	line-height: 22px;
@@ -298,7 +316,7 @@
 	pointer-events: none;
 }
 
-/* Custom checkbox / radio box */
+/* Custom checkbox box */
 .rwaq-programs__filter-box {
 	display: inline-flex;
 	align-items: center;
@@ -306,60 +324,46 @@
 	flex: 0 0 auto;
 	width: 20px;
 	height: 20px;
-	border: 1.5px solid var(--rwaq-border);
+	margin-inline-end: 6px; /* 12px from the label, as in the design */
+	border: 1.5px solid var(--rwaq-checkbox-border);
 	border-radius: 6px;
 	background: #fff;
 	transition: background 0.12s, border-color 0.12s;
 }
 
-.rwaq-programs__filter-box svg {
+.rwaq-programs__filter-box .rwaq-programs__icon {
 	opacity: 0;
 }
 
-.rwaq-programs__filter-input:checked+.rwaq-programs__filter-box {
-	background: var(--rwaq-primary);
-	border-color: var(--rwaq-primary);
+.rwaq-programs__filter-input:checked + .rwaq-programs__filter-box {
+	background: var(--rwaq-text);
+	border-color: var(--rwaq-text);
 }
 
-.rwaq-programs__filter-input:checked+.rwaq-programs__filter-box svg {
+.rwaq-programs__filter-input:checked + .rwaq-programs__filter-box .rwaq-programs__icon {
 	opacity: 1;
+}
+
+.rwaq-programs__filter-input:checked ~ .rwaq-programs__filter-label {
+	font-weight: 600;
 }
 
 /* Focus ring on the custom box when the hidden input is focused via keyboard. */
-.rwaq-programs__filter-input:focus-visible+.rwaq-programs__filter-box {
-	box-shadow: 0 0 0 3px rgba(108, 152, 201, 0.25);
-}
-
-/* Radio variant */
-.rwaq-programs__filter-box--radio {
-	border-radius: 50%;
-}
-
-.rwaq-programs__filter-box--radio::after {
-	content: "";
-	width: 10px;
-	height: 10px;
-	border-radius: 50%;
-	background: var(--rwaq-primary);
-	opacity: 0;
-	transition: opacity 0.12s;
-}
-
-.rwaq-programs__filter-input:checked+.rwaq-programs__filter-box--radio {
-	background: #fff;
-	border-color: var(--rwaq-primary);
-}
-
-.rwaq-programs__filter-input:checked+.rwaq-programs__filter-box--radio::after {
-	opacity: 1;
+.rwaq-programs__filter-input:focus-visible + .rwaq-programs__filter-box {
+	box-shadow: 0 0 0 3px rgba(2, 88, 237, 0.25);
 }
 
 .rwaq-programs__filter-label {
 	flex: 1 1 auto;
+	min-width: 0;
 }
 
+/* Per-option program count from the filters API, as a grey pill. */
 .rwaq-programs__filter-count {
 	flex: 0 0 auto;
+	padding: 4px 8px;
+	border-radius: 9999px;
+	background: var(--rwaq-surface-muted);
 	color: var(--rwaq-muted);
 	font-size: 12px;
 	line-height: 16px;
@@ -367,67 +371,57 @@
 	font-variant-numeric: tabular-nums;
 }
 
-.rwaq-programs__show-more {
-	margin-top: 14px;
-	background: none;
-	border: none;
-	font-family: inherit;
-	color: var(--rwaq-primary);
-	font-size: 14px;
-	font-weight: 600;
-	line-height: 20px;
-	cursor: pointer;
-	padding: 0;
-}
-
-/* Keep transparent on hover / focus (override theme / Elementor button styles). */
+/* "عرض N المزيد" / "عرض أقل" under the organizations. Stays transparent on
+   hover / focus (override theme / Elementor button styles). */
+.rwaq-programs .rwaq-programs__show-more,
 .rwaq-programs .rwaq-programs__show-more:hover,
 .rwaq-programs .rwaq-programs__show-more:focus {
-	background: none;
-	color: var(--rwaq-primary);
+	margin-top: 16px;
+	padding: 0;
+	background: none !important;
+	border: none !important;
+	box-shadow: none !important;
+	color: var(--rwaq-primary) !important;
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 22px;
+	cursor: pointer;
 }
 
-/* ---- Active filter chips ---- */
+/* ---- Active filter chips (+ "clear all") ---- */
 .rwaq-programs__chips {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 12px;
-	margin-bottom: 4px;
-	min-height: 32px;
+	align-items: center;
+	gap: 8px;
 }
 
 .rwaq-programs__chips:empty {
 	display: none;
 }
 
-.rwaq-programs__chip {
+.rwaq-programs .rwaq-programs__chip,
+.rwaq-programs .rwaq-programs__chip:hover,
+.rwaq-programs .rwaq-programs__chip:focus {
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
-	height: 32px;
-	padding: 0 12px;
-	background: #fff;
-	border: 1px solid var(--rwaq-border);
-	border-radius: 8px;
+	padding: 6px 12px;
+	background: var(--rwaq-primary-soft) !important;
+	border: none !important;
+	box-shadow: none !important;
+	border-radius: 9999px;
 	font-family: inherit;
 	font-size: 12px;
 	font-weight: 600;
-	line-height: 20px;
-	color: var(--rwaq-muted);
+	line-height: 16px;
+	color: var(--rwaq-text) !important;
 	cursor: pointer;
-}
-
-/* Keep the same background on hover (override theme / Elementor button hover). */
-.rwaq-programs .rwaq-programs__chip:hover,
-.rwaq-programs .rwaq-programs__chip:focus {
-	background: #fff;
-	color: var(--rwaq-muted);
-	border-color: var(--rwaq-border);
 }
 
 .rwaq-programs__chip-x {
 	display: inline-flex;
-	color: #6b7280;
 	line-height: 1;
 }
 
@@ -437,48 +431,41 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 1rem;
-	margin: 20px 0 24px;
 	flex-wrap: wrap;
 }
 
 .rwaq-programs__result-count {
 	font-size: 14px;
-	font-weight: 600;
-	line-height: 20px;
-	color: var(--rwaq-text);
+	font-weight: 400;
+	line-height: 22px;
+	color: var(--rwaq-muted);
 }
 
 /* ---- Sort control (custom dropdown backed by a hidden native <select>) ---- */
 .rwaq-programs__sort {
 	position: relative;
+	flex: 0 0 auto;
 }
 
-.rwaq-programs__sort-select {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	opacity: 0;
-	pointer-events: none;
-}
-
-.rwaq-programs__sort-trigger {
-	display: inline-flex;
-	align-items: center;
-	gap: 10px;
-	border: 1px solid var(--rwaq-border);
-	border-radius: 12px;
-	padding: 10px 16px;
-	background: #fff;
-	font-family: inherit;
-	font-size: 14px;
-	cursor: pointer;
-}
-
-/* Keep the same background on hover (override theme / Elementor button hover). */
+.rwaq-programs .rwaq-programs__sort-trigger,
 .rwaq-programs .rwaq-programs__sort-trigger:hover,
 .rwaq-programs .rwaq-programs__sort-trigger:focus {
-	background: #fff;
-	color: inherit;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	height: 42px;
+	border: 1px solid var(--rwaq-border) !important;
+	box-shadow: var(--rwaq-shadow) !important;
+	border-radius: 9999px;
+	padding-block: 4px;
+	padding-inline-start: 16px;
+	padding-inline-end: 4px;
+	background: #fff !important;
+	color: inherit !important;
+	font-family: inherit;
+	font-size: 14px;
+	line-height: 22px;
+	cursor: pointer;
 }
 
 .rwaq-programs__sort-caption {
@@ -487,32 +474,50 @@
 }
 
 .rwaq-programs__sort-value {
-	min-width: 92px;
+	text-align: start;
 	font-weight: 600;
 	color: var(--rwaq-text);
-	text-align: right;
+	white-space: nowrap;
 }
 
+/* Chevron in a grey circle at the trigger's end. */
 .rwaq-programs__sort-chevron {
 	display: inline-flex;
-	color: #242424;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border-radius: 9999px;
+	background: var(--rwaq-surface-muted);
+}
+
+.rwaq-programs__sort-chevron .rwaq-programs__icon {
 	transition: transform 0.15s;
 }
 
-.rwaq-programs__sort.is-open .rwaq-programs__sort-chevron {
+.rwaq-programs__sort.is-open .rwaq-programs__sort-chevron .rwaq-programs__icon {
 	transform: rotate(180deg);
+}
+
+/* Hidden native <select> — the source of truth behind the custom sort UI. */
+.rwaq-programs__sort-select {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	opacity: 0;
+	pointer-events: none;
 }
 
 .rwaq-programs__sort-menu {
 	position: absolute;
 	top: calc(100% + 8px);
-	inset-inline-start: 0;
-	width: 240px;
+	inset-inline-end: 0;
+	width: 220px;
 	max-width: 80vw;
 	background: #fff;
-	border: 1px solid #e5e5e5;
+	border: 1px solid var(--rwaq-divider);
 	border-radius: 12px;
-	box-shadow: 0 12px 28px rgba(16, 24, 40, 0.14);
+	box-shadow: var(--rwaq-shadow);
 	padding: 8px;
 	z-index: 20;
 	display: none;
@@ -523,49 +528,58 @@
 }
 
 .rwaq-programs__sort-option {
-	padding: 10px 14px;
+	padding: 8px 12px;
 	border-radius: 8px;
-	font-size: 15px;
+	font-size: 14px;
+	line-height: 22px;
 	color: var(--rwaq-text);
-	text-align: right;
+	text-align: start;
 	cursor: pointer;
 }
 
 .rwaq-programs__sort-option:hover {
-	background: #f4f4f6;
+	background: var(--rwaq-page-bg);
 }
 
 .rwaq-programs__sort-option.is-selected {
-	font-weight: 700;
-	background: #f4f4f6;
+	font-weight: 600;
+	background: var(--rwaq-primary-soft);
 }
 
 /* ---- Cards grid (flexbox: N per row, wrapping) ---- */
 .rwaq-programs__grid {
-	--rwaq-programs-gap: 15px;
+	--rwaq-programs-gap: 20px;
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--rwaq-programs-gap);
 }
 
+.rwaq-programs__grid:empty {
+	display: none;
+}
+
 /* ---- Card ---- */
 .rwaq-program-card {
-	/* N columns per row (from the shortcode's `columns` attribute, default 3),
-	   accounting for the gaps between them. */
-	flex: 0 0 calc((100% - (var(--rwaq-programs-columns, 3) - 1) * var(--rwaq-programs-gap, 15px)) / var(--rwaq-programs-columns, 3));
+	flex: 0 0 calc(
+		(100% - (var(--rwaq-programs-columns, 3) - 1) * var(--rwaq-programs-gap, 20px))
+		/ var(--rwaq-programs-columns, 3)
+	);
 	min-width: 0;
 	display: flex;
 	flex-direction: column;
-	border: 1px solid var(--rwaq-border);
-	border-radius: 10px;
-	padding: 16px;
+	gap: 12px;
+	overflow: hidden;
+	border: 1px solid #f4f4f4;
+	border-radius: 12px;
 	background: #fff;
-	box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+	box-shadow: 0 14.44px 32.49px rgba(37, 37, 37, 0.11);
+	color: #252525;
+	font-family: 'IBM Plex Sans Arabic', sans-serif;
 	transition: box-shadow 0.15s ease, transform 0.15s ease;
 }
 
 .rwaq-program-card:hover {
-	box-shadow: 0 8px 22px rgba(16, 24, 40, 0.1);
+	box-shadow: 0 18px 40px rgba(37, 37, 37, 0.16);
 	transform: translateY(-2px);
 }
 
@@ -574,28 +588,16 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	height: 145px;
-	border-radius: 12px;
+	flex: none;
+	height: 190px;
 	overflow: hidden;
+	background: #f4f4f4;
 	color: #b6bccb;
 }
 
-/* Discount badge (Figma 10400:11124), pinned to the thumbnail's corner. */
-.rwaq-program-card__discount {
-	position: absolute;
-	top: 8px;
-	inset-inline-end: 8px;
-	padding: 2px 5px;
-	border-radius: 4px;
-	background: #ca0003;
-	color: #fff;
-	font-size: 10px;
-	font-weight: 600;
-	line-height: 14px;
-	white-space: nowrap;
-}
-
 .rwaq-program-card__image {
+	position: absolute;
+	inset: 0;
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
@@ -606,139 +608,106 @@
 	display: inline-flex;
 }
 
+/* Discount badge, pinned to the thumbnail's other corner. */
+.rwaq-program-card__discount {
+	position: absolute;
+	top: 12px;
+	inset-inline-end: 12px;
+	padding: 2px 6px;
+	border-radius: 9999px;
+	background: #ca0003;
+	color: #fff;
+	font-size: 10px;
+	font-weight: 600;
+	line-height: 14px;
+	white-space: nowrap;
+}
+
 .rwaq-program-card__body {
 	display: flex;
 	flex-direction: column;
 	flex: 1;
-	padding: 0;
-}
-
-/* Organization row */
-.rwaq-program-card__org {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	margin-top: 16px;
-}
-
-.rwaq-program-card__logo {
-	display: inline-flex;
-	align-items: center;
-	flex-shrink: 0;
-}
-
-.rwaq-program-card__org-logo {
-	height: 22px;
-	width: auto;
-	max-width: 90px;
-	object-fit: contain;
-}
-
-.rwaq-program-card__org-name {
-	font-size: 14px;
-	font-weight: 600;
-	color: #5b6472;
+	gap: 12px;
+	padding: 0 16px;
 }
 
 .rwaq-program-card__title {
-	margin: 12px 0 0;
-	font-size: 16px;
+	margin: 0;
+	font-size: 14px;
 	font-weight: 600;
 	line-height: 22px;
-	color: var(--rwaq-heading);
+	color: #252525;
 }
 
 .rwaq-program-card__title a {
 	color: inherit;
 	text-decoration: none;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
 }
 
 .rwaq-program-card__title a:hover {
-	color: var(--rwaq-primary);
+	color: #0258ed;
 }
 
-/* Meta list */
-.rwaq-program-card__meta {
-	list-style: none;
-	margin: 16px 0 0;
-	padding: 0;
-	display: flex;
-	flex-direction: column;
-	gap: 11px;
-}
-
-.rwaq-program-card__meta:empty {
-	display: none;
-}
-
-.rwaq-program-card__meta-item {
-	display: flex;
-	align-items: center;
-	gap: 9px;
-	font-size: 12px;
-	font-weight: 400;
-	line-height: 16px;
-	color: var(--rwaq-muted);
-}
-
-.rwaq-program-card__meta-item .rwaq-icon {
-	flex: 0 0 auto;
-	color: var(--rwaq-placeholder);
-}
-
-/* Footer badges */
+/* Badges row (organization, featured). */
 .rwaq-program-card__badges {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 10px;
-	margin-top: 18px;
+	gap: 8px;
 }
 
-.rwaq-program-card__type {
-	border: 1px solid var(--rwaq-border);
-	border-radius: 9px;
-	padding: 7px 16px;
+.rwaq-program-card__org {
+	max-width: 100%;
+	border: 1px solid #d3d3d3;
+	border-radius: 9999px;
+	padding: 4px 12px;
+	background: #fff;
+	color: #252525;
 	font-size: 12px;
 	font-weight: 600;
-	line-height: 20px;
-	color: var(--rwaq-text);
-	background: #fff;
+	line-height: 16px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 .rwaq-program-card__featured {
-	border: none;
-	border-radius: 9px;
-	padding: 7px 16px;
+	border: 1px solid #fce0b8;
+	border-radius: 9999px;
+	padding: 4px 12px;
+	background: #fdebd0;
+	color: #252525;
 	font-size: 12px;
 	font-weight: 600;
-	line-height: 20px;
-	color: var(--rwaq-text);
-	background: var(--rwaq-featured);
+	line-height: 16px;
+	white-space: nowrap;
 }
 
-/* Price line, same rule as the courses catalog (courses.css) — "مجاني" in
-   green, otherwise the WooCommerce-formatted price, sale struck-through-regular
-   when there's a genuine discount. */
+/* Price line, under the badges. */
 .rwaq-program-card__price {
 	display: flex;
 	align-items: baseline;
 	gap: 8px;
-	margin: 12px 0 0;
-	text-align: right;
+	margin: 0;
+	text-align: start;
 	font-size: 14px;
 	font-weight: 500;
-	line-height: 20px;
-	color: var(--rwaq-heading);
+	line-height: 22px;
+	color: #252525;
 }
 
 .rwaq-program-card__price--free {
 	color: #2e7d32;
 }
 
-/* Subscription content has no price — "ضمن الاشتراك" in the brand colour,
-   set apart from both a price and the green "مجاني". */
+/* Subscription content has no price — the label in the brand
+   colour, set apart from both a price and the green "مجاني". */
 .rwaq-program-card__price--subscription {
-	color: #6c98c9;
+	color: #0258ed;
 	font-weight: 600;
 }
 
@@ -747,7 +716,7 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
-	color: #565199;
+	color: #0258ed;
 	font-weight: 600;
 }
 
@@ -757,26 +726,105 @@
 
 .rwaq-program-card__price-now {
 	font-weight: 600;
-	color: var(--rwaq-heading);
+	color: #252525;
 }
 
 .rwaq-program-card__price-was {
 	font-weight: 400;
-	color: var(--rwaq-muted);
+	color: #666;
 	text-decoration: line-through;
 }
 
-/* ---- AJAX loader (append spinner on scroll) ---- */
-.rwaq-programs__loader {
+/* Footer: course count (start side) and start date (end side). */
+.rwaq-program-card__footer {
 	display: flex;
-	justify-content: center;
-	padding: 1.5rem 0;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 12px 16px 16px;
+	border-top: 1px solid #f4f4f4;
 }
 
-.rwaq-programs__loader[hidden] {
+.rwaq-program-card__meta-item {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 16px;
+	color: #666;
+}
+
+.rwaq-program-card__date {
+	flex: none;
+	margin-inline-start: auto;
+}
+
+.rwaq-program-card__meta-text {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* ---- Pagination ---- */
+.rwaq-programs__pagination-wrap:empty {
 	display: none;
 }
 
+.rwaq-programs__pagination {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding-top: 16px;
+}
+
+.rwaq-programs .rwaq-programs__page,
+.rwaq-programs .rwaq-programs__page:hover,
+.rwaq-programs .rwaq-programs__page:focus {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	border: 1px solid var(--rwaq-divider) !important;
+	border-radius: 9999px;
+	background: #fff !important;
+	box-shadow: none !important;
+	filter: drop-shadow(0 14.44px 16.245px rgba(37, 37, 37, 0.11));
+	color: var(--rwaq-text) !important;
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 22px;
+	cursor: pointer;
+}
+
+.rwaq-programs button.rwaq-programs__page:hover {
+	border-color: var(--rwaq-border) !important;
+}
+
+.rwaq-programs .rwaq-programs__page.is-current {
+	border-color: var(--rwaq-text) !important;
+	background: var(--rwaq-text) !important;
+	color: #fff !important;
+	font-weight: 600;
+	cursor: default;
+}
+
+.rwaq-programs .rwaq-programs__page--gap {
+	cursor: default;
+}
+
+.rwaq-programs .rwaq-programs__page:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+/* ---- AJAX spinner ---- */
 .rwaq-programs__spinner {
 	width: 2rem;
 	height: 2rem;
@@ -796,44 +844,36 @@
 	}
 }
 
-/* Sentinel is a zero-height scroll trigger; keep it out of the layout. */
-.rwaq-programs__sentinel {
-	height: 1px;
-}
-
-/* Status message (no results) */
 .rwaq-programs__status {
 	text-align: center;
-	color: #52525b;
-	font-size: 0.95rem;
-	margin-top: 1rem;
+	color: var(--rwaq-muted);
+	font-size: 14px;
+	line-height: 22px;
 }
 
 .rwaq-programs__status:empty {
 	display: none;
 }
 
-/* States */
-.rwaq-programs--empty,
-.rwaq-programs--error {
-	padding: 1.5rem;
-	border: 1px dashed #d4d4d8;
-	border-radius: 8px;
-	text-align: center;
-	color: #52525b;
+/* ---- Responsive ---- */
+@media (max-width: 1024px) {
+	.rwaq-program-card {
+		flex: 0 0 calc((100% - var(--rwaq-programs-gap, 20px)) / 2);
+	}
 }
 
-.rwaq-programs--error {
-	border-color: #fca5a5;
-	color: #b91c1c;
-}
-
-/* ============================================================
-   Responsive
-   ============================================================ */
-
-/* Tablet: stack the filters panel above the results. */
+/* Tablet: stack the header and the filter sidebar above the results. */
 @media (max-width: 900px) {
+	.rwaq-programs__header {
+		flex-direction: column;
+		align-items: stretch;
+		margin-bottom: 32px;
+	}
+
+	.rwaq-programs__searchbar {
+		flex-basis: auto;
+	}
+
 	.rwaq-programs__layout {
 		flex-direction: column;
 		gap: 24px;
@@ -845,22 +885,14 @@
 	}
 }
 
-/* Small screens: one card per row (full width). */
-@media (max-width: 767px) {
-	.rwaq-program-card {
-		flex: 0 0 100%;
-	}
-}
-
-/* Landscape phone / small tablet. */
 @media (max-width: 680px) {
-	.rwaq-programs__header {
-		flex-wrap: wrap;
-		gap: 12px;
+	.rwaq-programs--catalog {
+		padding: 24px 0 32px;
 	}
 
 	.rwaq-programs__title {
 		font-size: 26px;
+		line-height: 34px;
 	}
 
 	.rwaq-programs__controls {
@@ -873,13 +905,11 @@
 		width: 100%;
 	}
 
-	.rwaq-programs__sort-trigger {
+	.rwaq-programs .rwaq-programs__sort-trigger {
 		width: 100%;
-		justify-content: flex-start;
 	}
 
 	.rwaq-programs__sort-value {
-		min-width: 0;
 		flex: 1;
 	}
 
@@ -887,50 +917,48 @@
 		width: 100%;
 		max-width: none;
 	}
-}
 
-/* Phone. */
-@media (max-width: 460px) {
-	.rwaq-programs__search-icon {
-		inset-inline-start: 14px;
-	}
-
-	.rwaq-programs input.rwaq-programs__search-input {
-		padding-inline-start: 44px;
-		padding-inline-end: 14px;
-	}
-
-	.rwaq-programs__sidebar {
-		padding: 18px 16px 22px;
-	}
-
-	.rwaq-program-card__title {
-		font-size: 17px;
+	.rwaq-program-card {
+		flex: 0 0 100%;
 	}
 }
 
 /* ==========================================================================
-   PROGRAM DETAIL — BEGIN
-   Styles for the single-program view ([rwaq_program_detail], see
-   includes/programs/programs-detail.php). Enqueued by the shortcode. Adapted
-   from the program-page design; every selector is prefixed .rwaq-pd* and the
-   custom properties are scoped to the program roots (see SHARED COLOR PALETTE
-   near the top), so nothing (variables, resets, generic class names) leaks into
-   the theme. Colors are shared with the catalog — this scope only adds layout
-   vars (--rwaq-pd-pad / --rwaq-pd-max). RTL layout — the shortcode sets
-   dir="rtl" on the root, so the flex rows mirror automatically.
+   PROGRAM DETAIL
+   The single-program view ([rwaq_program_detail], programs-detail.php),
+   Figma "Program Detail" (experience.edly.io 5939:2627): a light-blue page
+   with a breadcrumb, then a 784px main column (video, tags, title, provider,
+   عن البرنامج and course-list panels, certificate banner) beside the 400px
+   enroll card. Every selector is prefixed .rwaq-pd so nothing leaks into the
+   theme. The root sets dir="rtl", so the flex rows mirror automatically.
    ========================================================================== */
 
 .rwaq-pd {
-	/* Colors live in the shared palette above; only layout vars are scoped here. */
-	--rwaq-pd-pad: 40px;
-	--rwaq-pd-max: 1232px;
+	--rwaq-primary: #0258ed;          /* secondary/blue/l1 */
+	--rwaq-primary-soft: #e6eefd;     /* secondary/blue/l5 */
+	--rwaq-page-bg: #f5f8fe;          /* secondary/blue/l6 */
+	--rwaq-cta: #dd1f25;              /* primary/red/l1 */
+	--rwaq-cta-hover: #c41a20;
+	--rwaq-text: #252525;             /* secondary/grey/l1 */
+	--rwaq-muted: #666;               /* secondary/grey/l2 */
+	--rwaq-border: #f4f4f4;           /* secondary/grey/l6 */
+	--rwaq-surface: #fff;
+	--rwaq-shadow: 0 14.44px 32.49px rgba(37, 37, 37, 0.11);
 
-	margin: 0 0 2rem;
+	/* The design's 1232px content column; the gutter is added on top so the
+	   columns keep their designed width at full width. */
+	--rwaq-pd-wide: 1232px;
+	--rwaq-pd-gutter: 16px;
+
+	position: relative;
 	color: var(--rwaq-text);
 	font-family: 'IBM Plex Sans Arabic', sans-serif;
 	-webkit-font-smoothing: antialiased;
-	line-height: 1.6;
+	/* The light-blue page background runs edge to edge without widening the
+	   page (no horizontal scroll). */
+	background: var(--rwaq-page-bg);
+	box-shadow: 0 0 0 100vmax var(--rwaq-page-bg);
+	clip-path: inset(0 -100vmax);
 }
 
 .rwaq-pd *,
@@ -939,28 +967,285 @@
 	box-sizing: border-box;
 }
 
-.rwaq-pd a {
-	color: var(--rwaq-primary);
-	text-decoration: none;
-}
-
-.rwaq-pd a:hover {
-	color: var(--rwaq-pd-purple-dark);
-}
-
 .rwaq-pd img {
-	display: block;
 	max-width: 100%;
 }
 
-/* Safety net: embeds (esp. iframes) never exceed their container. Without this
-   a YouTube iframe in the WYSIWYG overview keeps its width="560" attribute and
-   forces a horizontal scrollbar on phones. */
+/* Safety net: embeds never exceed their container (a YouTube iframe in the
+   overview keeps its width="560" attribute otherwise). */
 .rwaq-pd iframe,
 .rwaq-pd video,
 .rwaq-pd embed,
 .rwaq-pd object {
 	max-width: 100%;
+}
+
+/* ---- Template wrapper ----
+   Lifts the theme's content-width cap on the plugin's own template element so
+   the 1232px column survives a narrow theme. */
+main.rwaq-program-single,
+.rwaq-program-single {
+	max-width: none !important;
+	width: auto !important;
+	margin-inline: 0 !important;
+	padding-inline: 0 !important;
+	overflow-x: clip;
+}
+
+.rwaq-pd__inner {
+	max-width: calc(var(--rwaq-pd-wide) + var(--rwaq-pd-gutter) * 2);
+	margin-inline: auto;
+	padding-inline: var(--rwaq-pd-gutter);
+}
+
+/* ---- Breadcrumb ---- */
+.rwaq-pd__breadcrumb {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+	padding-block: 16px;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 16px;
+}
+
+.rwaq-pd .rwaq-pd__crumb,
+.rwaq-pd a.rwaq-pd__crumb:hover {
+	color: var(--rwaq-muted);
+	text-decoration: none;
+}
+
+.rwaq-pd a.rwaq-pd__crumb:hover {
+	color: var(--rwaq-primary);
+}
+
+.rwaq-pd .rwaq-pd__crumb--current {
+	max-width: 60ch;
+	overflow: hidden;
+	color: var(--rwaq-text);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.rwaq-pd__crumb-sep {
+	display: inline-flex;
+}
+
+.rwaq-pd__crumb-sep img {
+	display: block;
+}
+
+/* ---- Layout ----
+   784px main column on the right (RTL: first in source), 400px rail on the
+   left, 48px apart. */
+.rwaq-pd__layout {
+	display: flex;
+	align-items: flex-start;
+	gap: 48px;
+	padding-block: 24px 64px;
+}
+
+.rwaq-pd__main {
+	flex: 1 1 784px;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+}
+
+.rwaq-pd__rail {
+	flex: 0 0 400px;
+	max-width: 400px;
+}
+
+/* ---- Intro video ---- */
+.rwaq-pd__video {
+	position: relative;
+	aspect-ratio: 16 / 9;
+	border-radius: 16px;
+	overflow: hidden;
+	background: #000;
+	box-shadow: var(--rwaq-shadow);
+}
+
+.rwaq-pd__video iframe {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	border: 0;
+	display: block;
+}
+
+/* ---- Header block: tags, title + description, provider ---- */
+.rwaq-pd__header {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 24px;
+}
+
+.rwaq-pd__tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.rwaq-pd__tag {
+	padding: 6px 12px;
+	border-radius: 6px;
+	background: var(--rwaq-primary-soft);
+	color: var(--rwaq-primary);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 16px;
+}
+
+.rwaq-pd__tag--featured {
+	border: 1px solid #fce0b8;       /* secondary/orange/l4 */
+	background: #fdebd0;             /* secondary/orange/l5 */
+	color: var(--rwaq-text);
+}
+
+.rwaq-pd__intro {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	width: 100%;
+}
+
+.rwaq-pd__title {
+	margin: 0;
+	color: var(--rwaq-text);
+	font-size: 32px;
+	font-weight: 600;
+	line-height: 40px;
+}
+
+.rwaq-pd__lead {
+	margin: 0;
+	color: var(--rwaq-muted);
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 22px;
+}
+
+/* Provider: "presented by" text, then the logo tile (left of it in RTL). */
+.rwaq-pd__provider {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+
+.rwaq-pd__provider-text {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 4px;
+}
+
+.rwaq-pd__provider-label {
+	color: var(--rwaq-muted);
+	font-size: 12px;
+	line-height: 16px;
+}
+
+.rwaq-pd__provider-name {
+	color: var(--rwaq-primary);
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 26px;
+}
+
+.rwaq-pd__provider-logo {
+	order: 2;
+	display: flex;
+	align-items: center;
+	padding: 12px 20px;
+	border: 1px solid var(--rwaq-border);
+	border-radius: 12px;
+	background: var(--rwaq-surface);
+	box-shadow: var(--rwaq-shadow);
+}
+
+.rwaq-pd__provider-logo img {
+	display: block;
+	max-height: 26px;
+	width: auto;
+	object-fit: contain;
+}
+
+/* ---- Panels ---- */
+.rwaq-pd__panel {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	padding: 32px;
+	border: 1px solid var(--rwaq-border);
+	border-radius: 16px;
+	background: var(--rwaq-surface);
+	box-shadow: var(--rwaq-shadow);
+}
+
+.rwaq-pd__section-title {
+	margin: 0;
+	color: var(--rwaq-text);
+	font-size: 24px;
+	font-weight: 600;
+	line-height: 32px;
+}
+
+.rwaq-pd__prose {
+	color: var(--rwaq-muted);
+	font-size: 14px;
+	line-height: 22px;
+}
+
+.rwaq-pd__prose > *:first-child {
+	margin-top: 0;
+}
+
+.rwaq-pd__prose > *:last-child {
+	margin-bottom: 0;
+}
+
+.rwaq-pd__prose p {
+	margin: 0 0 24px;
+}
+
+.rwaq-pd__prose ul,
+.rwaq-pd__prose ol {
+	margin: 0 0 24px;
+	padding-inline-start: 22px;
+}
+
+.rwaq-pd__prose li {
+	margin-bottom: 16px;
+}
+
+.rwaq-pd__prose ul li::marker {
+	color: #4e8af2;
+}
+
+.rwaq-pd__prose h1,
+.rwaq-pd__prose h2,
+.rwaq-pd__prose h3,
+.rwaq-pd__prose h4 {
+	margin: 24px 0 12px;
+	color: var(--rwaq-text);
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 26px;
+}
+
+.rwaq-pd__prose a {
+	color: var(--rwaq-primary);
+}
+
+.rwaq-pd__prose img {
+	height: auto;
+	border-radius: 8px;
 }
 
 /* Embedded videos inside the overview prose: full-width, responsive 16:9. */
@@ -973,710 +1258,399 @@
 	border-radius: 12px;
 }
 
-/* Breadcrumb bar — full-width white background, content in the 1232 container */
-.rwaq-pd__breadcrumb-bar {
-	background: #fff;
-	color: #616161;
-	font-size: 12px;
-	line-height: 16px;
-	padding: 12px 0;
-}
-
-.rwaq-pd__breadcrumb {
-	max-width: var(--rwaq-pd-max);
-	margin: 0 auto;
-	padding: 0;
+/* ---- Course list: number, title + lessons, "عرض التفاصيل" ---- */
+.rwaq-pd__courses {
 	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 8px;
-	color: #616161;
-}
-
-.rwaq-pd__breadcrumb a {
-	color: #6c98c9;
-}
-
-.rwaq-pd__breadcrumb a:hover {
-	color: #5a86b8;
-}
-
-.rwaq-pd__sep {
-	color: #9a9aa0;
-	font-size: 11px;
-}
-
-.rwaq-pd__current {
-	color: #616161;
-}
-
-/* Header bar + tabs — full-width dark background + sticky, content centered */
-.rwaq-pd__header-bar {
-	background: #161e2b;
-	color: #fff;
-	border-top: 1px solid #161e2b;
-	position: sticky;
-	top: 0;
-	z-index: 6;
-}
-
-.rwaq-pd__header-inner {
-	max-width: var(--rwaq-pd-max);
-	margin: 0 auto;
-	padding: 0;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 24px;
-	flex-wrap: wrap;
-}
-
-.rwaq-pd__header-title {
+	flex-direction: column;
+	gap: 16px;
 	margin: 0;
-	padding: 18px 0;
-	font-size: 16px;
-	font-weight: 600;
-	line-height: 22px;
-	/* Truncate the title to keep the sticky bar single-line. */
-	max-width: 280px;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-.rwaq-pd__tabs {
-	display: flex;
-	gap: 34px;
-}
-
-/* Scoped under .rwaq-pd__tabs so the color beats the generic `.rwaq-pd a`
-   rule (the tabs are links). */
-.rwaq-pd__tabs .rwaq-pd__tab {
-	position: relative;
-	padding: 24px 10px;
-	font-size: 14px;
-	line-height: 20px;
-	color: #fff;
-}
-
-.rwaq-pd__tabs .rwaq-pd__tab:hover {
-	color: #fff;
-}
-
-.rwaq-pd__tabs .rwaq-pd__tab--active {
-	font-weight: 600;
-}
-
-.rwaq-pd__tab--active::after {
-	content: "";
-	position: absolute;
-	left: 0;
-	right: 0;
-	bottom: 0;
-	height: 3px;
-	background: #fff;
-	border-radius: 3px 3px 0 0;
-}
-
-/* Layout: content + sticky sidebar — centered in the 1232 container */
-.rwaq-pd__layout {
-	max-width: var(--rwaq-pd-max);
-	margin: 0 auto;
-	display: flex;
-	gap: 64px;
-	align-items: flex-start;
 	padding: 0;
+	list-style: none;
 }
 
-.rwaq-pd__content {
-	flex: 1;
-	min-width: 0;
-	margin-top: 48px;
-}
-
-.rwaq-pd__sidebar {
-	width: 372px;
-	flex-shrink: 0;
-	position: sticky;
-	/* Clear the sticky header bar (~68px) plus a small gap, so the card doesn't
-	   tuck under it when stuck. */
-	top: 88px;
-	margin-top: 48px;
-}
-
-/* Hero — inline promo video (YouTube iframe) or fallback card image */
-.rwaq-pd__hero {
-	position: relative;
-	aspect-ratio: 720 / 320;
-	border-radius: 16px;
-	overflow: hidden;
-	margin-bottom: 32px;
-	background: linear-gradient(135deg, #2a3446 0%, #161e2b 60%, #1f2938 100%);
-}
-
-.rwaq-pd__hero-img {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-}
-
-.rwaq-pd__hero-video {
-	position: absolute;
-	inset: 0;
-	width: 100%;
-	height: 100%;
-	border: 0;
-}
-
-/* Badges */
-.rwaq-pd__badges {
+.rwaq-pd__course {
 	display: flex;
 	align-items: center;
-	flex-wrap: wrap;
-	gap: 12px;
-	margin-bottom: 20px;
-}
-
-.rwaq-pd__badge-featured {
-	background-color: var(--rwaq-pd-orange2);
-	color: var(--rwaq-text);
-	font-size: 12px;
-	font-weight: 600;
-	padding: 6px 14px;
-	border-radius: 8px;
-	border: 1 px solid var(--rwaq-pd-orange2);
-}
-
-.rwaq-pd__badge-level {
-	background: #f6fbff;
-	color: var(--rwaq-primary);
-	font-size: 12px;
-	font-weight: 500;
-	padding: 6px 16px;
-	border-radius: 8px;
-	border: 1 px solid #f6fbff;
-}
-
-.rwaq-pd__title {
-	margin: 0 0 20px;
-	font-size: 32px;
-	color: var(--rwaq-text);
-	font-weight: 600;
-	line-height: 40px;
-}
-
-.rwaq-pd__lead {
-	margin: 0 0 30px;
-	font-size: 14px;
-	font-weight: 400;
-	line-height: 28px;
-	color: var(--rwaq-pd-gray);
-	max-width: 720px;
-}
-
-/* Provider (organization) */
-.rwaq-pd__provider {
-	display: flex;
-	align-items: center;
-	gap: 22px;
-	margin-bottom: 8px;
-}
-
-.rwaq-pd__provider-logo {
-	border: 1px solid var(--rwaq-border);
-	border-radius: 10px;
-	padding: 12px 20px;
-	display: flex;
-	align-items: center;
-}
-
-.rwaq-pd__provider-logo img {
-	max-height: 34px;
-	width: auto;
-}
-
-.rwaq-pd__provider-small {
-	font-size: 10px;
-	font-weight: 400;
-	color: var(--rwaq-pd-gray);
-}
-
-.rwaq-pd__provider-name {
-	font-size: 14px;
-	color: #6c98c9;
-	font-weight: 400;
-}
-
-/* Sections */
-.rwaq-pd__section {
-	margin-top: 48px;
-}
-
-.rwaq-pd__section-title {
-	margin: 0 0 20px;
-	font-size: 28px;
-	line-height: 36px;
-	font-weight: 600;
-	color: #000
-}
-
-.rwaq-pd__prose {
-	font-size: 14px;
-	line-height: 28px;
-	color: var(--rwaq-pd-gray);
-	max-width: 830px;
-}
-
-.rwaq-pd__prose p {
-	margin: 0 0 16px;
-}
-
-.rwaq-pd__prose p:last-child {
-	margin-bottom: 0;
-}
-
-/* Course timeline */
-.rwaq-pd__timeline {
-	display: flex;
-	flex-direction: column;
-	max-width: 1000px;
-}
-
-.rwaq-pd__tl-row {
-	display: flex;
-	align-items: stretch;
-	gap: 24px;
-}
-
-.rwaq-pd__tl-node {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	flex-shrink: 0;
-	width: 46px;
-}
-
-.rwaq-pd__tl-circle {
-	width: 46px;
-	height: 46px;
-	border-radius: 50%;
-	border: 1px solid var(--rwaq-border);
-	background: #fff;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	font-size: 14px;
-	line-height: 20px;
-	font-weight: 600;
-	flex-shrink: 0;
-}
-
-.rwaq-pd__tl-line {
-	flex: 1;
-	width: 0;
-	border-right: 1px solid var(--rwaq-border);
-	margin: 4px 0;
-}
-
-/* Last course has no trailing connector. */
-.rwaq-pd__tl-row:last-child .rwaq-pd__tl-line {
-	display: none;
-}
-
-.rwaq-pd__tl-card {
-	flex: 1;
+	gap: 16px;
+	margin: 0;
+	padding: 16px 20px;
 	border: 1px solid var(--rwaq-border);
 	border-radius: 12px;
-	padding: 20px 24px;
-	margin-bottom: 18px;
-	display: flex;
+	background: var(--rwaq-page-bg);
+}
+
+.rwaq-pd__course-number {
+	flex: 0 0 40px;
+	display: inline-flex;
 	align-items: center;
-	justify-content: space-between;
-	gap: 16px;
-}
-
-.rwaq-pd__tl-title {
-	font-size: 14px;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 9999px;
+	background: var(--rwaq-primary-soft);
+	color: var(--rwaq-primary);
+	font-size: 12px;
 	font-weight: 600;
-	line-height: 20px;
-	color: #000;
+	line-height: 16px;
 }
 
-.rwaq-pd__tl-sub {
-	margin-top: 4px;
+.rwaq-pd__course-info {
+	flex: 1 1 auto;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.rwaq-pd__course-title {
+	color: var(--rwaq-text);
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 26px;
+}
+
+.rwaq-pd__course-sub {
+	color: var(--rwaq-muted);
 	font-size: 12px;
 	line-height: 16px;
-	font-weight: 400;
-	color: #616161;
 }
 
-.rwaq-pd__detail-btn {
-	border: 1px solid var(--rwaq-border);
-	background: #fff;
-	border-radius: 6px;
-	padding: 10px 18px;
-	font-size: 14px;
-	line-height: 20px;
+.rwaq-pd .rwaq-pd__course-link,
+.rwaq-pd .rwaq-pd__course-link:hover {
+	flex: none;
+	color: var(--rwaq-primary);
+	font-size: 12px;
 	font-weight: 600;
-	color: var(--rwaq-text) !important;
+	line-height: 16px;
+	text-decoration: none;
 	white-space: nowrap;
-	transition: border-color 0.15s, background 0.15s;
 }
 
-/* Keep flat on hover/focus and beat WordPress theme button overrides. */
-.rwaq-pd__detail-btn:hover,
-.rwaq-pd__detail-btn:focus,
-.rwaq-pd__detail-btn:focus-visible,
-.rwaq-pd__detail-btn:active {
-	border-color: var(--rwaq-border) !important;
-	background: #fff !important;
-	color: var(--rwaq-text) !important;
-	outline: none;
-	box-shadow: none;
-	-webkit-box-shadow: none;
+.rwaq-pd .rwaq-pd__course-link:hover {
+	text-decoration: underline;
 }
 
-/* Certificate banner (timeline tail) */
-.rwaq-pd__tl-circle--cert {
-	color: var(--rwaq-pd-gray);
-}
-
-.rwaq-pd__tl-circle--cert svg {
-	width: 22px;
-	height: 22px;
-	display: block;
-}
-
-.rwaq-pd__cert-banner {
-	flex: 1;
-	margin-bottom: 18px;
-	background: #161e2b;
-	color: #fff;
-	border-radius: 10px;
-	padding: 26px 32px;
+/* ---- Certificate banner ---- */
+.rwaq-pd__cert {
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
-	gap: 30px;
-	flex-wrap: wrap;
-	border: 1px solid var(--rwaq-border)
+	gap: 20px;
+	padding: 32px;
+	border-radius: 16px;
+	background: var(--rwaq-primary);
+	box-shadow: var(--rwaq-shadow);
+}
+
+.rwaq-pd__cert-icon {
+	order: -1; /* right of the text in RTL */
+	flex: 0 0 64px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 64px;
+	height: 64px;
+	border-radius: 12px;
+	background: var(--rwaq-surface);
+}
+
+.rwaq-pd__cert-icon img {
+	display: block;
 }
 
 .rwaq-pd__cert-text {
-	flex: 1;
-	min-width: 200px;
+	flex: 1 1 auto;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
 }
 
 .rwaq-pd__cert-title {
-	font-size: 14px;
+	margin: 0;
+	color: #fff;
+	font-size: 20px;
 	font-weight: 600;
-	line-height: 20px;
+	line-height: 28px;
 }
 
 .rwaq-pd__cert-desc {
-	margin-top: 6px;
-	font-size: 12px;
-	line-height: 16px;
-	color: #fff;
+	margin: 0;
+	color: var(--rwaq-primary-soft);
+	font-size: 14px;
+	line-height: 22px;
 }
 
-.rwaq-pd__cert-logo {
-	flex-shrink: 0;
-	background: #fff;
-	border-radius: 8px;
-	border: 1px solid var(--rwaq-border);
-	padding: 14px 22px;
+/* ---- Enroll card: cover, facts, price, call to action, 16px apart ---- */
+.rwaq-pd__enroll-card {
 	display: flex;
-	align-items: center;
-	justify-content: center;
-}
-
-.rwaq-pd__cert-logo img {
-	max-height: 40px;
-	width: auto;
-}
-
-.rwaq-pd__cert-logo-text {
-	color: #706D6E;
-	font-size: 18px;
-	font-weight: 700;
-}
-
-/* Sidebar card */
-.rwaq-pd__side-card {
+	flex-direction: column;
+	gap: 16px;
+	padding: 16px;
 	border: 1px solid var(--rwaq-border);
-	border-radius: 14px;
+	border-radius: 16px;
+	background: var(--rwaq-surface);
+	box-shadow: var(--rwaq-shadow);
+}
+
+.rwaq-pd__media {
+	height: 224px;
+	border-radius: 12px;
 	overflow: hidden;
-	background: #fff;
-	box-shadow: 0 2px 10px rgba(20, 20, 40, 0.04);
+	background: var(--rwaq-page-bg);
 }
 
-.rwaq-pd__video-thumb {
-	position: relative;
-	aspect-ratio: 372 / 240;
-	background: linear-gradient(135deg, #2a3446 0%, #161e2b 60%, #1f2938 100%);
-}
-
-.rwaq-pd__video-thumb img {
+.rwaq-pd__media img {
+	display: block;
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
 }
 
-.rwaq-pd__side-body {
-	padding: 22px;
+/* Fact rows: label on the right, value on the left, 1px divider between. */
+.rwaq-pd__facts {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
 }
 
-/* Shared price panel (assets/css/price-panel.css) sits above the enroll button. */
-.rwaq-pd__side-body .rwaq-cd__price {
-	margin-bottom: 20px;
+.rwaq-pd__fact {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
 }
 
-.rwaq-pd__enroll {
-	display: block;
+.rwaq-pd__fact + .rwaq-pd__fact {
+	margin-top: 16px;
+	padding-top: 16px;
+	border-top: 1px solid var(--rwaq-border);
+}
+
+.rwaq-pd__fact-label {
+	margin: 0;
+	color: var(--rwaq-muted);
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 22px;
+}
+
+.rwaq-pd__fact-value {
+	margin: 0;
+	color: var(--rwaq-text);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 16px;
+}
+
+/* Price panel (shared markup, see price-panel.css) restyled for this card. */
+.rwaq-pd .rwaq-pd__enroll-card .rwaq-cd__price {
+	gap: 8px;
+	margin: 0;
+	padding: 16px;
+	border-radius: 12px;
+	background: var(--rwaq-page-bg);
+}
+
+.rwaq-pd .rwaq-pd__enroll-card .rwaq-cd__price-label {
+	color: var(--rwaq-muted);
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 16px;
+}
+
+.rwaq-pd .rwaq-pd__enroll-card .rwaq-cd__price-now,
+.rwaq-pd .rwaq-pd__enroll-card .rwaq-cd__price-free {
+	color: var(--rwaq-text);
+	font-size: 20px;
+	font-weight: 600;
+	line-height: 28px;
+}
+
+.rwaq-pd .rwaq-pd__enroll-card .rwaq-cd__price-free {
+	color: #2e7d32;
+}
+
+.rwaq-pd .rwaq-pd__enroll-card .rwaq-cd__price-was {
+	color: var(--rwaq-muted);
+	font-weight: 400;
+}
+
+.rwaq-pd .rwaq-pd__enroll-card .rwaq-cd__price-badge {
+	padding: 2px 8px;
+	border-radius: 9999px;
+	background: var(--rwaq-cta);
+}
+
+/* Enroll / unenroll / go-to buttons (program_detail_enroll_button()) and the
+   buy button (shared .tutor-sso-enroll-btn markup): the design's red pill.
+   Prefixed and !important so theme / Elementor button rules cannot win. */
+.rwaq-pd__enroll-wrap,
+.rwaq-pd .tutor-sso-enroll-wrap {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.rwaq-pd .rwaq-pd__enroll,
+.rwaq-pd .rwaq-pd__enroll:hover,
+.rwaq-pd .rwaq-pd__enroll:focus,
+.rwaq-pd .rwaq-pd__enroll-card .tutor-sso-enroll-btn,
+.rwaq-pd .rwaq-pd__enroll-card .tutor-sso-enroll-btn:hover,
+.rwaq-pd .rwaq-pd__enroll-card .tutor-sso-enroll-btn:focus {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
 	width: 100%;
-	background: var(--rwaq-primary);
-	color: #fff;
-	border: none;
+	min-height: 44px;
+	margin: 0;
+	padding: 9px 20px;
+	border: 1px solid var(--rwaq-cta) !important;
+	border-radius: 9999px !important;
+	background: var(--rwaq-cta) !important;
+	box-shadow: none !important;
+	color: #fff !important;
+	font-family: inherit;
+	font-size: 16px !important;
+	font-weight: 600;
+	line-height: 26px;
+	text-align: center;
+	text-decoration: none !important;
+	cursor: pointer;
 	-webkit-appearance: none;
 	appearance: none;
 	-webkit-tap-highlight-color: transparent;
-	border-radius: 8px;
-	padding: 15px;
-	font-family: inherit;
-	font-size: 16px;
-	line-height: 22px;
-	font-weight: 600;
-	text-align: center;
-	cursor: pointer;
-	transition: background 0.15s;
-	/* Divider below the button: 24px above the border, 24px below (see
-	   .rwaq-pd__info-list padding-top). */
-	margin-bottom: 24px;
 }
 
-/* Enroll button also renders as an <a> (logged-out / login and go-to variants). */
-.rwaq-pd__enroll--login,
-.rwaq-pd__enroll--goto {
-	text-decoration: none;
+.rwaq-pd .rwaq-pd__enroll:hover,
+.rwaq-pd .rwaq-pd__enroll-card .tutor-sso-enroll-btn:hover {
+	border-color: var(--rwaq-cta-hover) !important;
+	background: var(--rwaq-cta-hover) !important;
 }
 
-/* Both <a> variants sit on the purple button fill, so force white text to beat
-   the generic `.rwaq-pd a { color: var(--rwaq-primary) }` link rule. */
-.rwaq-pd__side-body a.rwaq-pd__enroll.rwaq-pd__enroll--goto,
-.rwaq-pd__side-body a.rwaq-pd__enroll.rwaq-pd__enroll--login {
-	color: #fff;
+.rwaq-pd .rwaq-pd__enroll:focus-visible,
+.rwaq-pd .rwaq-pd__enroll-card .tutor-sso-enroll-btn:focus-visible {
+	outline: 2px solid var(--rwaq-primary);
+	outline-offset: 2px;
 }
 
-/* "Go to program" is the primary action once enrolled; it sits directly above
-   the (secondary) unenroll button, so tighten the gap between the two. */
-.rwaq-pd__enroll--goto {
-	margin-bottom: 12px;
-}
-
-/* Enrolled state: the unenroll action reads as a secondary/destructive button. */
-.rwaq-pd__enroll--unenroll {
-	background: #fff;
-	color: var(--rwaq-primary);
-	border: 1px solid var(--rwaq-primary);
-}
-
-/* Keep the button flat on hover/focus: match the normal-state colors and beat
-   any WordPress theme button hover overrides with !important. */
-.rwaq-pd__enroll:hover,
-.rwaq-pd__enroll:focus,
-.rwaq-pd__enroll:focus-visible,
-.rwaq-pd__enroll:active {
-	background: var(--rwaq-primary) !important;
-	color: #fff !important;
-	outline: none;
-	box-shadow: none;
-	-webkit-box-shadow: none;
-}
-
-.rwaq-pd__enroll--unenroll:hover,
-.rwaq-pd__enroll--unenroll:focus,
-.rwaq-pd__enroll--unenroll:focus-visible,
-.rwaq-pd__enroll--unenroll:active {
-	background: #fff !important;
-	color: var(--rwaq-primary) !important;
-	border-color: var(--rwaq-primary) !important;
-}
-
-.rwaq-pd__enroll:disabled {
-	opacity: 0.65;
+.rwaq-pd .rwaq-pd__enroll:disabled,
+.rwaq-pd .rwaq-pd__enroll-card .tutor-sso-enroll-btn:disabled {
+	opacity: 0.6;
 	cursor: default;
 }
 
-/* Feedback line under the button (success / error), announced via aria-live. */
+/* Unenroll is the secondary action: red outline on white. */
+.rwaq-pd .rwaq-pd__enroll--unenroll,
+.rwaq-pd .rwaq-pd__enroll--unenroll:hover,
+.rwaq-pd .rwaq-pd__enroll--unenroll:focus {
+	border-color: var(--rwaq-cta) !important;
+	background: var(--rwaq-surface) !important;
+	color: var(--rwaq-cta) !important;
+}
+
+/* ---- Price panel on a paid program (course_product_price_html()) ---- */
+.rwaq-pd .rwaq-pd__enroll-card .tutor-sso-enroll-wrap--buy {
+	gap: 12px;
+}
+
+.rwaq-pd .rwaq-pd__enroll-card .tutor-sso-course-price {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 16px;
+	border-radius: 12px;
+	background: var(--rwaq-page-bg);
+	text-align: start;
+}
+
+.rwaq-pd .rwaq-pd__enroll-card .tutor-sso-course-price__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.rwaq-pd .rwaq-pd__enroll-card .tutor-sso-course-price__label {
+	color: var(--rwaq-muted);
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 16px;
+}
+
+.rwaq-pd .rwaq-pd__enroll-card .tutor-sso-course-price__badge {
+	flex: 0 0 auto;
+	padding: 2px 10px;
+	border-radius: 9999px;
+	background: var(--rwaq-cta);
+	color: #fff;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 20px;
+	white-space: nowrap;
+}
+
+.rwaq-pd .rwaq-pd__enroll-card .tutor-sso-course-price__amounts {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 4px 10px;
+}
+
+.rwaq-pd .rwaq-pd__enroll-card .tutor-sso-course-price__now {
+	color: var(--rwaq-text);
+	font-size: 24px;
+	font-weight: 600;
+	line-height: 32px;
+}
+
+.rwaq-pd .rwaq-pd__enroll-card .tutor-sso-course-price__was {
+	color: var(--rwaq-muted);
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 22px;
+	text-decoration: line-through;
+}
+
+.rwaq-pd .rwaq-pd__enroll-card .tutor-sso-course-price__now .woocommerce-Price-currencySymbol {
+	margin-inline-start: 4px;
+	font-size: 0.6em;
+	font-weight: 600;
+}
+
+.rwaq-pd .rwaq-pd__enroll-card .tutor-sso-course-price__was .woocommerce-Price-currencySymbol {
+	font-size: 0.85em;
+	font-weight: 400;
+}
+
+.rwaq-pd .rwaq-pd__enroll-card .tutor-sso-course-price bdi {
+	unicode-bidi: isolate;
+}
+
+/* Notices (subscription) and the feedback line under the button. */
+.rwaq-pd__enroll-card .tutor-sso-enroll-notice {
+	margin: 0;
+	padding: 12px 16px;
+	border-radius: 12px;
+	background: var(--rwaq-page-bg);
+	color: var(--rwaq-text);
+	font-size: 14px;
+	line-height: 22px;
+	text-align: start;
+}
+
 .rwaq-pd__enroll-message {
-	margin-top: -12px;
-	margin-bottom: 20px;
-	font-size: 13px;
-	line-height: 1.5;
-	color: #444;
-	min-height: 0;
+	color: var(--rwaq-muted);
+	font-size: 12px;
+	line-height: 16px;
+	text-align: center;
 }
 
 .rwaq-pd__enroll-message:empty {
 	display: none;
 }
 
-.rwaq-pd__info-list {
-	list-style: none;
-	margin: 0;
-	padding: 24px 0 0;
-	border-top: 1px solid var(--rwaq-border);
-}
-
-.rwaq-pd__info-row {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 14px;
-	padding: 9px 0;
-	font-size: 14px;
-}
-
-.rwaq-pd_inner-info-container {
-	display: flex;
-	gap: 16px;
-}
-
-.rwaq-pd__info-ico {
-	width: 20px;
-	flex-shrink: 0;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	color: #616161;
-}
-
-.rwaq-pd__info-ico svg {
-	width: 20px;
-	height: 20px;
-	display: block;
-}
-
-.rwaq-pd__info-label {
-	color: #616161;
-	font-size: 14px;
-	line-height: 22px;
-	font-weight: 400;
-	width: 88px;
-	flex-shrink: 0;
-}
-
-.rwaq-pd__info-value {
-	color: var(--rwaq-text);
-	font-size: 14px;
-	line-height: 22px;
-	font-weight: 400;
-}
-
-.single-program .rwaq-program-single {
-	max-width: 100%;
-}
-
-.site-main.rwaq-program-single {
-	max-width: 100% !important;
-}
-
-/* Responsive */
-/* On large screens the containers run flush to the 1232px max-width (no gutter).
-   Once the viewport dips below that, add side padding so content doesn't touch
-   the screen edges. --rwaq-pd-pad shrinks further at the breakpoints below. */
-@media (max-width: 1232px) {
-	.rwaq-pd__breadcrumb,
-	.rwaq-pd__header-inner,
-	.rwaq-pd__layout {
-		padding-inline: var(--rwaq-pd-pad);
-	}
-}
-
-@media (max-width: 1100px) {
-	.rwaq-pd {
-		--rwaq-pd-pad: 20px;
-	}
-
-	.rwaq-pd__layout {
-		flex-direction: column-reverse;
-		gap: 32px;
-		/* Stop the stacked content from touching the screen edges on tablets —
-		   the base rule zeroes this out for the desktop centered container. */
-		padding-inline: var(--rwaq-pd-pad);
-	}
-
-	.rwaq-pd__sidebar {
-		width: 100%;
-		position: static;
-	}
-
-	/* Once stacked, a full-width enroll card blows the video thumbnail up to
-	   tablet-width. Cap and center it so it reads as a card, not a banner. */
-	.rwaq-pd__side-card {
-		max-width: 460px;
-		margin-inline: auto;
-	}
-
-	.rwaq-pd__title {
-		font-size: 30px;
-	}
-
-	.rwaq-pd__tabs {
-		gap: 24px;
-	}
-}
-
-
-
-/* Phones — tighten padding, scale down the display headings and hero. */
-@media (max-width: 600px) {
-	.rwaq-pd {
-		--rwaq-pd-pad: 16px;
-	}
-
-	.rwaq-pd__title {
-		font-size: 26px;
-		line-height: 34px;
-	}
-
-	.rwaq-pd__section {
-		margin-top: 36px;
-	}
-
-	.rwaq-pd__section-title {
-		font-size: 22px;
-		line-height: 30px;
-	}
-
-	.rwaq-pd__hero {
-		border-radius: 12px;
-		margin-bottom: 24px;
-	}
-
-	/* Shrink the sticky bar so it doesn't eat vertical space on small screens. */
-	.rwaq-pd__header-title {
-		padding: 14px 0;
-		max-width: 160px;
-	}
-
-	.rwaq-pd__tabs .rwaq-pd__tab {
-		padding: 16px 8px;
-	}
-}
-
-@media (max-width: 460px) {
-	.rwaq-program-single {
-		padding: 0px !important;
-	}
-	.rwaq-pd__layout{
-		padding: 0px 15px;
-	}
-
-}
-
-/* Error state (shared by the shortcode's WP_Error fallbacks) */
+/* ---- Error state (shared by the shortcode's WP_Error fallbacks) ---- */
 .rwaq-program-detail--error {
 	padding: 1.5rem;
 	border: 1px dashed #fca5a5;
@@ -1685,6 +1659,53 @@
 	color: #b91c1c;
 }
 
-/* ==========================================================================
-   PROGRAM DETAIL — END
-   ========================================================================== */
+/* ---- Responsive ---- */
+@media (max-width: 1100px) {
+	/* Stacked, the enroll card comes first, as on the previous design. */
+	.rwaq-pd__layout {
+		flex-direction: column-reverse;
+		gap: 32px;
+	}
+
+	.rwaq-pd__main,
+	.rwaq-pd__rail {
+		flex: 1 1 auto;
+		width: 100%;
+		max-width: none;
+	}
+}
+
+@media (max-width: 720px) {
+	.rwaq-pd__layout {
+		padding-block: 16px 48px;
+	}
+
+	.rwaq-pd__title {
+		font-size: 24px;
+		line-height: 34px;
+	}
+
+	.rwaq-pd__panel,
+	.rwaq-pd__cert {
+		padding: 24px 20px;
+	}
+
+	.rwaq-pd__course {
+		flex-wrap: wrap;
+		padding: 16px;
+	}
+
+	.rwaq-pd__course-link {
+		margin-inline-start: 56px;
+	}
+
+	.rwaq-pd__cert {
+		align-items: flex-start;
+	}
+
+	.rwaq-pd__cert-icon {
+		flex-basis: 48px;
+		width: 48px;
+		height: 48px;
+	}
+}

@@ -217,6 +217,29 @@ function sso_arabic_count( $n, $noun ) {
 	return sprintf( $forms[ $noun ][ $plural ? 1 : 0 ], number_format_i18n( $n ) );
 }
 
+/**
+ * A stat cell's two lines: the number and, separately, the noun that agrees
+ * with it — "30" over "دورة". Same agreement rule as sso_arabic_count().
+ *
+ * @param int    $n    Count.
+ * @param string $noun See sso_arabic_count().
+ * @return array{value:string,caption:string,label:string} `label` is the
+ *         one-line form, for callers that still want it.
+ */
+function sso_arabic_count_parts( $n, $noun ) {
+	$label = sso_arabic_count( $n, $noun );
+	$value = number_format_i18n( (int) $n );
+
+	// sso_arabic_count() leads with the formatted number, so the noun is the rest.
+	$caption = 0 === strpos( $label, $value ) ? trim( substr( $label, strlen( $value ) ) ) : $label;
+
+	return array(
+		'value'   => $value,
+		'caption' => $caption,
+		'label'   => $label,
+	);
+}
+
 // ── Price parsing ─────────────────────────────────────────────────────────────
 
 /**
@@ -1490,6 +1513,10 @@ add_shortcode( 'tutor_sso_login', function ( $atts ) {
     }
 
     $url = \TutorSSO\get_lms_login_url();
+
+    // The button's colour lives in enroll.css, which is otherwise only loaded
+    // on pages with an enroll button.
+    wp_enqueue_style( 'tutor-sso-enroll' );
 
     return sprintf(
         '<a href="%s" class="tutor-sso-login-btn">%s</a>',

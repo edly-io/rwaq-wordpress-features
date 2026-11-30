@@ -189,8 +189,8 @@ function instructors_fetch_public( $lms_id ) {
  * Internal organizations (see sso_hidden_org_prefixes()) are dropped, matching
  * the courses and programs catalogs. Unlike the mockup's three hand-placed
  * logos, these are arbitrary uploads of unknown aspect ratio, so no dimensions
- * are emitted — instructor.css constrains them by height and lets each keep its
- * own width (see .rwaq-ins__partner-logo--api).
+ * are emitted — profile.css constrains them by height and lets each keep its
+ * own width (see .rwaq-profile__partner-logo).
  *
  * @param array $rows Raw `organizations` array.
  * @return array[] { name, logo } rows.
@@ -377,6 +377,19 @@ function instructors_joined_text( $body ) {
 }
 
 /**
+ * The year the instructor joined, alone — the stat cell's number.
+ *
+ * @param array $body Raw API object.
+ * @return string Four-digit year, or '' when the API carried no usable date.
+ */
+function instructors_joined_year( $body ) {
+	$created   = isset( $body['created'] ) ? trim( (string) $body['created'] ) : '';
+	$timestamp = '' !== $created ? strtotime( $created ) : false;
+
+	return false !== $timestamp ? date_i18n( 'Y', $timestamp ) : '';
+}
+
+/**
  * Fetch an instructor and map it onto the detail view model.
  *
  * `tutor_sso_instructor_source` stays available as a short-circuit seam: return
@@ -429,29 +442,22 @@ function instructors_fetch( $lms_id ) {
 	$total_programs = isset( $body['total_programs'] ) ? (int) $body['total_programs'] : count( $programs );
 	$total_learners = isset( $body['total_enrolled_learners'] ) ? (int) $body['total_enrolled_learners'] : 0;
 
-	// Stats in the design's RTL order. The icon in each position is the one the
-	// mockup put there; position 2 was "مقالات" and now labels برامج, which the
-	// API actually provides.
+	// Stats in the design's RTL order: courses, learners, then the year joined.
+	// Each cell shows the number over its noun; `key` picks the icon. Programs
+	// are not a stat in the design — they have their own section below.
 	$stats = array(
-		array(
-			'icon'  => 'stat-courses.svg',
-			'label' => sso_arabic_count( $total_courses, 'masaq' ),
-		),
-		array(
-			'icon'  => 'stat-articles.svg',
-			'label' => sso_arabic_count( $total_programs, 'program' ),
-		),
-		array(
-			'icon'  => 'stat-students.svg',
-			'label' => sso_arabic_count( $total_learners, 'learner' ),
-		),
+		array( 'key' => 'courses' ) + sso_arabic_count_parts( $total_courses, 'masaq' ),
+		array( 'key' => 'users' ) + sso_arabic_count_parts( $total_learners, 'learner' ),
 	);
 
 	$joined = instructors_joined_text( $body );
-	if ( '' !== $joined ) {
+	$year   = instructors_joined_year( $body );
+	if ( '' !== $joined && '' !== $year ) {
 		$stats[] = array(
-			'icon'  => 'stat-joined.svg',
-			'label' => $joined,
+			'key'     => 'joined',
+			'value'   => $year,
+			'caption' => __( 'انضم في عام', 'tutor-sso' ),
+			'label'   => $joined,
 		);
 	}
 

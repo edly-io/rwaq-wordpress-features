@@ -4,17 +4,18 @@
  *
  * Renders the published-programs catalog pulled from the LMS public API (see
  * programs-client.php): a filter sidebar (program type, organization,
- * featured) with per-option counts, a search box, a sort dropdown,
- * active-filter chips, and a grid of program cards. Page 1 is rendered
- * server-side (SEO + no-JS baseline); further pages load via AJAX on scroll,
- * and every search / sort / filter change re-queries the API via AJAX (see
- * programs-ajax.php and assets/js/programs.js).
+ * featured, price) with per-option counts, a search box, a sort dropdown,
+ * active-filter chips, a grid of program cards and page numbers. Page 1 is
+ * rendered server-side (SEO + no-JS baseline); other pages and every search /
+ * sort / filter change load via AJAX (see programs-ajax.php and
+ * assets/js/programs.js).
  *
  * Usage:
  *   [rwaq_programs]                                   6 per page (default)
  *   [rwaq_programs per_page="9" columns="3"]
  *   [rwaq_programs detail_base="program"]             detail path segment
  *   [rwaq_programs title="البرامج"]                    header title (blank hides)
+ *   [rwaq_programs subtitle="…"]                      line under the title (blank hides)
  *
  * Detail links are built from the program `slug` as {site}/{detail_base}/{slug}/
  * e.g. https://site.rwaq-dev.edly.io/program/ai-program/.
@@ -70,9 +71,9 @@ function programs_enqueue_assets() {
 			'ajaxurl' => admin_url( 'admin-ajax.php' ),
 			'nonce'   => wp_create_nonce( 'tutor_sso_programs' ),
 			'icons'   => array(
-				// SVG for the active-filter chip remove button (chips are rendered
+				// Icon for the active-filter chip remove button (chips are rendered
 				// client-side, so the markup is passed through to programs.js).
-				'removeChip' => programs_icon( 'close' ),
+				'removeChip' => programs_asset_icon( 'chip-remove', 14, 14 ),
 			),
 			'i18n'    => array(
 				'error'        => __( 'حدث خطأ أثناء تحميل البرامج. يرجى المحاولة مرة أخرى.', 'tutor-sso' ),
@@ -81,6 +82,7 @@ function programs_enqueue_assets() {
 				'countLabel'   => __( 'تم العثور على %s برنامجًا', 'tutor-sso' ),
 				'removeFilter' => __( 'إزالة عامل التصفية', 'tutor-sso' ),
 				'showLess'     => __( 'عرض أقل', 'tutor-sso' ),
+				'clearAll'     => __( 'مسح الكل', 'tutor-sso' ),
 			),
 		)
 	);
@@ -264,28 +266,73 @@ function programs_count_badge( $count ) {
  */
 function programs_icon( $name ) {
 	$icons = array(
-		// Card meta.
-		'calendar' => '<svg class="rwaq-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.33325 1.33331V3.99998" stroke="#616161" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.6667 1.33331V3.99998" stroke="#616161" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.6667 2.66669H3.33333C2.59695 2.66669 2 3.26364 2 4.00002V13.3334C2 14.0697 2.59695 14.6667 3.33333 14.6667H12.6667C13.403 14.6667 14 14.0697 14 13.3334V4.00002C14 3.26364 13.403 2.66669 12.6667 2.66669Z" stroke="#616161" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 6.66669H14" stroke="#616161" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-		'courses'  => '<svg class="rwaq-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 11.75V4.25C4 3.91848 4.1317 3.60054 4.36612 3.36612C4.60054 3.1317 4.91848 3 5.25 3H11.5C11.6326 3 11.7598 3.05268 11.8536 3.14645C11.9473 3.24021 12 3.36739 12 3.5V12.5C12 12.6326 11.9473 12.7598 11.8536 12.8536C11.7598 12.9473 11.6326 13 11.5 13H5.25C4.91848 13 4.60054 12.8683 4.36612 12.6339C4.1317 12.3995 4 12.0815 4 11.75ZM4 11.75C4 11.4185 4.1317 11.1005 4.36612 10.8661C4.60054 10.6317 4.91848 10.5 5.25 10.5H12" stroke="#616161" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 		// Card thumbnail placeholder (when no card image).
 		'thumb'    => '<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>',
-		// Header total badge.
-		'bookmark' => '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.66675 13V3C2.66675 2.55797 2.84234 2.13405 3.1549 1.82149C3.46746 1.50893 3.89139 1.33333 4.33341 1.33333H13.3334V14.6667H4.33341C3.89139 14.6667 3.46746 14.4911 3.1549 14.1785C2.84234 13.866 2.66675 13.442 2.66675 13ZM2.66675 13C2.66675 12.558 2.84234 12.134 3.1549 11.8215C3.46746 11.5089 3.89139 11.3333 4.33341 11.3333H13.3334" stroke="#6c98c9" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 		// Search bar.
-		'search'   => '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M9.16667 15.8333C12.8486 15.8333 15.8333 12.8486 15.8333 9.16667C15.8333 5.48477 12.8486 2.5 9.16667 2.5C5.48477 2.5 2.5 5.48477 2.5 9.16667C2.5 12.8486 5.48477 15.8333 9.16667 15.8333Z" stroke="#616161" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.5001 17.5L13.9167 13.9167" stroke="#616161" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-		// Sidebar.
-		'filter'   => '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M14.6666 2H1.33325L6.66659 8.30667V12.6667L9.33325 14V8.30667L14.6666 2Z" stroke="#242424" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-		// Collapsible group chevron (points up when expanded).
-		'chevron'  => '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M10.5 8.75L7 5.25L3.5 8.75" stroke="#242424" stroke-width="1.16667" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-		// Sort dropdown chevron (points down).
-		'caret'    => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
-		// Custom checkbox check mark.
-		'check'    => '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>',
-		// Active-filter chip remove.
-		'close'    => '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.08859 4.21569L4.14645 4.14645C4.32001 3.97288 4.58944 3.9536 4.78431 4.08859L4.85355 4.14645L10 9.293L15.1464 4.14645C15.32 3.97288 15.5894 3.9536 15.7843 4.08859L15.8536 4.14645C16.0271 4.32001 16.0464 4.58944 15.9114 4.78431L15.8536 4.85355L10.707 10L15.8536 15.1464C16.0271 15.32 16.0464 15.5894 15.9114 15.7843L15.8536 15.8536C15.68 16.0271 15.4106 16.0464 15.2157 15.9114L15.1464 15.8536L10 10.707L4.85355 15.8536C4.67999 16.0271 4.41056 16.0464 4.21569 15.9114L4.14645 15.8536C3.97288 15.68 3.9536 15.4106 4.08859 15.2157L4.14645 15.1464L9.293 10L4.14645 4.85355C3.97288 4.67999 3.9536 4.41056 4.08859 4.21569L4.14645 4.14645L4.08859 4.21569Z" fill="#616161"/></svg>',
+		'search'   => '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M9.16667 15.8333C12.8486 15.8333 15.8333 12.8486 15.8333 9.16667C15.8333 5.48477 12.8486 2.5 9.16667 2.5C5.48477 2.5 2.5 5.48477 2.5 9.16667C2.5 12.8486 5.48477 15.8333 9.16667 15.8333Z" stroke="#666666" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.5001 17.5L13.9167 13.9167" stroke="#666666" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 	);
 
 	return isset( $icons[ $name ] ) ? $icons[ $name ] : '';
+}
+
+/**
+ * An icon from assets/images/catalog/ (the Figma exports shared with the
+ * courses catalog), as an <img>.
+ *
+ * @param string $name   File name without extension.
+ * @param int    $width  Width in px.
+ * @param int    $height Height in px.
+ * @return string HTML.
+ */
+function programs_asset_icon( $name, $width, $height ) {
+	return sprintf(
+		'<img class="rwaq-programs__icon" src="%s" width="%d" height="%d" alt="" aria-hidden="true" />',
+		esc_url( TUTOR_SSO_URL . 'assets/images/catalog/' . $name . '.svg' ),
+		(int) $width,
+		(int) $height
+	);
+}
+
+/**
+ * Render the numbered pagination bar. Shared by the shortcode and the AJAX
+ * handler; programs.js reads each button's data-page. Which page numbers show
+ * is the courses catalog's rule (courses_pagination_items()).
+ *
+ * @param int $page      Current page.
+ * @param int $num_pages Total pages.
+ * @return string HTML, or '' when there is a single page.
+ */
+function programs_render_pagination( $page, $num_pages ) {
+	$page      = max( 1, (int) $page );
+	$num_pages = (int) $num_pages;
+
+	if ( $num_pages < 2 ) {
+		return '';
+	}
+
+	ob_start();
+	?>
+	<nav class="rwaq-programs__pagination" aria-label="<?php echo esc_attr__( 'صفحات البرامج', 'tutor-sso' ); ?>">
+		<button type="button" class="rwaq-programs__page rwaq-programs__page--arrow" data-page="<?php echo esc_attr( $page - 1 ); ?>" aria-label="<?php echo esc_attr__( 'الصفحة السابقة', 'tutor-sso' ); ?>" <?php disabled( $page <= 1 ); ?>>
+			<?php echo programs_asset_icon( 'page-prev', 20, 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+		</button>
+
+		<?php foreach ( courses_pagination_items( $page, $num_pages ) as $item ) : ?>
+			<?php if ( null === $item ) : ?>
+				<span class="rwaq-programs__page rwaq-programs__page--gap" aria-hidden="true">…</span>
+			<?php elseif ( $item === $page ) : ?>
+				<span class="rwaq-programs__page is-current" aria-current="page"><?php echo esc_html( number_format_i18n( $item ) ); ?></span>
+			<?php else : ?>
+				<button type="button" class="rwaq-programs__page" data-page="<?php echo esc_attr( $item ); ?>"><?php echo esc_html( number_format_i18n( $item ) ); ?></button>
+			<?php endif; ?>
+		<?php endforeach; ?>
+
+		<button type="button" class="rwaq-programs__page rwaq-programs__page--arrow" data-page="<?php echo esc_attr( $page + 1 ); ?>" aria-label="<?php echo esc_attr__( 'الصفحة التالية', 'tutor-sso' ); ?>" <?php disabled( $page >= $num_pages ); ?>>
+			<?php echo programs_asset_icon( 'page-next', 20, 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+		</button>
+	</nav>
+	<?php
+	return ob_get_clean();
 }
 
 /**
@@ -318,7 +365,8 @@ function program_detail_url( $program, $detail_base = 'program' ) {
 }
 
 /**
- * Format a program's start date, localized (Arabic month names on RTL sites).
+ * Format a program's start date for the card, e.g. "1 يناير 2023" (Arabic
+ * month names on RTL sites).
  *
  * @param array $program Raw program object.
  * @return string Localized date, or '' when no start date.
@@ -335,9 +383,7 @@ function programs_start_date_text( $program ) {
 		return '';
 	}
 
-	$format = get_option( 'date_format' );
-
-	return date_i18n( $format ? $format : 'j F Y', $ts );
+	return date_i18n( 'j F Y', $ts );
 }
 
 /**
@@ -365,7 +411,6 @@ function programs_render_card( $program, $detail_base ) {
 			break;
 		}
 	}
-	$org_logo = isset( $program['organization_logo'] ) ? (string) $program['organization_logo'] : '';
 
 	// Number of courses (field may be absent until added on the LMS side).
 	$total_courses = null;
@@ -387,47 +432,47 @@ function programs_render_card( $program, $detail_base ) {
 		</a>
 
 		<div class="rwaq-program-card__body">
-			<?php if ( $org_name || $org_logo ) : ?>
-				<div class="rwaq-program-card__org">
-					<?php if ( $org_logo ) : ?>
-						<span class="rwaq-program-card__logo"><img class="rwaq-program-card__org-logo" src="<?php echo esc_url( $org_logo ); ?>" alt="" loading="lazy" /></span>
-					<?php endif; ?>
-				</div>
-			<?php endif; ?>
-
 			<h3 class="rwaq-program-card__title">
 				<a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $name ); ?></a>
 			</h3>
 
-			<ul class="rwaq-program-card__meta">
-				<?php if ( '' !== $start_date ) : ?>
-					<li class="rwaq-program-card__meta-item">
-						<?php echo programs_icon( 'calendar' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-						<span><?php echo esc_html( $start_date ); ?></span>
-					</li>
-				<?php endif; ?>
-				<?php if ( null !== $total_courses ) : ?>
-					<li class="rwaq-program-card__meta-item">
-						<?php echo programs_icon( 'courses' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-						<span>
-							<?php
-							/* translators: %s: number of courses in the program. */
-							echo esc_html( sprintf( __( 'يشمل %s دورات', 'tutor-sso' ), number_format_i18n( $total_courses ) ) );
-							?>
-						</span>
-					</li>
-				<?php endif; ?>
-			</ul>
-
-			<?php // The program-type badge is not shown on cards any more (as on the detail page); "مميز" is the only badge left, so the row is skipped entirely when a program isn't featured rather than leaving an empty 18px-margin div above the price. ?>
-			<?php if ( $featured ) : ?>
+			<?php // The program-type badge stays off the cards (removed on purpose); the badges are the organization and "مميز". ?>
+			<?php if ( '' !== $org_name || $featured ) : ?>
 				<div class="rwaq-program-card__badges">
-					<span class="rwaq-program-card__featured"><?php echo esc_html__( 'مميز', 'tutor-sso' ); ?></span>
+					<?php if ( '' !== $org_name ) : ?>
+						<span class="rwaq-program-card__org"><?php echo esc_html( $org_name ); ?></span>
+					<?php endif; ?>
+					<?php if ( $featured ) : ?>
+						<span class="rwaq-program-card__featured"><?php echo esc_html__( 'مميز', 'tutor-sso' ); ?></span>
+					<?php endif; ?>
 				</div>
 			<?php endif; ?>
 
 			<?php echo programs_render_card_price( $program ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 		</div>
+
+		<?php if ( null !== $total_courses || '' !== $start_date ) : ?>
+			<div class="rwaq-program-card__footer">
+				<?php if ( null !== $total_courses ) : ?>
+					<span class="rwaq-program-card__meta-item">
+						<?php echo programs_asset_icon( 'book', 16, 16 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+						<span class="rwaq-program-card__meta-text">
+							<?php
+							/* translators: %s: number of courses in the program. */
+							echo esc_html( sprintf( __( 'يشمل %s دورات', 'tutor-sso' ), number_format_i18n( $total_courses ) ) );
+							?>
+						</span>
+					</span>
+				<?php endif; ?>
+
+				<?php if ( '' !== $start_date ) : ?>
+					<span class="rwaq-program-card__meta-item rwaq-program-card__date">
+						<?php echo programs_asset_icon( 'calendar', 16, 16 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+						<span class="rwaq-program-card__meta-text"><?php echo esc_html( $start_date ); ?></span>
+					</span>
+				<?php endif; ?>
+			</div>
+		<?php endif; ?>
 	</article>
 	<?php
 	return ob_get_clean();
@@ -511,7 +556,7 @@ function programs_render_sidebar( $filters, $uid ) {
 	<aside class="rwaq-programs__sidebar">
 		<div class="rwaq-programs__sidebar-head">
 			<span class="rwaq-programs__sidebar-title">
-				<?php echo programs_icon( 'filter' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				<?php echo programs_asset_icon( 'filter', 18, 18 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				<?php echo esc_html__( 'التصفية', 'tutor-sso' ); ?>
 			</span>
 			<button type="button" class="rwaq-programs__clear"><?php echo esc_html__( 'مسح الكل', 'tutor-sso' ); ?></button>
@@ -521,7 +566,7 @@ function programs_render_sidebar( $filters, $uid ) {
 			<div class="rwaq-programs__filter-group" data-filter="org">
 				<h3 class="rwaq-programs__filter-title" role="button" tabindex="0" aria-expanded="true">
 					<span><?php echo esc_html__( 'الجهة', 'tutor-sso' ); ?></span>
-					<span class="rwaq-programs__filter-chevron" aria-hidden="true"><?php echo programs_icon( 'chevron' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+					<span class="rwaq-programs__filter-chevron" aria-hidden="true"><?php echo programs_asset_icon( 'group-chevron', 16, 16 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 				</h3>
 				<div class="rwaq-programs__filter-options">
 					<?php
@@ -536,7 +581,7 @@ function programs_render_sidebar( $filters, $uid ) {
 						?>
 						<label class="rwaq-programs__filter-option<?php echo $overflow ? ' rwaq-programs__filter-option--overflow' : ''; ?>"<?php echo $overflow ? ' hidden' : ''; ?>>
 							<input type="checkbox" class="rwaq-programs__filter-input" value="<?php echo esc_attr( $value ); ?>" />
-							<span class="rwaq-programs__filter-box" aria-hidden="true"><?php echo programs_icon( 'check' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+							<span class="rwaq-programs__filter-box" aria-hidden="true"><?php echo programs_asset_icon( 'check', 14, 14 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 							<span class="rwaq-programs__filter-label"><?php echo esc_html( $label ); ?></span>
 							<?php echo programs_count_badge( isset( $org['total_programs'] ) ? (int) $org['total_programs'] : null ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 						</label>
@@ -561,13 +606,13 @@ function programs_render_sidebar( $filters, $uid ) {
 		<div class="rwaq-programs__filter-group" data-filter="featured">
 			<h3 class="rwaq-programs__filter-title" role="button" tabindex="0" aria-expanded="true">
 				<span><?php echo esc_html__( 'مميز', 'tutor-sso' ); ?></span>
-				<span class="rwaq-programs__filter-chevron" aria-hidden="true"><?php echo programs_icon( 'chevron' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+				<span class="rwaq-programs__filter-chevron" aria-hidden="true"><?php echo programs_asset_icon( 'group-chevron', 16, 16 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 			</h3>
 			<div class="rwaq-programs__filter-options">
 				<?php foreach ( programs_featured_options() as $value => $opt ) : ?>
 					<label class="rwaq-programs__filter-option">
 						<input type="radio" class="rwaq-programs__filter-input" name="<?php echo esc_attr( $uid ); ?>-featured" value="<?php echo esc_attr( $value ); ?>" />
-						<span class="rwaq-programs__filter-box rwaq-programs__filter-box--radio" aria-hidden="true"></span>
+						<span class="rwaq-programs__filter-box" aria-hidden="true"><?php echo programs_asset_icon( 'check', 14, 14 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 						<span class="rwaq-programs__filter-label"><?php echo esc_html( $opt['label'] ); ?></span>
 						<?php echo programs_count_badge( programs_lookup_count( $feat_counts, 'label', $opt['api_label'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</label>
@@ -579,13 +624,13 @@ function programs_render_sidebar( $filters, $uid ) {
 			<div class="rwaq-programs__filter-group" data-filter="pricing">
 				<h3 class="rwaq-programs__filter-title" role="button" tabindex="0" aria-expanded="true">
 					<span><?php echo esc_html__( 'السعر', 'tutor-sso' ); ?></span>
-					<span class="rwaq-programs__filter-chevron" aria-hidden="true"><?php echo programs_icon( 'chevron' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+					<span class="rwaq-programs__filter-chevron" aria-hidden="true"><?php echo programs_asset_icon( 'group-chevron', 16, 16 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 				</h3>
 				<div class="rwaq-programs__filter-options">
 					<?php foreach ( $pricing_opts as $opt ) : ?>
 						<label class="rwaq-programs__filter-option">
 							<input type="checkbox" class="rwaq-programs__filter-input" value="<?php echo esc_attr( $opt['value'] ); ?>" />
-							<span class="rwaq-programs__filter-box" aria-hidden="true"><?php echo programs_icon( 'check' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+							<span class="rwaq-programs__filter-box" aria-hidden="true"><?php echo programs_asset_icon( 'check', 14, 14 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 							<span class="rwaq-programs__filter-label"><?php echo esc_html( $opt['label'] ); ?></span>
 							<?php echo programs_count_badge( $opt['count'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 						</label>
@@ -599,7 +644,7 @@ function programs_render_sidebar( $filters, $uid ) {
 }
 
 /**
- * Shortcode: [rwaq_programs per_page="6" columns="3" detail_base="program" title=""].
+ * Shortcode: [rwaq_programs per_page="6" columns="3" detail_base="program" title="" subtitle=""].
  *
  * @param array $atts Shortcode attributes.
  * @return string
@@ -613,6 +658,7 @@ function programs_catalog_shortcode( $atts ) {
 			'columns'     => 3,
 			'detail_base' => 'program',
 			'title'       => __( 'البرامج', 'tutor-sso' ),
+			'subtitle'    => __( 'استكشف برامج الشهادات والتخصصات والدورات الاحترافية من أفضل الجهات التعليمية', 'tutor-sso' ),
 		),
 		$atts,
 		'rwaq_programs'
@@ -622,6 +668,7 @@ function programs_catalog_shortcode( $atts ) {
 	$columns     = max( 1, (int) $atts['columns'] );
 	$detail_base = (string) $atts['detail_base'];
 	$title       = (string) $atts['title'];
+	$subtitle    = (string) $atts['subtitle'];
 	$uid         = wp_unique_id( 'rwaq-programs-' );
 
 	programs_enqueue_assets();
@@ -637,44 +684,44 @@ function programs_catalog_shortcode( $atts ) {
 	$programs  = $data['results'];
 	$total     = isset( $data['pagination']['count'] ) ? (int) $data['pagination']['count'] : count( $programs );
 	$num_pages = $total > 0 ? (int) ceil( $total / $per_page ) : 0;
-	$has_more  = $num_pages > 1;
 
 	ob_start();
 	?>
 	<div
-		class="rwaq-programs"
+		class="rwaq-programs rwaq-programs--catalog"
 		data-per-page="<?php echo esc_attr( $per_page ); ?>"
 		data-columns="<?php echo esc_attr( $columns ); ?>"
 		data-detail-base="<?php echo esc_attr( $detail_base ); ?>"
 		data-default-sort="<?php echo esc_attr( programs_default_sort() ); ?>"
 		data-page="1"
-		data-has-more="<?php echo $has_more ? 'true' : 'false'; ?>"
 	>
 		<div class="rwaq-programs__overlay" hidden>
 			<?php echo programs_loader_svg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 		</div>
 
-		<?php if ( '' !== $title ) : ?>
-			<div class="rwaq-programs__header">
-				<h2 class="rwaq-programs__title"><?php echo esc_html( $title ); ?></h2>
-				<span class="rwaq-programs__total-badge">
-					<?php echo programs_icon( 'bookmark' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-					<span class="rwaq-programs__total-count" data-total-count><?php echo esc_html( number_format_i18n( $total ) ); ?></span>
-					<?php echo esc_html__( 'برنامجًا', 'tutor-sso' ); ?>
-				</span>
-			</div>
-		<?php endif; ?>
+		<div class="rwaq-programs__header">
+			<?php if ( '' !== $title || '' !== $subtitle ) : ?>
+				<div class="rwaq-programs__heading">
+					<?php if ( '' !== $title ) : ?>
+						<h2 class="rwaq-programs__title"><?php echo esc_html( $title ); ?></h2>
+					<?php endif; ?>
+					<?php if ( '' !== $subtitle ) : ?>
+						<p class="rwaq-programs__subtitle"><?php echo esc_html( $subtitle ); ?></p>
+					<?php endif; ?>
+				</div>
+			<?php endif; ?>
 
-		<div class="rwaq-programs__searchbar" role="search">
-			<span class="rwaq-programs__search-icon" aria-hidden="true"><?php echo programs_icon( 'search' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-			<label class="screen-reader-text" for="<?php echo esc_attr( $uid ); ?>-search"><?php echo esc_html__( 'ابحث في البرامج', 'tutor-sso' ); ?></label>
-			<input
-				type="search"
-				id="<?php echo esc_attr( $uid ); ?>-search"
-				class="rwaq-programs__search-input"
-				placeholder="<?php echo esc_attr__( 'ابحث باسم دورة أو برنامج أو في وصف البرنامج…', 'tutor-sso' ); ?>"
-				autocomplete="off"
-			/>
+			<div class="rwaq-programs__searchbar" role="search">
+				<span class="rwaq-programs__search-icon" aria-hidden="true"><?php echo programs_icon( 'search' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+				<label class="screen-reader-text" for="<?php echo esc_attr( $uid ); ?>-search"><?php echo esc_html__( 'ابحث في البرامج', 'tutor-sso' ); ?></label>
+				<input
+					type="search"
+					id="<?php echo esc_attr( $uid ); ?>-search"
+					class="rwaq-programs__search-input"
+					placeholder="<?php echo esc_attr__( 'ابحث عن برنامج…', 'tutor-sso' ); ?>"
+					autocomplete="off"
+				/>
+			</div>
 		</div>
 
 		<div class="rwaq-programs__layout">
@@ -706,7 +753,7 @@ function programs_catalog_shortcode( $atts ) {
 						<button type="button" class="rwaq-programs__sort-trigger" aria-haspopup="listbox" aria-expanded="false">
 							<span class="rwaq-programs__sort-caption"><?php echo esc_html__( 'الترتيب حسب', 'tutor-sso' ); ?></span>
 							<span class="rwaq-programs__sort-value"><?php echo esc_html( $default_label ); ?></span>
-							<span class="rwaq-programs__sort-chevron" aria-hidden="true"><?php echo programs_icon( 'caret' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+							<span class="rwaq-programs__sort-chevron" aria-hidden="true"><?php echo programs_asset_icon( 'sort-chevron', 16, 16 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 						</button>
 						<div class="rwaq-programs__sort-menu" role="listbox"></div>
 					</div>
@@ -718,11 +765,9 @@ function programs_catalog_shortcode( $atts ) {
 
 				<div class="rwaq-programs__status" role="status"><?php echo empty( $programs ) ? esc_html__( 'لا توجد برامج مطابقة.', 'tutor-sso' ) : ''; ?></div>
 
-				<div class="rwaq-programs__loader" hidden>
-					<?php echo programs_loader_svg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				<div class="rwaq-programs__pagination-wrap">
+					<?php echo programs_render_pagination( 1, $num_pages ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</div>
-
-				<div class="rwaq-programs__sentinel" aria-hidden="true"></div>
 			</div>
 		</div>
 	</div>

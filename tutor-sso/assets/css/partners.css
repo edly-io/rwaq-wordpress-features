@@ -1,42 +1,43 @@
 /**
- * Partners catalog styles.
+ * Partners catalog styles (Figma "Partners", experience.edly.io 5939:2933).
  *
- * Implements the Figma "Landing page → Partners catalogue" body (node
- * 9656-89828): a 204px hero band carrying the heading and a live count, a
- * toolbar (sort pill + search box) and a six-per-row grid of
- * partner logo cards.
+ * A light-blue page: the heading and partner count beside the search box, a
+ * results bar (match count + sort pill), then a six-per-row grid of white
+ * partner cards — a logo well above the name.
  *
  * Structural class names are the plugin's stable contract shared with
  * includes/partners/partners-catalog.php and assets/js/partners.js.
  *
  * Targets Arabic (RTL) pages — the wrapper carries dir="rtl" — but uses logical
- * properties and source order rather than physical offsets, so the layout also
- * reads correctly LTR. The one exception is the decorative blobs, whose
- * positions are visual composition and stay physical.
+ * properties and source order, so the layout also reads correctly LTR.
  *
- * IBM Plex Sans Arabic is enqueued globally as 'tutor-sso-programs-font'
- * (see tutor-sso.php).
+ * IBM Plex Sans Arabic is enqueued globally as 'tutor-sso-programs-font'.
  */
 
 .rwaq-partners {
-	/* Design tokens from the Figma library, mapped onto the plugin's --rwaq-*
-	   convention (see courses.css / programs.css). */
-	--rwaq-primary: #6c98c9;          /* Brand-80 */
-	--rwaq-text: #242424;             /* NeutralForeground1.Rest */
-	--rwaq-text-2: #424242;           /* NeutralForeground2.Rest */
-	--rwaq-muted: #616161;            /* NeutralForeground3.Rest */
-	--rwaq-placeholder: #707070;      /* NeutralForeground4.Rest */
-	--rwaq-border: #D1D1D1;           /* NeutralStroke1.Rest */
-	--rwaq-surface: #FFFFFF;          /* NeutralBackground1.Rest */
-	--rwaq-surface-2: #FBFBFB;        /* NeutralBackground2.Rest */
+	/* Design tokens from the Figma library, on the plugin's --rwaq-* convention. */
+	--rwaq-primary: #0258ed;          /* secondary/blue/l1 */
+	--rwaq-primary-soft: #e6eefd;     /* secondary/blue/l5 */
+	--rwaq-page-bg: #f5f8fe;          /* secondary/blue/l6 */
+	--rwaq-text: #252525;             /* secondary/grey/l1 */
+	--rwaq-muted: #666;               /* secondary/grey/l2 */
+	--rwaq-placeholder: #9e9e9e;
+	--rwaq-border: #e7e7e7;           /* secondary/grey/border */
+	--rwaq-card-border: #f4f4f4;      /* secondary/grey/l6 */
+	--rwaq-surface: #fff;
+	--rwaq-shadow: 0 14.44px 32.49px rgba(37, 37, 37, 0.11);
 
-	/* The design's 1232px content column inside a 1440px frame; the gutter is
-	   added on top of it, so the columns keep their designed width at full
-	   width. */
+	/* The design's 1232px content column; the gutter is added on top so the
+	   columns keep their designed width at full width. */
 	--rwaq-partners-wide: 1232px;
 	--rwaq-partners-gutter: 16px;
 
 	position: relative;
+	padding: 32px 0 64px;
+	/* The light-blue page runs edge to edge without widening the page. */
+	background: var(--rwaq-page-bg);
+	box-shadow: 0 0 0 100vmax var(--rwaq-page-bg);
+	clip-path: inset(0 -100vmax);
 	color: var(--rwaq-text);
 	font-family: 'IBM Plex Sans Arabic', sans-serif;
 	-webkit-font-smoothing: antialiased;
@@ -50,6 +51,12 @@
 
 .rwaq-partners img {
 	max-width: 100%;
+}
+
+.rwaq-partners__icon {
+	display: block;
+	flex: none;
+	max-width: none;
 }
 
 /* Screen-reader-only labels, in case the theme does not define the class. */
@@ -68,18 +75,9 @@
 /* ---- Template wrapper ----
    The plugin's own templates render <main class="site-main rwaq-partners-archive">
    (or …-page). Themes routinely cap `.site-main` at their own content width,
-   which would squeeze the 1232px column and every card with it — a 1000px cap
-   renders 148px cards instead of 192px.
-
-   Because these templates own that element, the cap is lifted on it directly
-   rather than breaking out with `width: 100vw`, which would overflow by the
-   scrollbar width on platforms where scrollbars take up space. `main` is included
-   in the selector so this outranks a bare `.site-main`, and !important covers the
-   case where the theme's rule is more specific still.
-
-   This only reaches a constraint on `.site-main` itself. If a theme constrains an
-   ancestor instead, the column will still be narrow — see the note in
-   templates/archive-partner.php. */
+   which would squeeze the 1232px column; the cap is lifted on that element
+   directly rather than breaking out with `width: 100vw`, which overflows by the
+   scrollbar width where scrollbars take up space. */
 main.rwaq-partners-archive,
 main.rwaq-partners-page,
 .rwaq-partners-archive,
@@ -88,144 +86,119 @@ main.rwaq-partners-page,
 	width: auto !important;
 	margin-inline: 0 !important;
 	padding-inline: 0 !important;
+	overflow-x: clip;
 }
 
-/* Shared container. */
-.rwaq-partners__hero-inner,
-.rwaq-partners__content-inner {
+.rwaq-partners__inner {
 	max-width: calc(var(--rwaq-partners-wide) + var(--rwaq-partners-gutter) * 2);
 	margin-inline: auto;
 	padding-inline: var(--rwaq-partners-gutter);
 }
 
-/* ---- Hero band ----
-   The tint is full-bleed while the content stays in the 1232px column. It uses a
-   spread box-shadow rather than `width: 100vw`, because box-shadow paints
-   outside the border box without taking part in layout — so it cannot push the
-   page into a horizontal scrollbar the way 100vw does where scrollbars take up
-   space. clip-path then trims the shadow vertically while leaving it free
-   horizontally. Same approach as the instructor hero. */
-.rwaq-partners__hero {
-	position: relative;
-	overflow: hidden;
-	background: var(--rwaq-surface-2);
-	box-shadow: 0 0 0 100vmax var(--rwaq-surface-2);
-	clip-path: inset(0 -100vmax);
-	min-height: 204px;
+/* ---- Header: heading + count, search ---- */
+.rwaq-partners__header {
 	display: flex;
 	align-items: center;
+	justify-content: space-between;
+	gap: 24px;
+	margin-bottom: 56px;
 }
 
-/* Decorative radial blobs, reusing the instructor page's exported ellipses.
-   Physical offsets on purpose: this is visual composition, not content, and must
-   not mirror with the text direction. The band clips them. */
-.rwaq-partners__blobs {
-	position: absolute;
-	inset: 0;
-	pointer-events: none;
-}
-
-.rwaq-partners__blob {
-	position: absolute;
-	width: 297px;
-	height: 297px;
-}
-
-/* Positions derived from the design's Group 5, flattened onto the 204px band. */
-.rwaq-partners__blob--1 {
-	left: 0;
-	top: -224px;
-}
-
-.rwaq-partners__blob--2 {
-	left: 484px;
-	top: 62px;
-}
-
-.rwaq-partners__blob--3 {
-	left: 1053px;
-	top: -297px;
-}
-
-.rwaq-partners__blob--4 {
-	right: 0;
-	top: -62px;
-}
-
-.rwaq-partners__hero-inner {
-	position: relative;
-	z-index: 1;
-	width: 100%;
+.rwaq-partners__heading {
 	display: flex;
 	flex-direction: column;
-	align-items: center;
-	gap: 24px;
-	padding-block: 40px;
-	text-align: center;
+	gap: 8px;
+	min-width: 0;
 }
 
-.rwaq-partners__title {
+.rwaq-partners .rwaq-partners__title {
 	margin: 0;
+	color: var(--rwaq-text);
+	font-family: inherit;
 	font-size: 32px;
 	font-weight: 600;
 	line-height: 40px;
-	color: var(--rwaq-text);
 }
 
-.rwaq-partners__count {
+.rwaq-partners .rwaq-partners__count {
 	margin: 0;
-	max-width: 592px;
-	font-size: 16px;
-	font-weight: 400;
-	line-height: 28px;
 	color: var(--rwaq-muted);
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 22px;
 }
 
-/* ---- Content ---- */
-.rwaq-partners__content-inner {
+.rwaq-partners__searchbar {
 	position: relative;
-	padding-block: 36px 64px;
+	flex: 0 1 380px;
+	min-width: 0;
 }
 
-/* Overlay shown while a search or sort reloads the whole grid. */
-.rwaq-partners__overlay {
+.rwaq-partners__search-icon {
 	position: absolute;
-	inset: 0;
-	z-index: 2;
-	display: flex;
-	align-items: flex-start;
-	justify-content: center;
-	padding-top: 120px;
-	background: rgba(255, 255, 255, 0.7);
-	backdrop-filter: blur(1px);
+	inset-inline-end: 16px; /* left in RTL */
+	top: 50%;
+	display: inline-flex;
+	transform: translateY(-50%);
+	pointer-events: none;
 }
 
-.rwaq-partners__overlay[hidden] {
-	display: none;
+.rwaq-partners input.rwaq-partners__search-input {
+	width: 100%;
+	height: 44px;
+	padding-inline-start: 20px;
+	padding-inline-end: 48px;
+	border: 1px solid var(--rwaq-border);
+	border-radius: 9999px;
+	outline: none;
+	box-shadow: none;
+	background: var(--rwaq-surface);
+	color: var(--rwaq-text);
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 22px;
+	transition: border-color 0.15s;
 }
 
-/* ---- Toolbar ----
-   Source order puts the search group first so that, under RTL, it lands at the
-   right edge and the sort pill at the left — as designed. */
-.rwaq-partners__toolbar {
+.rwaq-partners input.rwaq-partners__search-input:focus {
+	border-color: var(--rwaq-primary);
+}
+
+.rwaq-partners__search-input::placeholder {
+	color: var(--rwaq-placeholder);
+}
+
+.rwaq-partners__search-input::-webkit-search-cancel-button,
+.rwaq-partners__search-input::-webkit-search-decoration {
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+/* ---- Results ---- */
+.rwaq-partners__content {
+	position: relative;
+}
+
+/* Sort pill at the start (right in RTL), match count at the end. */
+.rwaq-partners__bar {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 	gap: 16px;
-	flex-wrap: wrap;
 	margin-bottom: 20px;
 }
 
-.rwaq-partners__toolbar-end {
-	display: flex;
-	align-items: center;
-	gap: 16px;
-	flex-wrap: wrap;
+.rwaq-partners .rwaq-partners__result-count {
+	margin: 0;
+	color: var(--rwaq-muted);
+	font-size: 14px;
+	line-height: 22px;
 }
 
-/* Sort pill. */
 .rwaq-partners__sort {
 	position: relative;
+	flex: none;
 }
 
 .rwaq-partners__sort-select {
@@ -239,61 +212,69 @@ main.rwaq-partners-page,
 	border: 0;
 }
 
-.rwaq-partners__pill {
-	appearance: none;
+.rwaq-partners .rwaq-partners__pill,
+.rwaq-partners .rwaq-partners__pill:hover,
+.rwaq-partners .rwaq-partners__pill:focus {
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
-	padding: 8px 14px;
-	border: 1px solid var(--rwaq-border);
-	border-radius: 8px;
-	background: var(--rwaq-surface);
-	cursor: pointer;
+	height: 42px;
+	padding-block: 4px;
+	padding-inline-start: 16px;
+	padding-inline-end: 4px;
+	border: 1px solid var(--rwaq-border) !important;
+	border-radius: 9999px;
+	background: var(--rwaq-surface) !important;
+	box-shadow: var(--rwaq-shadow) !important;
+	color: inherit !important;
 	font-family: inherit;
 	font-size: 14px;
 	line-height: 22px;
-	white-space: nowrap;
+	cursor: pointer;
 }
 
 .rwaq-partners__pill-caption {
-	font-weight: 400;
 	color: var(--rwaq-muted);
+	font-weight: 400;
 }
 
 .rwaq-partners__pill-value {
-	font-weight: 600;
 	color: var(--rwaq-text);
-}
-
-.rwaq-partners__pill-value[hidden] {
-	display: none;
+	font-weight: 600;
+	white-space: nowrap;
 }
 
 .rwaq-partners__pill-chevron {
 	display: inline-flex;
-	transition: transform 0.15s ease;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border-radius: 9999px;
+	background: var(--rwaq-card-border);
 }
 
-.rwaq-partners__sort.is-open .rwaq-partners__pill-chevron {
+.rwaq-partners__pill-chevron .rwaq-partners__icon {
+	transition: transform 0.15s;
+}
+
+.rwaq-partners__sort.is-open .rwaq-partners__pill-chevron .rwaq-partners__icon {
 	transform: rotate(180deg);
 }
 
-/* Dropdown menu, shared shape with the courses catalog's sort menu. */
 .rwaq-partners__menu {
 	position: absolute;
 	top: calc(100% + 8px);
 	inset-inline-start: 0;
 	z-index: 20;
-	width: 240px;
+	display: none;
+	width: 220px;
 	max-width: 80vw;
-	max-height: 320px;
-	overflow-y: auto;
 	padding: 8px;
-	border: 1px solid #e5e5e5;
+	border: 1px solid var(--rwaq-card-border);
 	border-radius: 12px;
 	background: var(--rwaq-surface);
-	box-shadow: 0 12px 28px rgba(16, 24, 40, 0.14);
-	display: none;
+	box-shadow: var(--rwaq-shadow);
 }
 
 .rwaq-partners__sort.is-open .rwaq-partners__menu {
@@ -301,209 +282,81 @@ main.rwaq-partners-page,
 }
 
 .rwaq-partners__option {
-	padding: 10px 14px;
+	padding: 8px 12px;
 	border-radius: 8px;
+	color: var(--rwaq-text);
 	font-size: 14px;
 	line-height: 22px;
-	color: var(--rwaq-text);
 	text-align: start;
 	cursor: pointer;
 }
 
-/* No hover treatment on the options — selection is the only thing that changes
-   their appearance. Restated across the interaction states and pinned, for the
-   same reason as the search input: these sit inside theme-styled containers. */
-.rwaq-partners .rwaq-partners__option,
-.rwaq-partners .rwaq-partners__option:hover,
-.rwaq-partners .rwaq-partners__option:focus,
-.rwaq-partners .rwaq-partners__option:active {
-	background: none !important;
-	color: var(--rwaq-text) !important;
+.rwaq-partners__option:hover {
+	background: var(--rwaq-page-bg);
 }
 
-.rwaq-partners .rwaq-partners__option.is-selected,
-.rwaq-partners .rwaq-partners__option.is-selected:hover,
-.rwaq-partners .rwaq-partners__option.is-selected:focus {
-	background: #f4f4f6 !important;
+.rwaq-partners__option.is-selected {
+	background: var(--rwaq-primary-soft);
 	font-weight: 600;
 }
 
-/* The pill is a bare <button>, so the theme's button styling reaches it too. */
-.rwaq-partners .rwaq-partners__pill,
-.rwaq-partners .rwaq-partners__pill:hover,
-.rwaq-partners .rwaq-partners__pill:focus,
-.rwaq-partners .rwaq-partners__pill:active {
-	background: var(--rwaq-surface) !important;
-	border-color: var(--rwaq-border) !important;
-	box-shadow: none !important;
-	text-decoration: none !important;
-	opacity: 1 !important;
-}
-
-.rwaq-partners .rwaq-partners__pill .rwaq-partners__pill-caption,
-.rwaq-partners .rwaq-partners__pill:hover .rwaq-partners__pill-caption,
-.rwaq-partners .rwaq-partners__pill:focus .rwaq-partners__pill-caption {
-	color: var(--rwaq-muted) !important;
-}
-
-.rwaq-partners .rwaq-partners__pill .rwaq-partners__pill-chevron svg,
-.rwaq-partners .rwaq-partners__pill:hover .rwaq-partners__pill-chevron svg,
-.rwaq-partners .rwaq-partners__pill:focus .rwaq-partners__pill-chevron svg {
-	stroke: var(--rwaq-text) !important;
-	color: var(--rwaq-text) !important;
-}
-
-.rwaq-partners .rwaq-partners__pill .rwaq-partners__pill-value,
-.rwaq-partners .rwaq-partners__pill:hover .rwaq-partners__pill-value,
-.rwaq-partners .rwaq-partners__pill:focus .rwaq-partners__pill-value {
-	color: var(--rwaq-text) !important;
-}
-
-/* ---- Search box ---- */
-.rwaq-partners__searchbar {
-	position: relative;
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	width: 304px;
-	max-width: 100%;
-	height: 40px;
-	padding-inline: 10px;
-	border: 1px solid var(--rwaq-border);
-	border-radius: 8px;
-	background: var(--rwaq-surface);
-}
-
-/* Source order puts the input first, so the icon sits at the inline end — the
-   left, in RTL — as the design shows.
-
-   The box's single 1px border comes from .rwaq-partners__searchbar above; the
-   input itself must contribute nothing. Themes routinely style
-   `input[type="search"]` with their own border, background, inset shadow and
-   radius, which then draws a second frame *inside* this one. Every one of those
-   is pinned off across all states.
-
-   Note the `.rwaq-partners` prefix: it is load-bearing, not decorative. A theme
-   rule for `input[type="search"]` scores (0,1,1), which outranks a bare
-   `.rwaq-partners__search-input` at (0,1,0) — and !important on both sides is a
-   tie that specificity then decides. The prefix takes it to (0,2,0) and wins. */
-.rwaq-partners .rwaq-partners__search-input,
-.rwaq-partners .rwaq-partners__search-input:hover,
-.rwaq-partners .rwaq-partners__search-input:focus,
-.rwaq-partners .rwaq-partners__search-input:focus-visible,
-.rwaq-partners .rwaq-partners__search-input:active {
-	appearance: none !important;
-	-webkit-appearance: none !important;
-	border: 0 !important;
-	border-radius: 0 !important;
-	background: none !important;
-	box-shadow: none !important;
-	outline: none !important;
-	min-height: 0 !important;
-	max-width: none !important;
-}
-
-.rwaq-partners__search-input {
-	flex: 1 1 auto;
-	min-width: 0;
-	width: auto;
-	height: 100%;
-	margin: 0;
-	padding: 0 2px;
-	font-family: inherit;
-	font-size: 16px;
-	line-height: 28px;
-	color: var(--rwaq-text);
-}
-
-.rwaq-partners__search-input::placeholder {
-	color: var(--rwaq-placeholder);
-	opacity: 1;
-}
-
-.rwaq-partners__search-icon {
-	flex: 0 0 auto;
-	display: inline-flex;
-	width: 24px;
-	height: 24px;
-}
-
-/* Chrome shows its own clear button on type=search; the design has none. */
-.rwaq-partners__search-input::-webkit-search-cancel-button {
-	appearance: none;
-}
-
-/* ---- Grid ----
-   Six 192px columns with a 16px gutter in the 1232px container, 20px between
-   rows. Flexbox with a computed basis rather than grid, matching the other
-   catalogs, so the column count can come from the shortcode. */
+/* ---- Grid ---- */
 .rwaq-partners__grid {
-	--rwaq-partners-gap: 16px;
-	--rwaq-partners-row-gap: 20px;
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--rwaq-partners-row-gap) var(--rwaq-partners-gap);
+	display: grid;
+	grid-template-columns: repeat(var(--rwaq-partners-columns, 6), minmax(0, 1fr));
+	gap: 20px;
+}
+
+.rwaq-partners__grid:empty {
+	display: none;
 }
 
 /* ---- Card ---- */
 .rwaq-partner-card {
-	flex: 0 0 calc(
-		(100% - (var(--rwaq-partners-columns, 6) - 1) * var(--rwaq-partners-gap, 16px))
-		/ var(--rwaq-partners-columns, 6)
-	);
-	min-width: 0;
-	min-height: 202px;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 16px;
+	gap: 12px;
+	min-width: 0;
 	padding: 16px;
-	border: 1px solid var(--rwaq-border);
-	border-radius: 10px;
+	border: 1px solid var(--rwaq-card-border);
+	border-radius: 20px;
 	background: var(--rwaq-surface);
-	color: inherit;
+	box-shadow: 0 14.44px 16.245px rgba(37, 37, 37, 0.11);
+	color: var(--rwaq-text);
 	text-decoration: none;
 	transition: box-shadow 0.15s ease, transform 0.15s ease;
 }
 
-/* The lift the courses / programs / blog cards use, so every card in the plugin
-   behaves the same on hover. Only applied to cards that actually link. */
 a.rwaq-partner-card:hover {
-	box-shadow: 0 8px 22px rgba(16, 24, 40, 0.1);
+	box-shadow: 0 18px 28px rgba(37, 37, 37, 0.16);
+	color: var(--rwaq-text);
+	text-decoration: none;
 	transform: translateY(-2px);
 }
 
-@media (prefers-reduced-motion: reduce) {
-	.rwaq-partner-card {
-		transition: none;
-	}
-
-	a.rwaq-partner-card:hover {
-		transform: none;
-	}
+a.rwaq-partner-card:focus-visible {
+	outline: 2px solid var(--rwaq-primary);
+	outline-offset: 2px;
 }
 
 /* Logo well. The logos are arbitrary uploads of unknown aspect ratio, so they
-   are bound by height and `contain` keeps every one undistorted — the 60px cap
-   is the height of the design's own logo leaf inside its 102px well. */
-.rwaq-partners .rwaq-partner-card__logo {
-	flex: 0 0 auto;
+   are bound by box and `contain` keeps every one undistorted. */
+.rwaq-partner-card__logo {
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	width: 100%;
-	height: 102px;
-	border-start-start-radius: 6px;
-	border-start-end-radius: 6px;
-	background: var(--rwaq-surface);
+	height: 90px;
 	color: #b6bccb;
 }
 
-.rwaq-partner-card__image {
-	max-width: 100%;
-	max-height: 60px;
+.rwaq-partners .rwaq-partner-card__image {
+	display: block;
 	width: auto;
+	max-width: min(136px, 100%);
 	height: auto;
+	max-height: 56px;
 	object-fit: contain;
 }
 
@@ -511,45 +364,44 @@ a.rwaq-partner-card:hover {
 	display: inline-flex;
 }
 
-.rwaq-partner-card__text {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 4px;
-	width: 100%;
-	text-align: center;
-}
-
 .rwaq-partner-card__name {
+	width: 100%;
+	overflow: hidden;
+	color: var(--rwaq-text);
 	font-size: 16px;
 	font-weight: 600;
 	line-height: 26px;
-	color: var(--rwaq-text);
-	/* Two lines at most, so one long name cannot outgrow its row. */
-	display: -webkit-box;
-	-webkit-line-clamp: 2;
-	line-clamp: 2;
-	-webkit-box-orient: vertical;
-	overflow: hidden;
-}
-
-.rwaq-partner-card__subtitle {
-	font-size: 14px;
-	font-weight: 400;
-	line-height: 22px;
-	color: var(--rwaq-muted);
-	max-width: 100%;
-	white-space: nowrap;
-	overflow: hidden;
+	text-align: center;
 	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
-/* ---- Status + loader ---- */
+a.rwaq-partner-card:hover .rwaq-partner-card__name {
+	color: var(--rwaq-primary);
+}
+
+/* ---- Status, loaders ---- */
+.rwaq-partners__overlay {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+	padding-top: 120px;
+	background: rgba(245, 248, 254, 0.7);
+	backdrop-filter: blur(1px);
+}
+
+.rwaq-partners__overlay[hidden] {
+	display: none;
+}
+
 .rwaq-partners__status {
 	padding: 32px 0;
+	color: var(--rwaq-muted);
 	font-size: 14px;
 	line-height: 22px;
-	color: var(--rwaq-muted);
 	text-align: center;
 }
 
@@ -567,9 +419,7 @@ a.rwaq-partner-card:hover {
 	display: none;
 }
 
-/* Infinite-scroll tripwire: occupies a sliver of layout so the observer can see
-   it enter and leave the viewport. Never display:none — a zero-box element never
-   intersects anything. */
+/* Infinite-scroll tripwire: needs a sliver of layout to be observable. */
 .rwaq-partners__sentinel {
 	width: 100%;
 	height: 1px;
@@ -589,84 +439,67 @@ a.rwaq-partner-card:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
+	.rwaq-partner-card {
+		transition: none;
+	}
+
+	a.rwaq-partner-card:hover {
+		transform: none;
+	}
+
 	.rwaq-partners__spinner {
 		animation-duration: 2.4s;
 	}
 }
 
-/* ---- Responsive ----
-   The design is a single 1440px frame; these steps keep its proportions intact
-   above 1280px and step the column count down from there. */
-@media (max-width: 1279px) {
-	.rwaq-partner-card {
-		flex-basis: calc((100% - 4 * var(--rwaq-partners-gap)) / 5);
-	}
-
-	.rwaq-partners__blob--2 {
-		left: 34%;
+/* ---- Responsive ---- */
+@media (max-width: 1200px) {
+	.rwaq-partners__grid {
+		grid-template-columns: repeat(5, minmax(0, 1fr));
 	}
 }
 
-@media (max-width: 1023px) {
-	.rwaq-partner-card {
-		flex-basis: calc((100% - 3 * var(--rwaq-partners-gap)) / 4);
-	}
-
-	.rwaq-partners__title {
-		font-size: 28px;
-		line-height: 36px;
+@media (max-width: 1024px) {
+	.rwaq-partners__grid {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
 	}
 }
 
-@media (max-width: 767px) {
-	.rwaq-partners__hero {
-		min-height: 0;
-	}
-
-	.rwaq-partners__hero-inner {
-		padding-block: 32px;
-	}
-
-	.rwaq-partners__title {
-		font-size: 24px;
-		line-height: 32px;
-	}
-
-	.rwaq-partners__content-inner {
-		padding-block: 24px 40px;
-	}
-
-	/* The toolbar's two groups stack, each filling the row. */
-	.rwaq-partners__toolbar,
-	.rwaq-partners__toolbar-end {
-		gap: 12px;
-	}
-
-	.rwaq-partners__toolbar-end {
-		width: 100%;
+@media (max-width: 900px) {
+	.rwaq-partners__header {
+		flex-direction: column;
+		align-items: stretch;
+		margin-bottom: 32px;
 	}
 
 	.rwaq-partners__searchbar {
-		width: 100%;
+		flex-basis: auto;
 	}
 
-	.rwaq-partner-card {
-		flex-basis: calc((100% - 2 * var(--rwaq-partners-gap)) / 3);
-	}
-
-	.rwaq-partners__blob--2,
-	.rwaq-partners__blob--3 {
-		display: none;
+	.rwaq-partners__grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
 }
 
-@media (max-width: 519px) {
-	.rwaq-partner-card {
-		flex-basis: calc((100% - var(--rwaq-partners-gap)) / 2);
-		min-height: 0;
+@media (max-width: 600px) {
+	.rwaq-partners {
+		padding: 24px 0 40px;
 	}
 
-	.rwaq-partners .rwaq-partner-card__logo {
-		height: 80px;
+	.rwaq-partners .rwaq-partners__title {
+		font-size: 26px;
+		line-height: 34px;
+	}
+
+	/* Count above the sort pill. */
+	.rwaq-partners__bar {
+		flex-direction: column-reverse;
+		align-items: flex-start;
+		gap: 12px;
+	}
+
+	.rwaq-partners__grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 12px;
 	}
 }

@@ -1,17 +1,25 @@
 /**
- * Course detail styles.
+ * Course detail styles (Figma "Course Detail", experience.edly.io 5939:1781).
+ *
+ * A light-blue page with a breadcrumb, then a 784px main column (video,
+ * category tags, title, provider, facts card, الوصف panel) beside a 400px rail
+ * (enroll card, instructors card), and related courses on a white band below.
  *
  * IBM Plex Sans Arabic is enqueued globally as 'tutor-sso-programs-font'.
  */
 
 .rwaq-cd {
 	/* Design tokens from the Figma library, on the plugin's --rwaq-* convention. */
-	--rwaq-primary: #6c98c9;          /* Brand-80 */
-	--rwaq-primary-soft: #f6fbff;     /* Brand-10 */
-	--rwaq-text: #242424;             /* NeutralForeground1.Rest */
-	--rwaq-muted: #616161;            /* NeutralForeground3.Rest */
-	--rwaq-border: #D1D1D1;           /* NeutralStroke1.Rest */
-	--rwaq-surface: #FFFFFF;          /* NeutralBackground1.Rest */
+	--rwaq-primary: #0258ed;          /* secondary/blue/l1 */
+	--rwaq-primary-soft: #e6eefd;     /* secondary/blue/l5 */
+	--rwaq-page-bg: #f5f8fe;          /* secondary/blue/l6 */
+	--rwaq-cta: #dd1f25;              /* primary/red/l1 */
+	--rwaq-cta-hover: #c41a20;
+	--rwaq-text: #252525;             /* secondary/grey/l1 */
+	--rwaq-muted: #666;               /* secondary/grey/l2 */
+	--rwaq-border: #f4f4f4;           /* secondary/grey/l6 */
+	--rwaq-surface: #fff;
+	--rwaq-shadow: 0 14.44px 32.49px rgba(37, 37, 37, 0.11);
 
 	/* The design's 1232px content column; the gutter is added on top so the
 	   columns keep their designed width at full width. */
@@ -22,7 +30,11 @@
 	color: var(--rwaq-text);
 	font-family: 'IBM Plex Sans Arabic', sans-serif;
 	-webkit-font-smoothing: antialiased;
-	padding-block: 40px 64px;
+	/* The light-blue page background runs edge to edge without widening the
+	   page (no horizontal scroll). */
+	background: var(--rwaq-page-bg);
+	box-shadow: 0 0 0 100vmax var(--rwaq-page-bg);
+	clip-path: inset(0 -100vmax);
 }
 
 .rwaq-cd *,
@@ -44,6 +56,7 @@ main.rwaq-course-single,
 	width: auto !important;
 	margin-inline: 0 !important;
 	padding-inline: 0 !important;
+	overflow-x: clip;
 }
 
 .rwaq-cd__inner {
@@ -57,42 +70,46 @@ main.rwaq-course-single,
 	display: flex;
 	align-items: center;
 	flex-wrap: wrap;
-	gap: 16px;
+	gap: 8px;
 	padding-block: 16px;
 	font-size: 12px;
-	font-weight: 600;
+	font-weight: 400;
 	line-height: 16px;
 }
 
-.rwaq-cd .rwaq-cd__crumb {
-	color: var(--rwaq-primary);
+.rwaq-cd .rwaq-cd__crumb,
+.rwaq-cd a.rwaq-cd__crumb:hover {
+	color: var(--rwaq-muted);
 	text-decoration: none;
+}
+
+.rwaq-cd a.rwaq-cd__crumb:hover {
+	color: var(--rwaq-primary);
 }
 
 .rwaq-cd .rwaq-cd__crumb--current {
 	max-width: 60ch;
 	overflow: hidden;
-	color: var(--rwaq-muted);
+	color: var(--rwaq-text);
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
 .rwaq-cd__crumb-sep {
 	display: inline-flex;
-	/* The chevron points at the previous crumb, which is to the right in RTL. */
-	transform: scaleX(-1);
 }
 
-.rwaq-cd__crumb-sep svg {
+.rwaq-cd__crumb-sep img {
 	display: block;
 }
 
 .rwaq-cd__error {
-	margin: 0;
+	margin: 24px 0 64px;
 	padding: 24px;
 	border: 1px solid var(--rwaq-border);
-	border-radius: 10px;
+	border-radius: 16px;
 	background: var(--rwaq-surface);
+	box-shadow: var(--rwaq-shadow);
 	color: var(--rwaq-muted);
 	font-size: 14px;
 	line-height: 22px;
@@ -100,25 +117,26 @@ main.rwaq-course-single,
 }
 
 /* ---- Layout ----
-   742px main column on the right (RTL: first in source), 430px rail on the
-   left, 60px apart. */
+   784px main column on the right (RTL: first in source), 400px rail on the
+   left, 48px apart. */
 .rwaq-cd__layout {
 	display: flex;
 	align-items: flex-start;
-	gap: 60px;
+	gap: 48px;
+	padding-block: 24px 64px;
 }
 
 .rwaq-cd__main {
-	flex: 1 1 742px;
+	flex: 1 1 784px;
 	min-width: 0;
 	display: flex;
 	flex-direction: column;
-	gap: 48px;
+	gap: 24px;
 }
 
 .rwaq-cd__rail {
-	flex: 0 0 430px;
-	max-width: 430px;
+	flex: 0 0 400px;
+	max-width: 400px;
 	display: flex;
 	flex-direction: column;
 	gap: 24px;
@@ -127,10 +145,11 @@ main.rwaq-course-single,
 /* ---- Intro video ---- */
 .rwaq-cd__video {
 	position: relative;
-	aspect-ratio: 742 / 384;
-	border-radius: 10px;
+	aspect-ratio: 16 / 9;
+	border-radius: 16px;
 	overflow: hidden;
 	background: #000;
+	box-shadow: var(--rwaq-shadow);
 }
 
 .rwaq-cd__video iframe {
@@ -153,16 +172,15 @@ main.rwaq-course-single,
 .rwaq-cd__pills {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 16px;
+	gap: 12px;
 	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 
 .rwaq-cd__pill {
-	padding: 9px 17px;
-	border: 1px solid var(--rwaq-primary-soft);
-	border-radius: 8px;
+	padding: 6px 12px;
+	border-radius: 6px;
 	background: var(--rwaq-primary-soft);
 	color: var(--rwaq-primary);
 	font-size: 12px;
@@ -174,7 +192,7 @@ main.rwaq-course-single,
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
-	max-width: 670px;
+	width: 100%;
 }
 
 .rwaq-cd__title {
@@ -190,14 +208,14 @@ main.rwaq-course-single,
 	color: var(--rwaq-muted);
 	font-size: 14px;
 	font-weight: 400;
-	line-height: 28px;
+	line-height: 22px;
 }
 
-/* ---- Organization ---- */
+/* ---- Organization: "presented by" text, then the logo tile ---- */
 .rwaq-cd__org {
 	display: flex;
 	align-items: center;
-	gap: 24px;
+	gap: 16px;
 }
 
 .rwaq-cd__org-text {
@@ -208,31 +226,32 @@ main.rwaq-course-single,
 }
 
 .rwaq-cd__org-label {
-	color: var(--rwaq-text);
-	font-size: 10px;
-	line-height: 14px;
+	color: var(--rwaq-muted);
+	font-size: 12px;
+	line-height: 16px;
 }
 
 /* Prefixed, and colours pinned on hover, so a theme link rule cannot recolor
    either the name or the logo tile now that both link. */
 .rwaq-cd .rwaq-cd__org-name,
 .rwaq-cd .rwaq-cd__org-name:hover {
-	display: inline-block;
-	padding-bottom: 6px;
-	border-bottom: 1px solid var(--rwaq-primary);
 	color: var(--rwaq-primary);
-	font-size: 14px;
-	line-height: 22px;
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 26px;
 	text-decoration: none;
 }
 
+/* The logo tile follows the text (left of it in RTL). */
 .rwaq-cd__org-logo {
+	order: 2;
 	display: flex;
 	align-items: center;
-	padding: 16px;
+	padding: 12px 20px;
 	border: 1px solid var(--rwaq-border);
-	border-radius: 8px;
+	border-radius: 12px;
 	background: var(--rwaq-surface);
+	box-shadow: var(--rwaq-shadow);
 }
 
 .rwaq-cd a.rwaq-cd__org-logo {
@@ -240,7 +259,7 @@ main.rwaq-course-single,
 }
 
 .rwaq-cd a.rwaq-cd__org-logo:hover {
-	box-shadow: 0 4px 12px rgba(16, 24, 40, 0.08);
+	box-shadow: 0 18px 40px rgba(37, 37, 37, 0.16);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -256,15 +275,18 @@ main.rwaq-course-single,
 	object-fit: contain;
 }
 
-/* ---- Meta chips ---- */
+/* ---- Facts card (certificate, learners) ---- */
 .rwaq-cd__chips {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 32px;
+	align-items: center;
+	gap: 16px 32px;
 	width: 100%;
-	padding: 24px;
-	border-radius: 8px;
+	padding: 20px 24px;
+	border: 1px solid var(--rwaq-border);
+	border-radius: 16px;
 	background: var(--rwaq-surface);
+	box-shadow: var(--rwaq-shadow);
 }
 
 .rwaq-cd__chip {
@@ -282,12 +304,25 @@ main.rwaq-course-single,
 }
 
 .rwaq-cd__chip-value {
+	font-size: 12px;
 	font-weight: 600;
+	line-height: 16px;
 }
 
-/* ---- Sections (الوصف, related) ---- */
+/* ---- Panels (الوصف) ---- */
+.rwaq-cd__panel {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	padding: 32px;
+	border: 1px solid var(--rwaq-border);
+	border-radius: 16px;
+	background: var(--rwaq-surface);
+	box-shadow: var(--rwaq-shadow);
+}
+
 .rwaq-cd__section-title {
-	margin: 0 0 24px;
+	margin: 0;
 	color: var(--rwaq-text);
 	font-size: 24px;
 	font-weight: 600;
@@ -295,10 +330,9 @@ main.rwaq-course-single,
 }
 
 .rwaq-cd__prose {
-	max-width: 670px;
 	color: var(--rwaq-muted);
 	font-size: 14px;
-	line-height: 28px;
+	line-height: 22px;
 }
 
 .rwaq-cd__prose > *:first-child {
@@ -307,6 +341,14 @@ main.rwaq-course-single,
 
 .rwaq-cd__prose > *:last-child {
 	margin-bottom: 0;
+}
+
+.rwaq-cd__prose section > *:last-child {
+	margin-bottom: 0;
+}
+
+.rwaq-cd__prose section + section {
+	margin-top: 24px;
 }
 
 .rwaq-cd__prose p {
@@ -320,7 +362,11 @@ main.rwaq-course-single,
 }
 
 .rwaq-cd__prose li {
-	margin-bottom: 8px;
+	margin-bottom: 16px;
+}
+
+.rwaq-cd__prose ul li::marker {
+	color: #4e8af2;
 }
 
 .rwaq-cd__prose h1,
@@ -343,16 +389,25 @@ main.rwaq-course-single,
 	border-radius: 8px;
 }
 
-/* Related courses span the full 1232 column, below the two-column layout. */
+/* ---- Related courses: a full-width white band below the layout ---- */
 .rwaq-cd__section--related {
-	margin-top: 56px;
+	padding-block: 48px;
+	background: var(--rwaq-surface);
+	box-shadow: 0 0 0 100vmax var(--rwaq-surface);
+	clip-path: inset(0 -100vmax);
+}
+
+.rwaq-cd__section--related .rwaq-cd__section-title {
+	margin-bottom: 32px;
+	font-size: 28px;
+	line-height: 36px;
 }
 
 /* The catalog card sizes itself from these two vars, so a plain flex row gives
-   the same 4-up grid as the listing. */
+   the same grid as the listing, 4 across. */
 .rwaq-cd__related {
 	--rwaq-courses-columns: 4;
-	--rwaq-courses-gap: 24px;
+	--rwaq-courses-gap: 20px;
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--rwaq-courses-gap);
@@ -361,20 +416,24 @@ main.rwaq-course-single,
 /* ---- Rail cards ---- */
 .rwaq-cd__card {
 	border: 1px solid var(--rwaq-border);
-	border-radius: 10px;
+	border-radius: 16px;
 	background: var(--rwaq-surface);
+	box-shadow: var(--rwaq-shadow);
 }
 
-/* Enroll card: 295px cover, then the [tutor_enroll_button] output. */
+/* Enroll card: cover, price, then the call to action, 16px apart. */
 .rwaq-cd__enroll {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
 	padding: 16px;
 }
 
 .rwaq-cd__enroll-media {
-	height: 295px;
-	border-radius: 10px;
+	height: 207px;
+	border-radius: 12px;
 	overflow: hidden;
-	background: var(--rwaq-primary-soft);
+	background: var(--rwaq-page-bg);
 }
 
 .rwaq-cd__enroll-media img {
@@ -384,19 +443,51 @@ main.rwaq-course-single,
 	object-fit: cover;
 }
 
-/* The panel follows the cover inside the card. */
-.rwaq-cd__enroll .rwaq-cd__price {
-	margin-top: 12px;
+/* Price panel (shared markup, see price-panel.css) restyled for this page. */
+.rwaq-cd .rwaq-cd__enroll .rwaq-cd__price {
+	gap: 8px;
+	padding: 16px;
+	border-radius: 12px;
+	background: var(--rwaq-page-bg);
+}
+
+.rwaq-cd .rwaq-cd__enroll .rwaq-cd__price-label {
+	color: var(--rwaq-muted);
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 16px;
+}
+
+.rwaq-cd .rwaq-cd__enroll .rwaq-cd__price-now,
+.rwaq-cd .rwaq-cd__enroll .rwaq-cd__price-free {
+	color: var(--rwaq-text);
+	font-size: 20px;
+	font-weight: 600;
+	line-height: 28px;
+}
+
+.rwaq-cd .rwaq-cd__enroll .rwaq-cd__price-free {
+	color: #2e7d32;
+}
+
+.rwaq-cd .rwaq-cd__enroll .rwaq-cd__price-was {
+	color: var(--rwaq-muted);
+	font-weight: 400;
+}
+
+.rwaq-cd .rwaq-cd__enroll .rwaq-cd__price-badge {
+	padding: 2px 8px;
+	border-radius: 9999px;
+	background: var(--rwaq-cta);
 }
 
 .rwaq-cd__enroll .tutor-sso-enroll-wrap {
 	display: flex;
 	flex-direction: column;
 	gap: 8px;
-	margin-top: 12px;
 }
 
-/* Pin the shared enroll button to the design's brand block. Prefixed so it
+/* Pin the shared enroll button to the design's red pill. Prefixed so it
    outranks both the shared enroll styles and the theme's button rules. */
 .rwaq-cd .rwaq-cd__enroll .tutor-sso-enroll-btn,
 .rwaq-cd .rwaq-cd__enroll .tutor-sso-enroll-btn:hover,
@@ -404,13 +495,15 @@ main.rwaq-course-single,
 	display: flex;
 	align-items: center;
 	justify-content: center;
+	gap: 6px;
 	width: 100%;
-	padding: 10px 16px 10px 20px;
-	border: 1px solid var(--rwaq-primary) !important;
-	border-radius: 8px !important;
-	background: var(--rwaq-primary) !important;
+	min-height: 44px;
+	padding: 9px 20px;
+	border: 1px solid var(--rwaq-cta) !important;
+	border-radius: 9999px !important;
+	background: var(--rwaq-cta) !important;
 	box-shadow: none !important;
-	color: #FFFFFF !important;
+	color: #fff !important;
 	font-family: inherit;
 	font-size: 16px !important;
 	font-weight: 600;
@@ -418,6 +511,16 @@ main.rwaq-course-single,
 	text-align: center;
 	text-decoration: none !important;
 	cursor: pointer;
+}
+
+.rwaq-cd .rwaq-cd__enroll .tutor-sso-enroll-btn:hover {
+	border-color: var(--rwaq-cta-hover) !important;
+	background: var(--rwaq-cta-hover) !important;
+}
+
+.rwaq-cd .rwaq-cd__enroll .tutor-sso-enroll-btn:disabled {
+	opacity: 0.6;
+	cursor: default;
 }
 
 /* ---- Price panel on a paid course ----
@@ -428,11 +531,9 @@ main.rwaq-course-single,
 	display: flex;
 	flex-direction: column;
 	gap: 6px;
-	margin-top: 16px;
-	padding: 14px 16px;
-	border: 1px solid var(--rwaq-primary-soft);
-	border-radius: 10px;
-	background: var(--rwaq-primary-soft);
+	padding: 16px;
+	border-radius: 12px;
+	background: var(--rwaq-page-bg);
 	text-align: start;
 }
 
@@ -446,18 +547,17 @@ main.rwaq-course-single,
 /* "السعر" — quiet, so the figure below it leads. */
 .rwaq-cd .rwaq-cd__enroll .tutor-sso-course-price__label {
 	color: var(--rwaq-muted);
-	font-size: 13px;
-	font-weight: 500;
-	line-height: 20px;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 16px;
 }
 
-/* Discount badge: solid brand, the one place the card shouts. */
 .rwaq-cd .rwaq-cd__enroll .tutor-sso-course-price__badge {
 	flex: 0 0 auto;
 	padding: 2px 10px;
-	border-radius: 999px;
-	background: var(--rwaq-primary);
-	color: var(--rwaq-surface);
+	border-radius: 9999px;
+	background: var(--rwaq-cta);
+	color: #fff;
 	font-size: 12px;
 	font-weight: 600;
 	line-height: 20px;
@@ -473,18 +573,18 @@ main.rwaq-course-single,
 
 /* The price actually charged. */
 .rwaq-cd .rwaq-cd__enroll .tutor-sso-course-price__now {
-	color: var(--rwaq-primary);
-	font-size: 26px;
-	font-weight: 700;
-	line-height: 34px;
+	color: var(--rwaq-text);
+	font-size: 24px;
+	font-weight: 600;
+	line-height: 32px;
 }
 
 /* The pre-sale price: quieter, struck through, never the focal point. */
 .rwaq-cd .rwaq-cd__enroll .tutor-sso-course-price__was {
 	color: var(--rwaq-muted);
-	font-size: 15px;
+	font-size: 14px;
 	font-weight: 400;
-	line-height: 24px;
+	line-height: 22px;
 	text-decoration: line-through;
 }
 
@@ -508,19 +608,29 @@ main.rwaq-course-single,
 	unicode-bidi: isolate;
 }
 
-/* The buy button follows the price directly — the wrap's own 16px top margin
-   would double the gap. */
 .rwaq-cd .rwaq-cd__enroll .tutor-sso-enroll-wrap--buy {
-	margin-top: 0;
 	gap: 12px;
 }
 
-/* Unenroll is the secondary action: brand outline on white. */
+/* Unenroll is the secondary action: red outline on white. */
 .rwaq-cd .rwaq-cd__enroll .tutor-sso-enroll-btn--unenroll,
 .rwaq-cd .rwaq-cd__enroll .tutor-sso-enroll-btn--unenroll:hover,
 .rwaq-cd .rwaq-cd__enroll .tutor-sso-enroll-btn--unenroll:focus {
+	border-color: var(--rwaq-cta) !important;
 	background: var(--rwaq-surface) !important;
-	color: var(--rwaq-primary) !important;
+	color: var(--rwaq-cta) !important;
+}
+
+/* Notices (program, subscription, enrollment closed). */
+.rwaq-cd__enroll .tutor-sso-enroll-notice {
+	margin: 0;
+	padding: 12px 16px;
+	border-radius: 12px;
+	background: var(--rwaq-page-bg);
+	color: var(--rwaq-text);
+	font-size: 14px;
+	line-height: 22px;
+	text-align: start;
 }
 
 .rwaq-cd__enroll .tutor-sso-enroll-message:empty {
@@ -530,7 +640,7 @@ main.rwaq-course-single,
 .rwaq-cd__enroll .tutor-sso-enroll-message {
 	color: var(--rwaq-muted);
 	font-size: 12px;
-	line-height: 18px;
+	line-height: 16px;
 	text-align: center;
 }
 
@@ -538,8 +648,8 @@ main.rwaq-course-single,
 .rwaq-cd__people {
 	display: flex;
 	flex-direction: column;
-	gap: 24px;
-	padding: 16px 24px;
+	gap: 20px;
+	padding: 24px;
 }
 
 .rwaq-cd__people-title {
@@ -552,13 +662,13 @@ main.rwaq-course-single,
 
 .rwaq-cd__person {
 	display: flex;
-	align-items: flex-start;
+	align-items: center;
 	gap: 16px;
 }
 
 /* 1px divider between instructors, not after the last one. */
 .rwaq-cd__person + .rwaq-cd__person {
-	padding-top: 24px;
+	padding-top: 20px;
 	border-top: 1px solid var(--rwaq-border);
 }
 
@@ -568,7 +678,7 @@ main.rwaq-course-single,
 	height: 60px;
 	border-radius: 50%;
 	overflow: hidden;
-	background: var(--rwaq-primary-soft);
+	background: var(--rwaq-page-bg);
 }
 
 .rwaq-cd__person-image {
@@ -584,26 +694,31 @@ main.rwaq-course-single,
 }
 
 .rwaq-cd__person-body {
+	flex: 1 1 auto;
 	min-width: 0;
 	display: flex;
 	flex-direction: column;
-	gap: 8px;
+	gap: 12px;
 }
 
-.rwaq-cd .rwaq-cd__person-name {
+.rwaq-cd .rwaq-cd__person-name,
+.rwaq-cd a.rwaq-cd__person-name:hover {
 	align-self: flex-start;
-	border-bottom: 1px solid var(--rwaq-primary);
 	color: var(--rwaq-primary);
-	font-size: 14px;
+	font-size: 12px;
 	font-weight: 600;
-	line-height: 22px;
+	line-height: 16px;
 	text-decoration: none;
+}
+
+.rwaq-cd a.rwaq-cd__person-name:hover {
+	text-decoration: underline;
 }
 
 .rwaq-cd__person-stats {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 16px;
+	gap: 8px 16px;
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -627,7 +742,7 @@ main.rwaq-course-single,
 @media (max-width: 1100px) {
 	.rwaq-cd__layout {
 		flex-direction: column;
-		gap: 40px;
+		gap: 32px;
 	}
 
 	.rwaq-cd__main,
@@ -643,8 +758,8 @@ main.rwaq-course-single,
 }
 
 @media (max-width: 720px) {
-	.rwaq-cd {
-		padding-block: 24px 48px;
+	.rwaq-cd__layout {
+		padding-block: 16px 48px;
 	}
 
 	.rwaq-cd__title {
@@ -657,11 +772,20 @@ main.rwaq-course-single,
 		padding: 16px;
 	}
 
-	.rwaq-cd__related {
-		--rwaq-courses-columns: 1;
+	.rwaq-cd__panel {
+		padding: 24px 20px;
 	}
 
-	.rwaq-cd__main {
-		gap: 32px;
+	.rwaq-cd__section--related {
+		padding-block: 32px;
+	}
+
+	.rwaq-cd__section--related .rwaq-cd__section-title {
+		font-size: 24px;
+		line-height: 32px;
+	}
+
+	.rwaq-cd__related {
+		--rwaq-courses-columns: 1;
 	}
 }
