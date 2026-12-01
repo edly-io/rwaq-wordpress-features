@@ -284,3 +284,54 @@ msgstr "تم إلغاء تسجيلك من هذه الدورة."
 
 msgid "Your LMS session could not be verified. Please make sure you are logged in to the LMS, then reload this page and try again."
 msgstr "تعذّر التحقق من جلستك في نظام إدارة التعلم. يُرجى التأكد من تسجيل دخولك إلى النظام، ثم أعد تحميل الصفحة وحاول مرة أخرى."
+
+msgid "QR"
+msgstr "رمز QR"
+
+#. translators: %s: coupon code.
+#, php-format
+msgid "Show the QR card for coupon %s"
+msgstr "إظهار بطاقة رمز QR للقسيمة %s"
+
+msgid "Show QR card"
+msgstr "إظهار بطاقة رمز QR"
+
+msgid "Coupon card"
+msgstr "بطاقة القسيمة"
+
+
+msgid "Preparing…"
+msgstr "جارٍ التجهيز…"
+
+msgid "Close"
+msgstr "إغلاق"
+
+msgid "The QR code opens:"
+msgstr "يفتح رمز QR الرابط:"
+
+msgid "Download Image"
+msgstr "تنزيل الصورة"
+
+msgid "Download HTML"
+msgstr "تنزيل ملف HTML"
+
+msgid "Copy Code"
+msgstr "نسخ الرمز"
+
+msgid "Copied"
+msgstr "تم النسخ"
+
+msgid "The file could not be created. Please try again."
+msgstr "تعذّر إنشاء الملف. يرجى المحاولة مرة أخرى."
+
+msgid "The code could not be copied."
+msgstr "تعذّر نسخ الرمز."
+
+msgid "QR card"
+msgstr "بطاقة رمز QR"
+
+msgid "Save the coupon to create its QR card."
+msgstr "احفظ القسيمة لإنشاء بطاقة رمز QR الخاصة بها."
+
+msgid "Uses the saved coupon. Update the coupon first to include unsaved changes."
+msgstr "تعتمد البطاقة على القسيمة المحفوظة. حدّث القسيمة أولًا لتضمين التغييرات غير المحفوظة."
