@@ -282,3 +282,54 @@ msgstr ""
 
 msgid "Your LMS session could not be verified. Please make sure you are logged in to the LMS, then reload this page and try again."
 msgstr ""
+
+msgid "QR"
+msgstr ""
+
+#. translators: %s: coupon code.
+#, php-format
+msgid "Show the QR card for coupon %s"
+msgstr ""
+
+msgid "Show QR card"
+msgstr ""
+
+msgid "Coupon card"
+msgstr ""
+
+
+msgid "Preparing…"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "The QR code opens:"
+msgstr ""
+
+msgid "Download Image"
+msgstr ""
+
+msgid "Download HTML"
+msgstr ""
+
+msgid "Copy Code"
+msgstr ""
+
+msgid "Copied"
+msgstr ""
+
+msgid "The file could not be created. Please try again."
+msgstr ""
+
+msgid "The code could not be copied."
+msgstr ""
+
+msgid "QR card"
+msgstr ""
+
+msgid "Save the coupon to create its QR card."
+msgstr ""
+
+msgid "Uses the saved coupon. Update the coupon first to include unsaved changes."
+msgstr ""

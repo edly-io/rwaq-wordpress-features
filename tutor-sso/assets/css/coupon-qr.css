@@ -1,0 +1,211 @@
+/*
+ * Coupon QR card (includes/orders/coupon-qr.php, assets/js/coupon-qr.js).
+ *
+ * The card block below is the LMS enrollment-code card's stylesheet, kept as it
+ * is so the two cards match; only the font family differs. The font itself
+ * ("Tutor SSO Cairo", the bundled Cairo) is declared by the script.
+ */
+
+/* ---- Row button in the coupon list ---- */
+.column-tutor_sso_qr {
+	width: 48px;
+}
+
+.tutor-sso-coupon-qr-open {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border-radius: 4px;
+	color: #1d2327;
+	cursor: pointer;
+}
+
+.tutor-sso-coupon-qr-open:hover,
+.tutor-sso-coupon-qr-open:focus {
+	color: #2271b1;
+	background: #f0f0f1;
+}
+
+/* The edit screen's button: a regular button with the QR glyph. */
+.button.tutor-sso-coupon-qr-open--box {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	width: auto;
+	height: auto;
+	padding: 2px 10px;
+	color: #2271b1;
+}
+
+.button.tutor-sso-coupon-qr-open--box svg {
+	width: 16px;
+	height: 16px;
+}
+
+/* ---- Preview dialog ---- */
+.tutor-sso-cqr-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 100000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 16px;
+	background: rgba(0, 0, 0, 0.6);
+}
+
+.tutor-sso-cqr-dialog {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	max-width: 920px;
+	max-height: calc(100vh - 32px);
+	border-radius: 8px;
+	background: #fff;
+	box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.tutor-sso-cqr-dialog__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 14px 20px;
+	border-bottom: 1px solid #dcdcde;
+}
+
+/* One line however long the code is; the full code is in the tooltip. */
+.tutor-sso-cqr-dialog__title {
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+	overflow: hidden;
+	font-size: 16px;
+	font-weight: 600;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.tutor-sso-cqr-dialog__close {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: 0;
+	border-radius: 4px;
+	background: transparent;
+	color: #50575e;
+	font-size: 24px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.tutor-sso-cqr-dialog__close:hover,
+.tutor-sso-cqr-dialog__close:focus {
+	color: #1d2327;
+	background: #f0f0f1;
+}
+
+.tutor-sso-cqr-dialog__body {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 14px;
+	padding: 20px;
+	overflow: auto;
+	background: #eef1f7;
+}
+
+/* "The QR code opens: …" under the card. */
+.tutor-sso-cqr-dialog__opens {
+	max-width: 840px;
+	margin: 0;
+	color: #50575e;
+	text-align: center;
+	overflow-wrap: anywhere;
+}
+
+.tutor-sso-cqr-dialog__dismiss {
+	padding: 0 8px;
+	color: #1d2327;
+	text-decoration: none;
+}
+
+.tutor-sso-cqr-dialog__foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 12px;
+	padding: 14px 20px;
+	border-top: 1px solid #dcdcde;
+}
+
+.tutor-sso-cqr-dialog__error {
+	margin: 0 auto 0 0;
+	color: #b32d2e;
+}
+
+/* The copy the PNG is taken from: laid out at the card's full width, out of
+   sight, so the image is the same on any screen size. */
+.tutor-sso-cqr-export {
+	position: fixed;
+	top: 0;
+	left: -10000px;
+	width: 840px;
+	pointer-events: none;
+}
+
+/* ---- The card (from the LMS) ---- */
+.coupon-wrap,.coupon-wrap *,.coupon-wrap *::before,.coupon-wrap *::after{box-sizing:border-box}
+.coupon-wrap{width:100%;max-width:840px;container-type:inline-size}
+.coupon-wrap,.coupon-wrap *{font-family:'Tutor SSO Cairo','Segoe UI',Tahoma,sans-serif!important}
+.coupon-card{display:flex;width:100%;border-radius:22px;overflow:hidden;background:linear-gradient(135deg,#131f3c 0%,#1a2c55 55%,#2a4785 100%);color:#fff;text-align:left}
+.coupon-card__main{flex:1;display:flex;flex-direction:column;gap:20px;padding:30px 36px 24px;min-width:0}
+.coupon-card__header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.coupon-card__logo-tile{background:#fff;border-radius:12px;padding:6px 14px;display:flex;align-items:center}
+.coupon-card__logo{height:40px;width:auto;display:block}
+.coupon-card__logo-text{font-size:18px;font-weight:700;line-height:40px;color:#131f3c}
+.coupon-card__badge{padding:6px 20px;border:1px solid rgba(255,255,255,.45);border-radius:999px;font-size:13px;font-weight:700;letter-spacing:1.5px;color:#ffffffe6;white-space:nowrap}
+.coupon-card__code-block{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 24px;border:2px dashed rgba(255,255,255,.45);border-radius:14px;background-color:#ffffff0f}
+.coupon-card__code-label{font-size:14px;letter-spacing:1px;color:#ffffffbf;white-space:nowrap}
+.coupon-card__code{font-size:48px;font-weight:800;letter-spacing:12px;text-transform:uppercase;color:#fff;line-height:1.15;text-indent:12px;max-width:100%;text-align:center;white-space:nowrap}
+.coupon-card__quiz{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.coupon-card__quiz-title{font-size:20px;font-weight:700;color:#fff;max-width:100%;line-height:1.5;text-align:center;overflow-wrap:anywhere}
+.coupon-card__expiry{font-size:13px;color:#ffffffd9;text-align:center}
+.coupon-card__identity{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:16px;border-top:1px solid rgba(255,255,255,.18);text-align:center}
+.coupon-card__slogan{font-size:17px;font-weight:700;color:#5accff;max-width:100%;overflow-wrap:anywhere}
+.coupon-card__about{font-size:13px;color:#ffffffbf;max-width:100%;overflow-wrap:anywhere;line-height:1.6}
+.coupon-card__contacts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin-top:8px}
+.coupon-card__contact{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:#ffffffd9;max-width:100%;overflow-wrap:anywhere}
+.coupon-card__contact svg{font-size:14px;color:#5accff;width:1em;height:1em}
+.coupon-card__divider{width:0;border-left:2px dashed rgba(255,255,255,.35);margin:24px 0}
+.coupon-card__stub{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:30px}
+.coupon-card__qr{padding:14px;background-color:#fff;border-radius:16px;display:flex;align-items:center;justify-content:center}
+.coupon-card__qr img,.coupon-card__qr svg{display:block;width:170px;height:170px}
+.coupon-card__scan-hint{font-size:15px;line-height:1.6;text-align:center;font-weight:600;color:#ffffffe6}
+
+@container (max-width: 720px){
+.coupon-card{flex-direction:column;border-radius:18px}
+.coupon-card__main{gap:16px;padding:22px 18px 18px}
+.coupon-card__header{justify-content:center}
+.coupon-card__logo{height:34px}
+.coupon-card__badge{padding:5px 14px;font-size:12px;letter-spacing:1px}
+.coupon-card__code-block{padding:16px 12px}
+.coupon-card__code{font-size:clamp(28px,9cqw,48px);letter-spacing:clamp(4px,2.2cqw,12px);text-indent:clamp(4px,2.2cqw,12px)}
+.coupon-card__code-label{white-space:normal;text-align:center}
+.coupon-card__divider{width:auto;border-left:0;border-top:2px dashed rgba(255,255,255,.35);margin:0 18px}
+.coupon-card__stub{gap:12px;padding:20px 18px 24px}
+.coupon-card__scan-hint{font-size:14px}
+}
+@container (max-width: 380px){
+.coupon-card__main{padding:18px 14px 16px}
+.coupon-card__contacts{gap:6px 12px}
+}
