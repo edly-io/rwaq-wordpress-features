@@ -77,6 +77,7 @@ class Settings_Page {
 			'tutor_sso_client_secret'       => 'sanitize_text_field',
 			'tutor_sso_course_dashboard_url' => 'esc_url_raw',
 			'tutor_sso_studio_url'          => 'esc_url_raw',
+			'tutor_sso_admin_panel_url'     => 'esc_url_raw',
 			'tutor_sso_jwt_auth_secret_key' => 'sanitize_text_field',
 			'tutor_sso_programs_per_page'   => 'absint',
 			'tutor_sso_blogs_per_page'      => 'absint',
@@ -246,6 +247,14 @@ class Settings_Page {
 			'tutor_sso_section_enrollment',
 			'https://studio.example.com',
 			__( 'Shown as a link in the header account menu, to LMS staff only (as of their last sign-in). Leave empty to hide it for everyone.', 'tutor-sso' )
+		);
+
+		$this->add_url_field(
+			'tutor_sso_admin_panel_url',
+			__( 'Admin Panel URL (optional)', 'tutor-sso' ),
+			'tutor_sso_section_enrollment',
+			'https://apps.example.com/admin-panel',
+			__( 'Shown as "Admin Panel" in the header account menu, to LMS superusers only (as of their last sign-in), next to an "LMS Django Admin" link to {LMS Base URL}/admin/. Leave empty to hide the Admin Panel link.', 'tutor-sso' )
 		);
 
 		// ── Section 5: Programs API ──────────────────────────────────────────
