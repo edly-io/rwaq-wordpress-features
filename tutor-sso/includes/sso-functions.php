@@ -1420,6 +1420,33 @@ function sso_sync_lms_staff( $user_id, $claims ) {
 	} else {
 		delete_user_option( $user_id, LMS_STAFF_OPTION );
 	}
+
+	// Superuser on its own, for the links only superusers get.
+	if ( isset( $claims['superuser'] ) && in_array( $claims['superuser'], array( true, 1, '1', 'true' ), true ) ) {
+		update_user_option( $user_id, LMS_SUPERUSER_OPTION, '1' );
+	} else {
+		delete_user_option( $user_id, LMS_SUPERUSER_OPTION );
+	}
+}
+
+/**
+ * User option holding whether the account is a superuser on the LMS. Stored
+ * per site, like LMS_STAFF_OPTION.
+ */
+const LMS_SUPERUSER_OPTION = 'tutor_sso_lms_superuser';
+
+/**
+ * Whether the current user is a superuser on the LMS, as of their last SSO
+ * login.
+ *
+ * @return bool
+ */
+function sso_current_user_is_lms_superuser() {
+	if ( ! is_user_logged_in() ) {
+		return false;
+	}
+
+	return '1' === (string) get_user_option( LMS_SUPERUSER_OPTION, get_current_user_id() );
 }
 
 /**
@@ -1453,6 +1480,8 @@ add_filter( 'wp_auth_check_load', '__return_false' );
  *   account_label - Text for the settings item.
  *   lms_label     - Text for the LMS dashboard item.
  *   studio_label  - Text for the Studio item (LMS staff only).
+ *   admin_panel_label  - Text for the Admin Panel item (LMS superusers only).
+ *   django_admin_label - Text for the LMS Django Admin item (LMS superusers only).
  *   account_url   - Override for the settings destination (defaults to the
  *                   LMS's own account settings page).
  *
@@ -1471,6 +1500,8 @@ add_shortcode( 'tutor_sso_login', function ( $atts ) {
             'account_label' => __( 'إعدادات الحساب', 'tutor-sso' ),
             'lms_label'     => __( 'منصة التعلم', 'tutor-sso' ),
             'studio_label'  => __( 'استوديو', 'tutor-sso' ),
+            'admin_panel_label'  => __( 'لوحة الإدارة', 'tutor-sso' ),
+            'django_admin_label' => __( 'نظام إدارة التعلم', 'tutor-sso' ),
             'account_url'   => '',
         ],
         $atts,
@@ -1484,6 +1515,8 @@ add_shortcode( 'tutor_sso_login', function ( $atts ) {
                 'account_label' => $atts['account_label'],
                 'lms_label'     => $atts['lms_label'],
                 'studio_label'  => $atts['studio_label'],
+                'admin_panel_label'  => $atts['admin_panel_label'],
+                'django_admin_label' => $atts['django_admin_label'],
                 'account_url'   => $atts['account_url'],
             ]
         );
