@@ -71,12 +71,51 @@ function account_studio_url() {
 }
 
 /**
+ * Destination of the "Admin Panel" item, for LMS superusers only.
+ *
+ * @return string URL, or '' when no Admin Panel URL is set or the current user
+ *                is not a superuser on the LMS — the item is then skipped.
+ */
+function account_admin_panel_url() {
+	$url = (string) sso_option( 'admin_panel_url' );
+
+	if ( '' === $url || ! sso_current_user_is_lms_superuser() ) {
+		return '';
+	}
+
+	return $url;
+}
+
+/**
+ * Destination of the "LMS Django Admin" item, for LMS superusers only: the
+ * LMS's own /admin/.
+ *
+ * @return string URL, or '' when no LMS Base URL is set or the current user is
+ *                not a superuser on the LMS — the item is then skipped.
+ */
+function account_django_admin_url() {
+	if ( ! sso_current_user_is_lms_superuser() ) {
+		return '';
+	}
+
+	$base = rtrim( (string) sso_option( 'lms_base_url' ), '/' );
+	$url  = '' !== $base ? $base . '/admin/' : '';
+
+	/**
+	 * Filter the LMS Django Admin destination.
+	 *
+	 * @param string $url {LMS Base URL}/admin/, or ''.
+	 */
+	return (string) apply_filters( 'tutor_sso_django_admin_url', $url );
+}
+
+/**
  * Inline SVG for one menu item's icon.
  *
  * Inlined rather than referenced as a file so the icon inherits `currentColor`
  * and needs no extra request; both are 20x20 to match the design.
  *
- * @param string $name 'settings', 'lms', 'studio' or 'logout'.
+ * @param string $name 'settings', 'lms', 'studio', 'admin_panel', 'django_admin' or 'logout'.
  * @return string SVG markup, or '' for an unknown name.
  */
 function account_menu_icon( $name ) {
@@ -87,6 +126,10 @@ function account_menu_icon( $name ) {
 		'lms'      => '<path d="M10 5.4C8.6 4.3 6.6 3.8 3 3.8v11.4c3.6 0 5.6.5 7 1.6 1.4-1.1 3.4-1.6 7-1.6V3.8c-3.6 0-5.6.5-7 1.6z"/><path d="M10 5.4v11.4"/>',
 		// Pencil.
 		'studio'   => '<path d="M14.2 2.9a1.8 1.8 0 0 1 2.5 2.5L6.4 15.8l-3.4.9.9-3.4z"/><path d="m12.5 4.6 2.9 2.9"/>',
+		// Dashboard: four panels.
+		'admin_panel'  => '<rect x="3" y="3" width="5.8" height="7" rx="1"/><rect x="11.2" y="3" width="5.8" height="4" rx="1"/><rect x="11.2" y="9.5" width="5.8" height="7.5" rx="1"/><rect x="3" y="12.5" width="5.8" height="4.5" rx="1"/>',
+		// Shield.
+		'django_admin' => '<path d="M10 2.5 3.8 4.8v4.6c0 3.9 2.6 6.8 6.2 8.1 3.6-1.3 6.2-4.2 6.2-8.1V4.8z"/><path d="m7.3 10 1.9 1.9 3.6-3.6"/>',
 		// Door with an out-arrow.
 		'logout'   => '<path d="M7.5 17.5h-2a1.7 1.7 0 0 1-1.7-1.7V4.2a1.7 1.7 0 0 1 1.7-1.7h2"/><path d="M13.3 14.2 17.5 10l-4.2-4.2"/><path d="M17.5 10h-10"/>',
 	);
@@ -141,6 +184,8 @@ const ACCOUNT_MENU_NAME_LENGTH = 4;
  *     @type string $account_label Label of the settings item.
  *     @type string $lms_label     Label of the LMS dashboard item.
  *     @type string $studio_label  Label of the Studio item (LMS staff only).
+ *     @type string $admin_panel_label  Label of the Admin Panel item (LMS superusers only).
+ *     @type string $django_admin_label Label of the LMS Django Admin item (LMS superusers only).
  *     @type string $logout_label  Label of the logout item.
  *     @type string $account_url   Override for the My Account destination.
  * }
@@ -163,6 +208,8 @@ function render_account_menu( $args = array() ) {
 			'account_label' => __( 'إعدادات الحساب', 'tutor-sso' ),
 			'lms_label'     => __( 'منصة التعلم', 'tutor-sso' ),
 			'studio_label'  => __( 'استوديو', 'tutor-sso' ),
+			'admin_panel_label'  => __( 'لوحة الإدارة', 'tutor-sso' ),
+			'django_admin_label' => __( 'نظام إدارة التعلم', 'tutor-sso' ),
 			'logout_label'  => __( 'تسجيل الخروج', 'tutor-sso' ),
 			'account_url'   => '',
 		)
@@ -176,6 +223,8 @@ function render_account_menu( $args = array() ) {
 	$account_url = '' !== $args['account_url'] ? $args['account_url'] : account_settings_url();
 	$lms_url     = sso_learner_dashboard_url();
 	$studio_url  = account_studio_url();
+	$admin_url   = account_admin_panel_url();
+	$django_url  = account_django_admin_url();
 
 	// Each instance needs its own id so aria-controls stays unambiguous when
 	// the shortcode is used more than once (e.g. desktop + mobile headers).
@@ -227,6 +276,20 @@ function render_account_menu( $args = array() ) {
 				<a class="tutor-sso-account__item" href="<?php echo esc_url( $studio_url ); ?>" target="_blank" rel="noopener">
 					<?php echo account_menu_icon( 'studio' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					<span class="tutor-sso-account__label"><?php echo esc_html( $args['studio_label'] ); ?></span>
+				</a>
+			<?php endif; ?>
+
+			<?php if ( '' !== $admin_url ) : ?>
+				<a class="tutor-sso-account__item" href="<?php echo esc_url( $admin_url ); ?>" target="_blank" rel="noopener">
+					<?php echo account_menu_icon( 'admin_panel' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					<span class="tutor-sso-account__label"><?php echo esc_html( $args['admin_panel_label'] ); ?></span>
+				</a>
+			<?php endif; ?>
+
+			<?php if ( '' !== $django_url ) : ?>
+				<a class="tutor-sso-account__item" href="<?php echo esc_url( $django_url ); ?>" target="_blank" rel="noopener">
+					<?php echo account_menu_icon( 'django_admin' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					<span class="tutor-sso-account__label"><?php echo esc_html( $args['django_admin_label'] ); ?></span>
 				</a>
 			<?php endif; ?>
 

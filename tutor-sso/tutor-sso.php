@@ -3,7 +3,7 @@
  * Plugin Name:       Tutor LMS SSO
  * Plugin URI:        https://edly.io
  * Description:       Single Sign-On (SSO) between WordPress and Tutor LMS / Open edX via OAuth 2.0.
- * Version:           3.0.0
+ * Version:           3.0.10
  * Requires at least: 5.6
  * Requires PHP:      7.4
  * Author:            Edly Team
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TUTOR_SSO_VERSION',  '3.0.0' );
+define( 'TUTOR_SSO_VERSION',  '3.0.10' );
 define( 'TUTOR_SSO_FILE',     __FILE__ );
 define( 'TUTOR_SSO_PATH',     plugin_dir_path( __FILE__ ) );
 define( 'TUTOR_SSO_URL',      plugin_dir_url( __FILE__ ) );
@@ -64,6 +64,7 @@ require_once TUTOR_SSO_PATH . 'includes/programs/programs-price-migration.php';
 require_once TUTOR_SSO_PATH . 'includes/programs/programs-admin-fields.php';
 require_once TUTOR_SSO_PATH . 'includes/programs/programs-order-enrollment.php';
 require_once TUTOR_SSO_PATH . 'includes/orders/orders-api.php';
+require_once TUTOR_SSO_PATH . 'includes/orders/order-autocomplete.php';
 require_once TUTOR_SSO_PATH . 'includes/orders/tax-settings-sync.php';
 require_once TUTOR_SSO_PATH . 'includes/orders/order-course-links.php';
 require_once TUTOR_SSO_PATH . 'includes/orders/cart-styles.php';
@@ -83,6 +84,7 @@ require_once TUTOR_SSO_PATH . 'includes/orders/my-account-login-redirect.php';
 require_once TUTOR_SSO_PATH . 'includes/orders/shop-redirect.php';
 require_once TUTOR_SSO_PATH . 'includes/orders/duplicate-purchase.php';
 require_once TUTOR_SSO_PATH . 'includes/orders/coupon-notices.php';
+require_once TUTOR_SSO_PATH . 'includes/orders/coupon-qr.php';
 require_once TUTOR_SSO_PATH . 'includes/orders/address-fields.php';
 require_once TUTOR_SSO_PATH . 'includes/orders/name-validation.php';
 require_once TUTOR_SSO_PATH . 'includes/subscriptions/subscriptions.php';

@@ -316,6 +316,13 @@ function program_enrollment_process( $post_id ) {
 
 	program_enrollment_set_status( $post_id, 'success', __( 'Enrolled.', 'tutor-sso' ) );
 
+	/**
+	 * Fires when a program enrollment succeeds, on the order or on a retry.
+	 *
+	 * @param int $post_id  Program Enrollments record.
+	 * @param int $order_id Order ID.
+	 */
+	do_action( 'tutor_sso_program_enrolled', $post_id, $order_id );
 
 	return true;
 }
