@@ -748,12 +748,13 @@ function program_detail_render($program, $program_key = '')
 						<?php
 						// Enroll for a free program, buy for a paid one. Renders
 						// nothing when no program key is resolvable.
-						$program_paid = course_pricing_is_paid(isset($program['pricing_category']) ? $program['pricing_category'] : '');
+						$program_paid   = course_pricing_is_paid(isset($program['pricing_category']) ? $program['pricing_category'] : '');
+						$program_prices = sso_display_prices($program); // Tax included when the LMS sends it.
 
 						echo course_render_price_panel( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 							$program_paid,
-							isset($program['regular_price']) ? (string) $program['regular_price'] : '',
-							isset($program['sale_price']) ? (string) $program['sale_price'] : '',
+							$program_prices['regular'],
+							$program_prices['sale'],
 							isset($program['discount_percentage']) ? (string) $program['discount_percentage'] : ''
 						);
 

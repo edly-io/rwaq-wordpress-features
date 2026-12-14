@@ -453,12 +453,13 @@ function programs_render_card_price( $program ) {
 	}
 
 	$category = isset( $program['pricing_category'] ) ? $program['pricing_category'] : '';
+	$prices   = sso_display_prices( $program ); // Tax included when the LMS sends it.
 
 	return sso_render_price_html(
 		'rwaq-program-card__price',
 		course_pricing_is_paid( $category ),
-		isset( $program['regular_price'] ) ? $program['regular_price'] : 0,
-		isset( $program['sale_price'] ) ? $program['sale_price'] : 0
+		$prices['regular'],
+		$prices['sale']
 	);
 }
 

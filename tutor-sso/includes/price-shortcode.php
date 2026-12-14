@@ -121,7 +121,14 @@ function price_shortcode( $atts ) {
 		// Taken only through its program: no price of its own, and not free.
 		$html = sso_render_program_only_price_html( 'rwaq-price' );
 	} else {
-		$html = sso_render_price_html( 'rwaq-price', $price['paid'], $price['regular'], $price['sale'] );
+		// VAT added the way the LMS adds it to the catalog's prices, so the
+		// loop and the catalog cards show the same amounts.
+		$html = sso_render_price_html(
+			'rwaq-price',
+			$price['paid'],
+			sso_price_including_tax( $price['regular'] ),
+			sso_price_including_tax( $price['sale'] )
+		);
 	}
 
 	if ( '' !== $html ) {
