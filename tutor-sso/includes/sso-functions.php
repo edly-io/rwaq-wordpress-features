@@ -249,6 +249,116 @@ function sso_price_to_float( $value ) {
 	return (float) $value;
 }
 
+/**
+ * The regular and sale price to show for an LMS course or program row — tax
+ * included when the LMS sends it.
+ *
+ * The pair is picked together, never field by field: when
+ * regular_price_after_tax is set, the sale is sale_price_after_tax alone, whose
+ * null means "no valid sale", so the pre-tax sale_price is not brought back.
+ * When it is null (no price, no tax, or an LMS without the field) the pre-tax
+ * pair is used, exactly as before.
+ *
+ * @param array $row Raw course or program object from the API.
+ * @return array { regular: string, sale: string } ('' when not set).
+ */
+function sso_display_prices( $row ) {
+	$value = static function ( $key ) use ( $row ) {
+		return isset( $row[ $key ] ) ? trim( (string) $row[ $key ] ) : '';
+	};
+
+	if ( '' !== $value( 'regular_price_after_tax' ) ) {
+		return array(
+			'regular' => $value( 'regular_price_after_tax' ),
+			'sale'    => $value( 'sale_price_after_tax' ),
+		);
+	}
+
+	return array(
+		'regular' => $value( 'regular_price' ),
+		'sale'    => $value( 'sale_price' ),
+	);
+}
+
+/**
+ * The store's VAT rate: the standard rate at the store's base address — the
+ * rate checkout charges and the one posted to the LMS (tax-settings-sync.php).
+ *
+ * @return array{id:int,rate:string}|null Rate ID and percent ("15.0000"), or
+ *                                         null when tax is off or no rate applies.
+ */
+function sso_store_tax_rate() {
+	if ( ! function_exists( 'wc_tax_enabled' ) || ! class_exists( '\WC_Tax' ) || ! wc_tax_enabled() ) {
+		return null;
+	}
+
+	// Standard class (''). Only VAT is charged, so there is one match; were
+	// there more, the first is used.
+	foreach ( \WC_Tax::get_base_tax_rates( '' ) as $rate_id => $row ) {
+		return array(
+			'id'   => (int) $rate_id,
+			'rate' => (string) $row['rate'],
+		);
+	}
+
+	return null;
+}
+
+/**
+ * A decimal string as an integer count of 1/10000ths, so the tax sum below is
+ * exact rather than float. Null when the value is not a non-negative number.
+ *
+ * @param mixed $value e.g. "100", "20.36", "15.0000".
+ * @return int|null
+ */
+function sso_decimal_to_ten_thousandths( $value ) {
+	$value = trim( (string) $value );
+
+	if ( preg_match( '/^(\d+)(?:\.(\d{1,4}))?$/', $value, $m ) ) {
+		return (int) $m[1] * 10000 + (int) str_pad( isset( $m[2] ) ? $m[2] : '', 4, '0' );
+	}
+
+	// Anything longer or oddly written: parse it the way the prices are parsed.
+	$float = sso_price_to_float( $value );
+
+	return $float > 0 ? (int) round( $float * 10000 ) : null;
+}
+
+/**
+ * A WordPress-side price with the store's VAT added, the same way the LMS
+ * computes regular_price_after_tax / sale_price_after_tax:
+ *
+ *   price × (1 + rate / 100), rounded half up to 2 decimals, as a decimal string.
+ *
+ * The price is returned unchanged when there is nothing to add: no price, tax
+ * off, no rate, or "Prices entered with tax" on (the price already holds it).
+ *
+ * @param mixed $price Price as stored, e.g. "100" or "20.36".
+ * @return string e.g. "115.00", or the trimmed input when no tax is added.
+ */
+function sso_price_including_tax( $price ) {
+	$price = trim( (string) $price );
+	$tax   = sso_store_tax_rate();
+
+	if ( '' === $price || null === $tax || ( function_exists( 'wc_prices_include_tax' ) && wc_prices_include_tax() ) ) {
+		return $price;
+	}
+
+	$amount = sso_decimal_to_ten_thousandths( $price );
+	$rate   = sso_decimal_to_ten_thousandths( $tax['rate'] );
+
+	if ( null === $amount || $amount <= 0 || null === $rate ) {
+		return $price;
+	}
+
+	// price × (1 + rate / 100) with price = amount / 10^4 and rate / 100 =
+	// rate_units / 10^6, so cents = amount × (10^6 + rate_units) / 10^8 —
+	// rounded half up (all values are non-negative).
+	$cents = intdiv( $amount * ( 1000000 + $rate ) + 50000000, 100000000 );
+
+	return intdiv( $cents, 100 ) . '.' . str_pad( (string) ( $cents % 100 ), 2, '0', STR_PAD_LEFT );
+}
+
 // ── Catalog card price badge ──────────────────────────────────────────────────
 
 /**

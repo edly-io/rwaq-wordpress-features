@@ -272,6 +272,9 @@ function course_detail_data_remote( $course_key ) {
 		}
 	}
 
+	// Tax included when the LMS sends it (sso_display_prices()).
+	$prices = sso_display_prices( $row );
+
 	$data = array(
 		'title'       => isset( $row['title'] ) ? (string) $row['title'] : '',
 		'description' => isset( $row['description'] ) ? trim( wp_strip_all_tags( (string) $row['description'] ) ) : '',
@@ -284,8 +287,8 @@ function course_detail_data_remote( $course_key ) {
 		'org_url'     => partner_detail_url( array( 'slug' => isset( $row['org_slug'] ) ? $row['org_slug'] : '' ) ),
 		// Pricing is the LMS's, not WordPress's — amounts and the discount alike.
 		'paid'        => course_pricing_is_paid( isset( $row['pricing_category'] ) ? $row['pricing_category'] : '' ),
-		'regular'     => isset( $row['regular_price'] ) ? trim( (string) $row['regular_price'] ) : '',
-		'sale'        => isset( $row['sale_price'] ) ? trim( (string) $row['sale_price'] ) : '',
+		'regular'     => $prices['regular'],
+		'sale'        => $prices['sale'],
 		'discount'    => isset( $row['discount_percentage'] ) ? trim( (string) $row['discount_percentage'] ) : '',
 		// A course that belongs to a program cannot be bought on its own — only
 		// the program is purchasable. `part_of_program_slug` is the program's
