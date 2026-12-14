@@ -377,6 +377,7 @@ function courses_normalize_course( $row ) {
 	$key      = isset( $row['course_key'] ) ? trim( (string) $row['course_key'] ) : '';
 	$org_code = isset( $row['org'] ) ? trim( (string) $row['org'] ) : '';
 	$org_name = isset( $row['org_arabic_name'] ) ? trim( (string) $row['org_arabic_name'] ) : '';
+	$prices   = sso_display_prices( $row );
 
 	$course = array(
 		'id'         => $key,
@@ -396,8 +397,9 @@ function courses_normalize_course( $row ) {
 		'program_only' => sso_is_program_only( $row ),
 		// Free, but joined with a code: the card shows a lock instead of "free".
 		'enrollment_code' => sso_is_enrollment_code( $row ),
-		'regular'    => isset( $row['regular_price'] ) ? trim( (string) $row['regular_price'] ) : '',
-		'sale'       => isset( $row['sale_price'] ) ? trim( (string) $row['sale_price'] ) : '',
+		// Tax included when the LMS sends it (sso_display_prices()).
+		'regular'    => $prices['regular'],
+		'sale'       => $prices['sale'],
 		'discount'   => isset( $row['discount_percentage'] ) ? $row['discount_percentage'] : null,
 	);
 

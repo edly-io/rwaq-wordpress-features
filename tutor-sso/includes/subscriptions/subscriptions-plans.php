@@ -301,6 +301,11 @@ function subscription_plans_render_card( $product, $period, $active_plan ) {
 	$price    = (float) $product->get_price();
 	$regular  = (float) $product->get_regular_price();
 	$on_sale  = $product->is_on_sale() && $regular > $price;
+	// Shown with VAT, computed as the LMS does (sso_price_including_tax()).
+	// The sale is decided on the stored prices above; checkout and renewals
+	// keep charging the stored price, with WooCommerce adding the tax line.
+	$price    = (float) sso_price_including_tax( $product->get_price() );
+	$regular  = (float) sso_price_including_tax( $product->get_regular_price() );
 	$symbol   = html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' );
 
 	ob_start();

@@ -86,16 +86,15 @@ function tax_sync_payload() {
 	$label = '';
 	$rate  = null;
 
-	if ( wc_tax_enabled() ) {
-		// Standard class ('') at the store's base address. Only VAT is charged,
-		// so there is one match; were there more, the first is sent.
-		foreach ( \WC_Tax::get_base_tax_rates( '' ) as $rate_id => $row ) {
-			// The label an order's tax line gets, with WooCommerce's default for
-			// an unnamed rate.
-			$label = (string) \WC_Tax::get_rate_label( $rate_id );
-			$rate  = number_format( (float) $row['rate'], 2, '.', '' );
-			break;
-		}
+	// Standard rate at the store's base address — the same rate the catalog
+	// adds to WordPress prices (sso_price_including_tax()).
+	$tax = sso_store_tax_rate();
+
+	if ( null !== $tax ) {
+		// The label an order's tax line gets, with WooCommerce's default for
+		// an unnamed rate.
+		$label = (string) \WC_Tax::get_rate_label( $tax['id'] );
+		$rate  = number_format( (float) $tax['rate'], 2, '.', '' );
 	}
 
 	if ( '' === $label ) {
