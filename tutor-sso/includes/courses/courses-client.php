@@ -80,6 +80,12 @@ const COURSES_PUBLIC_ENDPOINT = '/api/v1/courses/';
 const COURSES_CACHE_TTL = 300; // 5 minutes.
 
 /**
+ * Default timeout, in seconds, for a courses API request
+ * (filterable: tutor_sso_courses_timeout).
+ */
+const COURSES_HTTP_TIMEOUT = 45;
+
+/**
  * Catalog filters endpoint path (appended to the LMS base URL).
  */
 const COURSES_FILTERS_ENDPOINT = '/api/v1/courses/filters/';
@@ -204,7 +210,16 @@ function courses_request( $url, $cache_key ) {
 	$response = wp_remote_get(
 		$url,
 		array(
-			'timeout'   => 20,
+			/**
+			 * Filter the courses API timeout, in seconds.
+			 *
+			 * Raised from 20 while the LMS list endpoint takes ~30s per call
+			 * (it processes every matching course before paginating); kept
+			 * under the usual 60s web server / proxy limit.
+			 *
+			 * @param int $timeout Default COURSES_HTTP_TIMEOUT.
+			 */
+			'timeout'   => (int) apply_filters( 'tutor_sso_courses_timeout', COURSES_HTTP_TIMEOUT ),
 			'sslverify' => apply_filters( 'tutor_sso_ssl_verify', true ),
 			'headers'   => array(
 				'Accept' => 'application/json',
