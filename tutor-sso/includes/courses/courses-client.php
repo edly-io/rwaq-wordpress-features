@@ -26,7 +26,9 @@
  *   search=<term>              free-text search
  *   org=<A>,<B>                organization short names, comma-joined = OR
  *                              (names/short names only — ids are not matched)
- *   category=<A>,<B>           category names, comma-joined = OR (names only)
+ *   category=<A>,<B>           category names, comma-joined = OR (names only);
+ *                              a name containing a comma goes in its own
+ *                              category=<name> param (see courses_build_query())
  *   ordering=title|-title      alphabetical sort
  *
  * Ordering is title-only by design of the endpoint: its OPTIONS metadata states
@@ -158,10 +160,17 @@ function courses_normalize_ordering( $ordering ) {
 }
 
 /**
- * Serialize a query args map into a query string. Array values are joined into a
- * single comma-separated param (org=A,B) — the format the catalog API expects
- * for multi-select filters (repeated keys only honor the last value). Each value
- * is URL-encoded; the joining commas are left literal.
+ * Serialize a query args map into a query string. Each value is URL-encoded.
+ *
+ * Array values (multi-select filters, ORed by the API) are joined into one
+ * comma-separated param (category=A,B), the joining commas left literal — the
+ * format every API version understands.
+ *
+ * A value that itself contains a comma (e.g. the category "Economics,
+ * Management & Marketing") would be cut in two by that join, so it is sent as
+ * its own param instead (category=Economics%2C…), which the API reads as one
+ * whole name. Those come first and the joined param last: an API that honors
+ * only the last repeated key then still applies the comma-free selection.
  *
  * @param array<string,mixed> $args Query args (scalars or arrays of scalars).
  * @return string Query string without a leading "?".
@@ -171,15 +180,21 @@ function courses_build_query( $args ) {
 
 	foreach ( $args as $key => $value ) {
 		if ( is_array( $value ) ) {
-			$items = array();
+			$joined = array();
 			foreach ( $value as $item ) {
 				$item = trim( (string) $item );
-				if ( '' !== $item ) {
-					$items[] = rawurlencode( $item );
+				if ( '' === $item ) {
+					continue;
+				}
+
+				if ( false !== strpos( $item, ',' ) ) {
+					$parts[] = rawurlencode( $key ) . '=' . rawurlencode( $item );
+				} else {
+					$joined[] = rawurlencode( $item );
 				}
 			}
-			if ( ! empty( $items ) ) {
-				$parts[] = rawurlencode( $key ) . '=' . implode( ',', $items );
+			if ( ! empty( $joined ) ) {
+				$parts[] = rawurlencode( $key ) . '=' . implode( ',', $joined );
 			}
 			continue;
 		}
@@ -677,18 +692,8 @@ function courses_categories() {
 				continue;
 			}
 
-			// Multi-select filters are sent comma-joined (category=A,B), so a
-			// name containing a comma would reach the API as two names and match
-			// nothing. Such a category cannot be offered as an option.
-			if ( false !== strpos( $name, ',' ) ) {
-				if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-					error_log( // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-						sprintf( '[tutor-sso] course category "%s" skipped: the API filter cannot express a comma', $name )
-					);
-				}
-
-				continue;
-			}
+			// A name with a comma (e.g. "Economics, Management & Marketing") is
+			// offered too: courses_build_query() sends it as its own param.
 
 			$arabic = isset( $category['arabic_name'] ) ? trim( (string) $category['arabic_name'] ) : '';
 
