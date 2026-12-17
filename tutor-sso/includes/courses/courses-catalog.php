@@ -358,7 +358,12 @@ function courses_render_filter_group( $group ) {
 				$count = isset( $option['count'] ) ? (int) $option['count'] : 0;
 				?>
 				<label class="rwaq-courses__filter-option" data-label="<?php echo esc_attr( $name ); ?>">
-					<input type="checkbox" class="rwaq-courses__filter-input" value="<?php echo esc_attr( $slug ); ?>" />
+					<?php
+					// The value must reach the server exactly as the API spells it. esc_attr()
+					// leaves an existing entity alone, so a name like "R&amp;D" would come back
+					// from the browser as "R&D"; this encodes every "&" (double_encode).
+					?>
+					<input type="checkbox" class="rwaq-courses__filter-input" value="<?php echo htmlspecialchars( $slug, ENT_QUOTES, 'UTF-8', true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped here, with double encoding. ?>" />
 					<span class="rwaq-courses__filter-box" aria-hidden="true"><?php echo courses_icon( 'check' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 					<span class="rwaq-courses__filter-label"><?php echo esc_html( $name ); ?></span>
 					<?php if ( $count > 0 ) : ?>
