@@ -147,6 +147,12 @@ function subscription_lms_sync( $subscription_id, $action, $reason = '' ) {
 		return new \WP_Error( 'tutor_sso_no_subscription', __( 'Subscription not found.', 'tutor-sso' ) );
 	}
 
+	// The LMS created the grant and ends it itself (revoke endpoint), so
+	// WordPress never sends it a status change for one.
+	if ( subscription_is_grant( $row ) ) {
+		return new \WP_Error( 'tutor_sso_subscription_is_grant', __( 'Admin grants are not synced to the LMS from WordPress.', 'tutor-sso' ) );
+	}
+
 	try {
 		$result = subscription_lms_patch( (string) $row['external_id'], $action, $reason );
 	} catch ( \Throwable $e ) {

@@ -35,6 +35,15 @@ function subscription_cancel( $subscription_id, $reason ) {
 
 	$subscription_id = (int) $subscription_id;
 
+	// A grant has no billing to stop; it is ended by the LMS through the revoke
+	// endpoint. Refused before anything changes, in the shape callers expect.
+	if ( subscription_is_grant( subscription_get( $subscription_id ) ) ) {
+		return array(
+			'cancelled' => false,
+			'lms'       => new \WP_Error( 'tutor_sso_subscription_is_grant', __( 'An admin grant cannot be cancelled here. It is revoked from the LMS.', 'tutor-sso' ) ),
+		);
+	}
+
 	$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		subscriptions_table(),
 		array(
@@ -74,7 +83,7 @@ function subscription_cancel( $subscription_id, $reason ) {
  * @return bool
  */
 function subscription_can_resume( $row ) {
-	if ( ! is_array( $row ) || 'cancelled' !== ( $row['status'] ?? '' ) || subscription_paid_until( $row ) <= time() ) {
+	if ( ! is_array( $row ) || 'cancelled' !== ( $row['status'] ?? '' ) || subscription_is_grant( $row ) || subscription_paid_until( $row ) <= time() ) {
 		return false;
 	}
 
@@ -157,13 +166,22 @@ function subscription_user_current( $user_id ) {
 
 	$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$wpdb->prepare(
-			"SELECT * FROM {$table} WHERE user_id = %d AND status IN ( 'active', 'cancelled' ) ORDER BY ( status = 'active' ) DESC, id DESC LIMIT 5",
+			"SELECT * FROM {$table} WHERE user_id = %d AND status IN ( 'active', 'cancelled' )" . subscription_sql_skip_ended_grants() . " ORDER BY ( status = 'active' ) DESC, id DESC LIMIT 5",
 			$user_id
 		),
 		ARRAY_A
 	);
 
 	foreach ( (array) $rows as $row ) {
+		// A grant is current only while it is live: nothing expires it.
+		if ( subscription_is_grant( $row ) ) {
+			if ( subscription_grant_is_live( $row ) ) {
+				return $row;
+			}
+
+			continue;
+		}
+
 		if ( 'active' === $row['status'] || subscription_paid_until( $row ) > time() ) {
 			return $row;
 		}

@@ -102,6 +102,7 @@ require_once TUTOR_SSO_PATH . 'includes/subscriptions/subscriptions-admin-list.p
 require_once TUTOR_SSO_PATH . 'includes/subscriptions/subscriptions-product-type.php';
 require_once TUTOR_SSO_PATH . 'includes/subscriptions/subscriptions-cart.php';
 require_once TUTOR_SSO_PATH . 'includes/subscriptions/subscriptions-save-card.php';
+require_once TUTOR_SSO_PATH . 'includes/subscriptions/subscriptions-grants.php';
 require_once TUTOR_SSO_PATH . 'includes/programs/program-single.php';
 require_once TUTOR_SSO_PATH . 'includes/blogs/blogs-query.php';
 require_once TUTOR_SSO_PATH . 'includes/blogs/blogs-catalog.php';

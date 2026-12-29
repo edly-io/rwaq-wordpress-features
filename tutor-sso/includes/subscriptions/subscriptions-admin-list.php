@@ -135,6 +135,10 @@ function subscription_list_date( $value ) {
  * @return string Escaped HTML.
  */
 function subscription_list_payment( $row ) {
+	if ( subscription_is_grant( $row ) ) {
+		return esc_html__( 'Admin grant — never charged', 'tutor-sso' );
+	}
+
 	$gateway_id = trim( (string) $row['gateway_id'] );
 	$token_id   = (int) $row['token_id'];
 
@@ -192,6 +196,11 @@ function subscription_list_payment( $row ) {
  * @return string Escaped HTML.
  */
 function subscription_list_lms( $row ) {
+	// The LMS created the grant from the grants API's answer, and ends it itself.
+	if ( subscription_is_grant( $row ) ) {
+		return esc_html__( 'Admin grant (managed by the LMS)', 'tutor-sso' );
+	}
+
 	if ( 'active' === $row['status'] ) {
 		return subscription_list_lms_active( $row );
 	}
@@ -331,17 +340,30 @@ function subscription_list_render() {
 
 		echo '<td>' . esc_html( $user ? $user->user_email : sprintf( '#%d', (int) $row['user_id'] ) ) . '</td>';
 		echo '<td>' . esc_html( (string) $row['period'] ) . '</td>';
-		echo '<td>' . esc_html( (string) $row['status'] ) . '</td>';
+		// A grant stays 'active' in the table after its end date (nothing expires
+		// it), so say it has ended rather than print the stored value.
+		$status = ( subscription_is_grant( $row ) && 'active' === $row['status'] && ! subscription_grant_is_live( $row ) ) ? 'ended' : (string) $row['status'];
+		echo '<td>' . esc_html( $status ) . ( subscription_is_grant( $row ) ? '<br /><small>' . esc_html__( 'admin grant', 'tutor-sso' ) . '</small>' : '' ) . '</td>';
 		echo '<td>' . esc_html( (string) $row['amount'] . ' ' . $row['currency'] ) . '</td>';
 		echo '<td>' . wp_kses_post( subscription_list_payment( $row ) ) . '</td>';
-		echo '<td>' . esc_html( subscription_list_date( $row['next_payment_at'] ) ) . '</td>';
+		if ( subscription_is_grant( $row ) ) {
+			// Never charged: show when it ends instead of a payment date.
+			$ends = subscription_paid_until( $row );
+			echo '<td>' . esc_html( $ends > 0 ? sprintf( /* translators: %s: end date. */ __( 'Ends %s', 'tutor-sso' ), wp_date( get_option( 'date_format' ) . ' H:i', $ends ) ) : '—' ) . '</td>';
+		} else {
+			echo '<td>' . esc_html( subscription_list_date( $row['next_payment_at'] ) ) . '</td>';
+		}
 		echo '<td>' . esc_html( (string) (int) $row['failure_count'] ) . '</td>';
 		echo '<td>' . wp_kses_post( subscription_list_lms( $row ) ) . '</td>';
 
 		echo '<td>';
 
-		// Only an active subscription has anything to charge.
-		if ( 'active' === $row['status'] ) {
+		// A grant has no actions here: it is never charged, never cancelled from
+		// WordPress, and its row must stay (see subscription_delete_one()).
+		if ( subscription_is_grant( $row ) ) {
+			echo '—';
+		} elseif ( 'active' === $row['status'] ) {
+			// Only an active subscription has anything to charge.
 			$url = wp_nonce_url(
 				add_query_arg(
 					array(
@@ -482,6 +504,12 @@ function subscription_cancel_one() {
 		// on the row. See subscriptions-manage.php.
 		$result = subscription_cancel( $subscription_id, subscription_admin_cancel_reason() );
 		$lms    = $result['lms'];
+
+		// Refused (an admin grant): nothing changed, so say that, not "cancelled".
+		if ( empty( $result['cancelled'] ) ) {
+			wp_safe_redirect( add_query_arg( 'tutor_sso_grant_refused', 1, admin_url( 'options-general.php?page=' . SUBSCRIPTION_LIST_SLUG ) ) );
+			exit;
+		}
 	}
 
 	wp_safe_redirect(
@@ -562,7 +590,11 @@ function subscription_delete_one() {
 	$row    = $subscription_id ? subscription_get( $subscription_id ) : null;
 	$result = 'missing';
 
-	if ( $row && 'active' === $row['status'] ) {
+	// A grant's row is what makes a repeated grant request safe (its unique
+	// grant_id), so it is never deleted, whatever its status.
+	if ( $row && subscription_is_grant( $row ) ) {
+		$result = 'grant';
+	} elseif ( $row && 'active' === $row['status'] ) {
 		$result = 'active';
 	} elseif ( $row ) {
 		global $wpdb;
@@ -604,6 +636,9 @@ function subscription_deleted_notice() {
 	} elseif ( 'active' === $result ) {
 		$class   = 'notice-error';
 		$message = __( 'An active subscription cannot be deleted. Cancel it first.', 'tutor-sso' );
+	} elseif ( 'grant' === $result ) {
+		$class   = 'notice-error';
+		$message = __( 'An admin grant cannot be deleted. It is ended by revoking it from the LMS.', 'tutor-sso' );
 	} elseif ( 'missing' === $result ) {
 		$class   = 'notice-warning';
 		$message = __( 'That subscription no longer exists.', 'tutor-sso' );
@@ -614,6 +649,24 @@ function subscription_deleted_notice() {
 	printf( '<div class="notice %1$s is-dismissible"><p>%2$s</p></div>', esc_attr( $class ), esc_html( $message ) );
 }
 add_action( 'admin_notices', __NAMESPACE__ . '\\subscription_deleted_notice' );
+
+/**
+ * Report an action refused because the subscription is an admin grant.
+ *
+ * @return void
+ */
+function subscription_grant_refused_notice() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	if ( empty( $_GET['tutor_sso_grant_refused'] ) ) {
+		return;
+	}
+
+	printf(
+		'<div class="notice notice-error is-dismissible"><p>%s</p></div>',
+		esc_html__( 'This is an admin grant: it is never charged and cannot be cancelled here. It is ended by revoking it from the LMS.', 'tutor-sso' )
+	);
+}
+add_action( 'admin_notices', __NAMESPACE__ . '\\subscription_grant_refused_notice' );
 
 /**
  * Report a single renewal.
