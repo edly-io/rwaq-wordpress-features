@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Bump when the schema below changes, so dbDelta runs again.
  */
-const SUBSCRIPTIONS_DB_VERSION = '5';
+const SUBSCRIPTIONS_DB_VERSION = '6';
 
 /**
  * Option holding the installed schema version.
@@ -62,6 +62,11 @@ function subscriptions_install_table() {
 		return;
 	}
 
+	// A failed upgrade is retried, but not on every page load.
+	if ( get_transient( 'tutor_sso_subscriptions_upgrade_failed' ) ) {
+		return;
+	}
+
 	global $wpdb;
 
 	$table   = subscriptions_table();
@@ -90,6 +95,11 @@ function subscriptions_install_table() {
 	// amount is the sign-up total, tax included, as shown to the customer.
 	// net_amount is the plan price before tax that renewals charge (plus tax at
 	// the current rate); NULL on rows from before it was stored.
+	//
+	// source is 'purchase' for a paid subscription and 'admin' for one granted
+	// through the grants API (subscriptions-grants.php). grant_id is the LMS's
+	// own identifier for a grant — NULL for purchases, unique for grants, so a
+	// repeated grant request cannot create a second row.
 	$sql = "CREATE TABLE {$table} (
 		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 		external_id varchar(64) DEFAULT NULL,
@@ -110,8 +120,11 @@ function subscriptions_install_table() {
 		paid_until datetime DEFAULT NULL,
 		lms_status varchar(20) DEFAULT NULL,
 		lms_sync_error varchar(255) DEFAULT NULL,
+		source varchar(20) NOT NULL DEFAULT 'purchase',
+		grant_id varchar(64) DEFAULT NULL,
 		PRIMARY KEY  (id),
 		UNIQUE KEY external_id (external_id),
+		UNIQUE KEY grant_id (grant_id),
 		KEY user_id (user_id),
 		KEY parent_order_id (parent_order_id),
 		KEY due (status, next_payment_at)
@@ -120,9 +133,131 @@ function subscriptions_install_table() {
 	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 	dbDelta( $sql );
 
-	update_option( SUBSCRIPTIONS_DB_VERSION_OPTION, SUBSCRIPTIONS_DB_VERSION, false );
+	// Only record the version once the columns are really there. dbDelta reports
+	// nothing useful on failure, and a version stored over a failed upgrade would
+	// never be retried — while every query naming the new columns kept failing.
+	$columns = $wpdb->get_col( "SHOW COLUMNS FROM {$table}", 0 ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	$missing = array_diff( array( 'source', 'grant_id' ), (array) $columns );
+
+	if ( ! empty( $missing ) ) {
+		error_log( // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			sprintf( '[tutor-sso] subscriptions table upgrade incomplete, missing: %s. Will retry.', implode( ', ', $missing ) )
+		);
+
+		set_transient( 'tutor_sso_subscriptions_upgrade_failed', 1, 5 * MINUTE_IN_SECONDS );
+
+		return;
+	}
+
+	// The UNIQUE index on grant_id is what makes a repeated grant request safe
+	// across learners, so it is confirmed the same way.
+	$index = $wpdb->get_var( "SHOW INDEX FROM {$table} WHERE Key_name = 'grant_id' AND Non_unique = 0" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+	if ( null === $index ) {
+		error_log( '[tutor-sso] subscriptions table upgrade incomplete, missing: UNIQUE index grant_id. Will retry.' ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+
+		set_transient( 'tutor_sso_subscriptions_upgrade_failed', 1, 5 * MINUTE_IN_SECONDS );
+
+		return;
+	}
+
+	// Autoloaded: this is now checked on every request (see below).
+	update_option( SUBSCRIPTIONS_DB_VERSION_OPTION, SUBSCRIPTIONS_DB_VERSION, true );
 }
+// On init as well as admin_init: after a deploy nobody may open wp-admin for
+// hours, and checkout and the grants API query the new columns before then.
 add_action( 'admin_init', __NAMESPACE__ . '\\subscriptions_install_table' );
+add_action( 'init', __NAMESPACE__ . '\\subscriptions_install_table', 5 );
+
+/**
+ * Whether the table has the current schema, grant columns included.
+ *
+ * The version is stored only after the columns were confirmed (see
+ * subscriptions_install_table()), so this needs no query of its own.
+ *
+ * @return bool
+ */
+function subscriptions_schema_ready() {
+	return (string) get_option( SUBSCRIPTIONS_DB_VERSION_OPTION ) === SUBSCRIPTIONS_DB_VERSION;
+}
+
+/**
+ * Whether a subscription row is an admin grant rather than a purchase.
+ *
+ * Read from the row in PHP rather than filtered in SQL, so it is safe on a
+ * table that has not been upgraded yet (no `source` column: a purchase).
+ *
+ * @param array|null $row Subscription row.
+ * @return bool
+ */
+function subscription_is_grant( $row ) {
+	return is_array( $row ) && 'admin' === ( $row['source'] ?? 'purchase' );
+}
+
+/**
+ * Whether a grant still gives access: active and before its end date.
+ *
+ * Nothing moves a grant to "expired" when its date passes, so the date is what
+ * decides — never the status alone.
+ *
+ * @param array|null $row Subscription row.
+ * @return bool
+ */
+function subscription_grant_is_live( $row ) {
+	return subscription_is_grant( $row )
+		&& 'active' === ( $row['status'] ?? '' )
+		&& subscription_paid_until( $row ) > time();
+}
+
+/**
+ * SQL to leave out grants whose end date has passed, for a WHERE clause.
+ *
+ * Nothing moves an ended grant out of "active", so without this old grants
+ * fill a query's LIMIT and push out the rows that matter. Only a stored date in
+ * the past counts: a row without one is left for PHP to decide. Empty on a
+ * table that has no source column yet.
+ *
+ * @return string Starts with " AND ", or ''.
+ */
+function subscription_sql_skip_ended_grants() {
+	global $wpdb;
+
+	if ( ! subscriptions_schema_ready() ) {
+		return '';
+	}
+
+	return $wpdb->prepare(
+		" AND NOT ( source = 'admin' AND paid_until IS NOT NULL AND paid_until <= %s )",
+		gmdate( 'Y-m-d H:i:s' )
+	);
+}
+
+/**
+ * How many admin grants are still running.
+ *
+ * Switching subscriptions off hides the learner's subscription page, so it is
+ * refused while any grant is live, as it is while anyone is still billed.
+ *
+ * @return int
+ */
+function subscriptions_live_grant_count() {
+	global $wpdb;
+
+	if ( ! isset( $wpdb ) || ! is_object( $wpdb ) || ! subscriptions_schema_ready() ) {
+		return 0;
+	}
+
+	$table = subscriptions_table();
+
+	$count = $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->prepare(
+			"SELECT COUNT(*) FROM {$table} WHERE source = 'admin' AND status = 'active' AND paid_until > %s",
+			gmdate( 'Y-m-d H:i:s' )
+		)
+	);
+
+	return null === $count ? 0 : (int) $count;
+}
 
 /**
  * How many subscriptions are currently billing.
@@ -144,8 +279,11 @@ function subscriptions_active_count() {
 
 	$table = subscriptions_table();
 
+	// Grants are never charged, so they do not hold the switch on.
+	$not_grant = subscriptions_schema_ready() ? " AND source <> 'admin'" : '';
+
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-	$count = $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE status = 'active'" );
+	$count = $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE status = 'active'{$not_grant}" );
 
 	return null === $count ? 0 : (int) $count;
 }
@@ -171,14 +309,23 @@ function subscription_user_active_product( $user_id ) {
 
 	$table = subscriptions_table();
 
-	$product_id = $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	// Whole rows, checked in PHP: a grant blocks buying only while it is live,
+	// and an active grant past its end date must not (nothing expires it).
+	$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$wpdb->prepare(
-			"SELECT product_id FROM {$table} WHERE user_id = %d AND status = 'active' ORDER BY id DESC LIMIT 1",
+			"SELECT * FROM {$table} WHERE user_id = %d AND status = 'active'" . subscription_sql_skip_ended_grants() . ' ORDER BY id DESC LIMIT 10',
 			$user_id
-		)
+		),
+		ARRAY_A
 	);
 
-	return (int) $product_id;
+	foreach ( (array) $rows as $row ) {
+		if ( ! subscription_is_grant( $row ) || subscription_grant_is_live( $row ) ) {
+			return (int) $row['product_id'];
+		}
+	}
+
+	return 0;
 }
 
 /**

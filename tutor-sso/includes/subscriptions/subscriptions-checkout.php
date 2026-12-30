@@ -139,27 +139,42 @@ function subscription_capture_order( $order_id ) {
 
 	$external_id = subscription_mint_external_id();
 
-	$inserted = $wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		subscriptions_table(),
-		array(
-			'external_id'     => $external_id,
-			'user_id'         => $user_id,
-			'product_id'      => $product_id,
-			'parent_order_id' => (int) $order->get_id(),
-			'status'          => 'active',
-			'period'          => $plan,
-			'amount'          => (float) $order->get_total(),
-			'net_amount'      => subscription_order_net_price( $order, $product_id ),
-			'currency'        => (string) $order->get_currency(),
-			'gateway_id'      => (string) $order->get_payment_method(),
-			'token_id'        => 0,
-			'next_payment_at' => gmdate( 'Y-m-d H:i:s', subscription_charge_at( $end ) ),
-			'paid_until'      => gmdate( 'Y-m-d H:i:s', $end ),
-			'failure_count'   => 0,
-			'created_at'      => gmdate( 'Y-m-d H:i:s' ),
-		),
-		array( '%s', '%d', '%d', '%d', '%s', '%s', '%f', '%f', '%s', '%s', '%d', '%s', '%s', '%d', '%s' )
+	// A 0-price order from the grants API: an admin grant, never charged, so no
+	// renewal date. Its own columns are written only for grants, which keeps a
+	// purchase working on a table that has not been upgraded yet (the grants API
+	// refuses to run until it has).
+	$grant_id = trim( (string) $order->get_meta( SUBSCRIPTION_GRANT_ID_META ) );
+
+	$data = array(
+		'external_id'     => $external_id,
+		'user_id'         => $user_id,
+		'product_id'      => $product_id,
+		'parent_order_id' => (int) $order->get_id(),
+		'status'          => 'active',
+		'period'          => $plan,
+		'amount'          => (float) $order->get_total(),
+		'net_amount'      => subscription_order_net_price( $order, $product_id ),
+		'currency'        => (string) $order->get_currency(),
+		'gateway_id'      => (string) $order->get_payment_method(),
+		'token_id'        => 0,
+		'next_payment_at' => '' === $grant_id ? gmdate( 'Y-m-d H:i:s', subscription_charge_at( $end ) ) : null,
+		'paid_until'      => gmdate( 'Y-m-d H:i:s', $end ),
+		'failure_count'   => 0,
+		'created_at'      => gmdate( 'Y-m-d H:i:s' ),
 	);
+
+	$format = array( '%s', '%d', '%d', '%d', '%s', '%s', '%f', '%f', '%s', '%s', '%d', '%s', '%s', '%d', '%s' );
+
+	if ( '' !== $grant_id ) {
+		$data['source']   = 'admin';
+		$data['grant_id'] = $grant_id;
+		$format[]         = '%s';
+		$format[]         = '%s';
+	}
+
+	// The unique grant_id index refuses a second row for the same grant; the
+	// grants API then answers from the row that is already there.
+	$inserted = $wpdb->insert( subscriptions_table(), $data, $format ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 	if ( ! $inserted ) {
 		return;

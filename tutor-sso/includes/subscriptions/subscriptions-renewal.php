@@ -510,6 +510,12 @@ function subscription_renew_locked( $subscription_id ) {
 		return;
 	}
 
+	// An admin grant is never charged: it simply ends on its date. This also
+	// covers the admin "Renew now" link, which comes through here.
+	if ( subscription_is_grant( $row ) ) {
+		return;
+	}
+
 	if ( ! function_exists( 'wc_create_order' ) || ! function_exists( 'wc_get_product' ) ) {
 		return;
 	}
@@ -693,6 +699,12 @@ function subscription_renewal_paid( $order_id ) {
 		return;
 	}
 
+	// A grant order is not a payment: capture recorded its dates, and it must
+	// not be given a renewal date here.
+	if ( subscription_is_grant_order( $order ) ) {
+		return;
+	}
+
 	$external_id = trim( (string) $order->get_meta( SUBSCRIPTION_ORDER_ID_META ) );
 	$ends        = (int) $order->get_meta( SUBSCRIPTION_ORDER_ENDS_META );
 
@@ -773,7 +785,7 @@ add_action( 'woocommerce_order_status_completed', __NAMESPACE__ . '\\subscriptio
 function subscription_renewal_failed( $subscription_id, $reason = '' ) {
 	$row = subscription_get( $subscription_id );
 
-	if ( ! $row || 'active' !== $row['status'] ) {
+	if ( ! $row || 'active' !== $row['status'] || subscription_is_grant( $row ) ) {
 		return;
 	}
 

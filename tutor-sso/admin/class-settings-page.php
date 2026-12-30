@@ -495,8 +495,34 @@ class Settings_Page {
 			? (int) \TutorSSO\subscriptions_active_count()
 			: 0;
 
-		if ( $active < 1 ) {
+		// Grants are never billed, but switching off hides the granted learner's
+		// subscription page, so a live grant holds the switch on too.
+		$grants = function_exists( '\\TutorSSO\\subscriptions_live_grant_count' )
+			? (int) \TutorSSO\subscriptions_live_grant_count()
+			: 0;
+
+		if ( $active < 1 && $grants < 1 ) {
 			return $new;
+		}
+
+		if ( $active < 1 ) {
+			add_settings_error(
+				'tutor_sso_enable_subscriptions',
+				'tutor_sso_subscriptions_grants_live',
+				sprintf(
+					/* translators: %d: number of admin grants still running. */
+					_n(
+						'Subscriptions cannot be switched off: %d admin grant is still running. Revoke it from the LMS first.',
+						'Subscriptions cannot be switched off: %d admin grants are still running. Revoke them from the LMS first.',
+						$grants,
+						'tutor-sso'
+					),
+					$grants
+				),
+				'error'
+			);
+
+			return '1';
 		}
 
 		add_settings_error(

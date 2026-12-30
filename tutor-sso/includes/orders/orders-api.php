@@ -471,6 +471,12 @@ function orders_api_handle_order( $order_id ) {
 		return;
 	}
 
+	// Admin grants are not sold: the LMS records them from the grants API's own
+	// answer, so their 0-price order is never posted here.
+	if ( function_exists( __NAMESPACE__ . '\\subscription_is_grant_order' ) && subscription_is_grant_order( $order_id ) ) {
+		return;
+	}
+
 	// This runs while the buyer is completing checkout. Whatever goes wrong here
 	// must not take the page down with it — the order is already paid.
 	try {
