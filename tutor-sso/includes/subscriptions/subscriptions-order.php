@@ -46,6 +46,30 @@ const SUBSCRIPTION_ORDER_STARTS_META = '_tutor_sso_subscription_starts';
 const SUBSCRIPTION_ORDER_ENDS_META = '_tutor_sso_subscription_ends';
 
 /**
+ * Order meta: the LMS grant this 0-price order was made for.
+ *
+ * Present only on orders created by the grants API (subscriptions-grants.php).
+ * It is what tells capture to record an admin grant, and what keeps the order
+ * away from the renewal code, the LMS orders API and WooCommerce's own emails.
+ */
+const SUBSCRIPTION_GRANT_ID_META = '_rwaq_grant_id';
+
+/**
+ * Whether an order was created by the grants API.
+ *
+ * @param \WC_Order|int|null $order Order or its ID.
+ * @return bool
+ */
+function subscription_is_grant_order( $order ) {
+	if ( ! is_object( $order ) ) {
+		$order = ( $order && function_exists( 'wc_get_order' ) ) ? wc_get_order( (int) $order ) : null;
+	}
+
+	return is_object( $order ) && method_exists( $order, 'get_meta' )
+		&& '' !== trim( (string) $order->get_meta( SUBSCRIPTION_GRANT_ID_META ) );
+}
+
+/**
  * Format a timestamp as ISO 8601 with a UTC offset.
  *
  * The LMS refuses a datetime without an offset with a 400, so "2026-11-10T10:00:00"

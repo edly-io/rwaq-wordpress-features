@@ -324,6 +324,15 @@ function subscription_account_handle_post() {
 		exit;
 	}
 
+	// A grant from Rwaq's administration has no billing to stop or restart.
+	// Refused here as well as in subscription_cancel() / subscription_reactivate(),
+	// so a form posted from an old tab never shows a success message.
+	if ( subscription_is_grant( $row ) ) {
+		wc_add_notice( __( 'هذا الاشتراك مُفعَّل من إدارة رواق، ولا يمكن إلغاؤه أو استئنافه من حسابك.', 'tutor-sso' ), 'error' );
+		wp_safe_redirect( $back );
+		exit;
+	}
+
 	if ( 'cancel' === $action ) {
 		if ( 'active' !== $row['status'] ) {
 			wc_add_notice( __( 'هذا الاشتراك ليس فعّالاً.', 'tutor-sso' ), 'error' );
@@ -481,9 +490,16 @@ function subscription_account_render( $value = '' ) {
 	}
 
 	echo '<div class="rwaq-sub">';
-	subscription_account_render_card( $current );
-	subscription_account_render_history( $user_id, $page );
-	subscription_account_render_cancel_dialog( $current );
+
+	if ( subscription_is_grant( $current ) ) {
+		subscription_account_render_grant_card( $current );
+		subscription_account_render_history( $user_id, $page );
+	} else {
+		subscription_account_render_card( $current );
+		subscription_account_render_history( $user_id, $page );
+		subscription_account_render_cancel_dialog( $current );
+	}
+
 	echo '</div>';
 }
 add_action( 'woocommerce_account_' . SUBSCRIPTION_ACCOUNT_ENDPOINT . '_endpoint', __NAMESPACE__ . '\\subscription_account_render' );
@@ -656,6 +672,40 @@ function subscription_account_render_card( $row ) {
 				</form>
 			<?php endif; ?>
 		</div>
+	</section>
+	<?php
+}
+
+/**
+ * The card for a subscription granted by Rwaq's administration.
+ *
+ * Nothing is charged and nothing renews, so there is no amount, no renewal date,
+ * no auto-renewal line and no cancel or resume button — only the plan and the
+ * date the benefits end. Shown only while the grant is live
+ * (subscription_user_current()); after that the expired card takes over.
+ *
+ * @param array $row Current subscription, a live grant.
+ * @return void
+ */
+function subscription_account_render_grant_card( $row ) {
+	?>
+	<section class="rwaq-sub-card rwaq-sub-details">
+		<header class="rwaq-sub-card__header">
+			<h2 class="rwaq-sub-card__title"><?php esc_html_e( 'تفاصيل الاشتراك', 'tutor-sso' ); ?></h2>
+			<span class="rwaq-sub-pill rwaq-sub-pill--active"><?php esc_html_e( 'فعّال', 'tutor-sso' ); ?></span>
+		</header>
+
+		<div class="rwaq-sub-grid">
+			<?php
+			subscription_account_render_cell(
+				__( 'نوع الاشتراك', 'tutor-sso' ),
+				'<span class="rwaq-sub-badge">' . esc_html( subscription_account_period_label( (string) $row['period'] ) ) . '</span>'
+			);
+			subscription_account_render_cell( __( 'تنتهي المزايا في', 'tutor-sso' ), esc_html( subscription_account_date( subscription_paid_until( $row ) ) ) );
+			?>
+		</div>
+
+		<p class="rwaq-sub-card__note"><?php esc_html_e( 'هذا الاشتراك مُفعَّل من إدارة رواق دون رسوم، ولا يتجدد تلقائياً.', 'tutor-sso' ); ?></p>
 	</section>
 	<?php
 }

@@ -3,7 +3,7 @@
  * Plugin Name:       Tutor LMS SSO
  * Plugin URI:        https://edly.io
  * Description:       Single Sign-On (SSO) between WordPress and Tutor LMS / Open edX via OAuth 2.0.
- * Version:           3.0.13
+ * Version:           3.0.14
  * Requires at least: 5.6
  * Requires PHP:      7.4
  * Author:            Edly Team
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TUTOR_SSO_VERSION',  '3.0.13' );
+define( 'TUTOR_SSO_VERSION',  '3.0.14' );
 define( 'TUTOR_SSO_FILE',     __FILE__ );
 define( 'TUTOR_SSO_PATH',     plugin_dir_path( __FILE__ ) );
 define( 'TUTOR_SSO_URL',      plugin_dir_url( __FILE__ ) );
@@ -102,6 +102,7 @@ require_once TUTOR_SSO_PATH . 'includes/subscriptions/subscriptions-admin-list.p
 require_once TUTOR_SSO_PATH . 'includes/subscriptions/subscriptions-product-type.php';
 require_once TUTOR_SSO_PATH . 'includes/subscriptions/subscriptions-cart.php';
 require_once TUTOR_SSO_PATH . 'includes/subscriptions/subscriptions-save-card.php';
+require_once TUTOR_SSO_PATH . 'includes/subscriptions/subscriptions-grants.php';
 require_once TUTOR_SSO_PATH . 'includes/programs/program-single.php';
 require_once TUTOR_SSO_PATH . 'includes/blogs/blogs-query.php';
 require_once TUTOR_SSO_PATH . 'includes/blogs/blogs-catalog.php';
